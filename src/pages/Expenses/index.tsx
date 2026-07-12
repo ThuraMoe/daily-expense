@@ -13,7 +13,7 @@ import {
   type DataSnapshot,
 } from "firebase/database";
 import type { User } from "firebase/auth";
-import { ChevronDown, Circle, CircleCheck, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, Circle, CircleCheck, Pencil, PlusCircle, Trash2 } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
 import { app } from "@/firebaseConfig";
@@ -327,6 +327,7 @@ const Expenses = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -633,9 +634,13 @@ const Expenses = () => {
       <div className="p-4 md:p-6">
         <h1 className="mb-4 text-xl font-semibold">Expenses</h1>
 
-        {/* Date filter button */}
-        <div className="mb-4">
+        {/* Date filter + add expense */}
+        <div className="mb-4 flex items-center justify-between gap-3">
           <DateFilterPopover value={filter} onChange={setFilter} />
+          <Button size="sm" className="rounded-xl px-3 shadow-sm sm:px-4" onClick={() => setAddModalOpen(true)}>
+            <PlusCircle className="h-4 w-4 sm:mr-2" />
+            <span className="hidden sm:inline">Add Expense</span>
+          </Button>
         </div>
 
         {/* Stat cards */}
@@ -879,12 +884,14 @@ const Expenses = () => {
       </div>
 
       <AddExpenseModal
-        open={editingExpense !== null}
+        open={addModalOpen || editingExpense !== null}
         onClose={() => {
+          setAddModalOpen(false);
           setEditingExpense(null);
           if (view === "yearly") setYearlyVersion((v) => v + 1);
         }}
         editExpense={editingExpense ?? undefined}
+        defaultDate={editingExpense ? undefined : dailyDisplayDate}
       />
 
       <Dialog

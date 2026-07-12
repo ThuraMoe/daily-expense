@@ -84,6 +84,7 @@ interface AddExpenseModalProps {
   open: boolean;
   onClose: () => void;
   editExpense?: Expense;
+  defaultDate?: string;
 }
 
 /**
@@ -92,13 +93,14 @@ interface AddExpenseModalProps {
  * Modal form for adding or editing an expense record. When editExpense is
  * provided the form is pre-filled and submit runs a Firebase update instead
  * of a push. If the date changes during edit the old record is removed and a
- * new one is created at the correct date path.
+ * new one is created at the correct date path. When adding (not editing),
+ * defaultDate pre-fills the date field instead of today.
  *
  * Firebase path: /expenses/users/{uid}/daily-expenses/{YYYY-MM-DD}/{expenseId}
  *
- * @param {AddExpenseModalProps} props - Modal visibility, close callback, and optional expense to edit.
+ * @param {AddExpenseModalProps} props - Modal visibility, close callback, optional expense to edit, and optional default date for new expenses.
  */
-const AddExpenseModal = ({ open, onClose, editExpense }: AddExpenseModalProps) => {
+const AddExpenseModal = ({ open, onClose, editExpense, defaultDate }: AddExpenseModalProps) => {
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
 
   const isEditing = !!editExpense;
@@ -112,7 +114,7 @@ const AddExpenseModal = ({ open, onClose, editExpense }: AddExpenseModalProps) =
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState(CURRENCIES[0]);
   const [category, setCategory] = useState(Object.keys(CATEGORY_CONFIG)[0]);
-  const [date, setDate] = useState(getTodayDate());
+  const [date, setDate] = useState(defaultDate ?? getTodayDate());
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -143,7 +145,7 @@ const AddExpenseModal = ({ open, onClose, editExpense }: AddExpenseModalProps) =
       resetForm();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, editExpense]);
+  }, [open, editExpense, defaultDate]);
 
   /**
    * resetForm
@@ -159,7 +161,7 @@ const AddExpenseModal = ({ open, onClose, editExpense }: AddExpenseModalProps) =
     setAmount("");
     setCurrency(CURRENCIES[0]);
     setCategory(Object.keys(CATEGORY_CONFIG)[0]);
-    if (!keepDate) setDate(getTodayDate());
+    if (!keepDate) setDate(defaultDate ?? getTodayDate());
     setNote("");
     setNameError(null);
     setAmountError(null);

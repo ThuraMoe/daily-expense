@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   LogOut,
   Moon,
-  PlusCircle,
   Settings,
   Sparkles,
   Sun,
@@ -25,7 +24,6 @@ import { useTheme } from "@/context/ThemeContext";
 import { useMask } from "@/context/MaskContext";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import AddExpenseModal from "@/components/AddExpenseModal";
 import AddIncomeModal from "@/components/AddIncomeModal";
 import {
   Sidebar,
@@ -53,7 +51,6 @@ const navigationItems = [
 ];
 
 const quickActions = [
-  { label: "Add Expense", icon: PlusCircle },
   { label: "Add Income", icon: TrendingUp },
   { label: "Review Trends", icon: Sparkles },
 ];
@@ -70,7 +67,6 @@ const AppShell = () => {
   const { currentUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { masked, toggleMask } = useMask();
-  const [expenseModalOpen, setExpenseModalOpen] = useState(false);
   const [incomeModalOpen, setIncomeModalOpen] = useState(false);
   const userLabel =
     currentUser?.displayName || currentUser?.email || "Guest User";
@@ -150,9 +146,7 @@ const AppShell = () => {
                     key={action.label}
                     type="button"
                     onClick={
-                      action.label === "Add Expense"
-                        ? () => setExpenseModalOpen(true)
-                        : action.label === "Add Income"
+                      action.label === "Add Income"
                         ? () => setIncomeModalOpen(true)
                         : undefined
                     }
@@ -232,14 +226,6 @@ const AppShell = () => {
               <TrendingUp className="h-4 w-4 sm:mr-2" />
               <span className="hidden sm:inline">Add Income</span>
             </Button>
-            <Button
-              size="sm"
-              className="rounded-xl px-3 shadow-sm sm:px-4"
-              onClick={() => setExpenseModalOpen(true)}
-            >
-              <PlusCircle className="h-4 w-4 sm:mr-2" />
-              <span className="hidden sm:inline">Add Expense</span>
-            </Button>
           </div>
         </header>
 
@@ -248,10 +234,6 @@ const AppShell = () => {
           <Outlet />
         </div>
       </SidebarInset>
-      <AddExpenseModal
-        open={expenseModalOpen}
-        onClose={() => setExpenseModalOpen(false)}
-      />
       <AddIncomeModal
         open={incomeModalOpen}
         onClose={() => setIncomeModalOpen(false)}
