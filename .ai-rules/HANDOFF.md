@@ -24,20 +24,25 @@ When starting a new session, the AI must read this file first to understand the 
 
 ## Current State
 
-**Last updated:** 2026-06-29
-**Active task:** —
+**Last updated:** 2026-12-21
+**Active task:** TASK-016 - Month-by-Month Comparison (next, not started)
 
 **What was done last session:**
-- Completed TASK-015: Monthly Income vs Expense View — income and expense data per month from Firebase, totals and per-category breakdown
-- Completed TASK-017: Dashboard Page — stat cards, daily line chart, highlights, income breakdown, recent expenses components
+- Reviewed the whole repo against the task list
+- Marked TASK-020 (Bootstrap -> Tailwind) as done: `react-bootstrap` is no longer in `package.json` and only `src/legacy/` still references Bootstrap
 
 **What to do next session:**
-- Decide which task to start next (TASK-016, TASK-018, TASK-020, or TASK-021)
+1. TASK-016 - Month-by-Month Comparison
+2. TASK-018 - Empty & Loading States Audit
+3. TASK-021 - AI Analytics Suggestion Page (decide the API key approach first - see below)
 
 **Loose ends / warnings:**
-- Build passes, but the main client bundle is above 500 kB and may need code-splitting later
+- Build passes, but the main client bundle is about 1.1 MB (above 500 kB) and may need code-splitting later
 - Legacy code still exists under `src/legacy/` - treat it as reference only, not as a base
 - Port `43177` may already be occupied by another local process during dev checks
+- `src/pages/Settings.tsx` is still a placeholder ("coming soon"). The dark mode toggle lives in the header, so decide what the Settings page should hold or whether to remove it
+- AI analytics: there is no backend, so calling the Anthropic API from the browser would expose the API key. Decide how to call it safely (for example a small Firebase Cloud Function) before starting TASK-021
+- Mobile verification is still unchecked for several tasks (add expense modal, edit expense, dashboard, dark mode, number mask)
 ---
 
 ## Session Log
@@ -60,6 +65,8 @@ When starting a new session, the AI must read this file first to understand the 
 | 14 | 2026-06-04 | Completed TASK-013: month range selector, Firebase data grouped by category, category totals view defaulting to current full year | Start TASK-014 - Monthly Income Entry |
 | 15 | 2026-06-28 | Completed TASK-019: dark mode toggle with ThemeContext, localStorage persistence, Sun/Moon button in header. Eye-comfort color pass on light mode surfaces and Total Spent card | Start TASK-014 - Monthly Income Entry |
 | 16 | 2026-06-29 | Completed TASK-015: Monthly Income vs Expense View. Completed TASK-017: Dashboard Page (StatCards, DailyLineChart, Highlights, IncomeBreakdown, RecentExpenses) | Pick next task |
+| 17 | 2026-07-12 | Moved the add expense button into the Expenses page (from git log, not logged at the time) | Pick next task |
+| 18 | 2026-12-21 | Reviewed the repo and synced docs with the code. Marked TASK-020 done | Start TASK-016 - Month-by-Month Comparison |
 
 ---
 

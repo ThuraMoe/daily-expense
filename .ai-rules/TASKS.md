@@ -306,12 +306,14 @@ The AI must not reuse old code unless the human explicitly says so.
 ---
 
 ### TASK-020 - Bootstrap -> Tailwind Migration Completion
-**Status:** `IN_PROGRESS` (gradual, ongoing alongside all other tasks)
+**Status:** `DONE`
 **Description:** All new code uses Tailwind. Any remaining Bootstrap components are migrated when touched. By Phase 7 most should already be gone.
 **Steps:**
-- [ ] Audit remaining Bootstrap usage after Phase 6 is complete
-- [ ] Migrate remaining components to Tailwind - one at a time with approval
-- [ ] Remove React Bootstrap from `package.json` once fully migrated
+- [x] Audit remaining Bootstrap usage after Phase 6 is complete
+- [x] Migrate remaining components to Tailwind - one at a time with approval
+- [x] Remove React Bootstrap from `package.json` once fully migrated
+
+**Note:** Bootstrap is now only referenced inside `src/legacy/` (reference code, not part of the app). No active code uses it.
 
 ---
 
