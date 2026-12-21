@@ -252,15 +252,23 @@ The AI must not reuse old code unless the human explicitly says so.
 ---
 
 ### TASK-016 - Month-by-Month Comparison
-**Status:** `NOT_STARTED`
+**Status:** `DONE`
 **Description:** Allow user to compare two or more months side by side showing per-category totals, total income, total expense, and money left.
 **Steps:**
-- [ ] Build month selector (pick 2 or more months)
-- [ ] Query data for all selected months from Firebase
-- [ ] Agree on comparison layout with human (columns per month)
-- [ ] Show per-category totals per month
-- [ ] Show total income, total expense, money left per month
-- [ ] Ask human if they want differences highlighted between months
+- [x] Build month selector (pick 2 or more months)
+- [x] Query data for all selected months from Firebase
+- [x] Agree on comparison layout with human (columns per month)
+- [x] Show per-category totals per month
+- [x] Show total income, total expense, money left per month
+- [x] Ask human if they want differences highlighted between months
+- [ ] Verify with real data on the Vercel preview (mobile and desktop)
+
+**Agreed with human (2026-12-21):**
+- New page at `/compare` with a "Compare" item in the sidebar (`src/pages/Compare/index.tsx`)
+- Default months: last month and this month
+- Up to 6 months at once, sorted oldest first
+- Each column shows the change from the column to its left: red arrow when worse, green when better
+- Only `$` amounts and active expenses are counted, the same as the Dashboard
 
 ---
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   BarChart3,
   ChevronRight,
+  Columns3,
   CreditCard,
   Eye,
   EyeOff,
@@ -46,6 +47,7 @@ const navigationItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
   { label: "Expenses", icon: Wallet, path: "/expenses" },
   { label: "Income", icon: CreditCard, path: "/income" },
+  { label: "Compare", icon: Columns3, path: "/compare" },
   { label: "Analytics", icon: BarChart3, path: "/analytics" },
   { label: "Settings", icon: Settings, path: "/settings" },
 ];

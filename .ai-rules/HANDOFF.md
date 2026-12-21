@@ -25,14 +25,15 @@ When starting a new session, the AI must read this file first to understand the 
 ## Current State
 
 **Last updated:** 2026-12-21
-**Active task:** TASK-016 - Month-by-Month Comparison (next, not started)
+**Active task:** —
 
 **What was done last session:**
 - Reviewed the whole repo against the task list
 - Marked TASK-020 (Bootstrap -> Tailwind) as done: `react-bootstrap` is no longer in `package.json` and only `src/legacy/` still references Bootstrap
+- Completed TASK-016: Month-by-Month Comparison page at `/compare` (tested with mock data in a headless browser; not yet checked with real data)
 
 **What to do next session:**
-1. TASK-016 - Month-by-Month Comparison
+1. Check the Compare page with real data on the Vercel preview
 2. TASK-018 - Empty & Loading States Audit
 3. TASK-021 - AI Analytics Suggestion Page (decide the API key approach first - see below)
 
@@ -67,6 +68,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 16 | 2026-06-29 | Completed TASK-015: Monthly Income vs Expense View. Completed TASK-017: Dashboard Page (StatCards, DailyLineChart, Highlights, IncomeBreakdown, RecentExpenses) | Pick next task |
 | 17 | 2026-07-12 | Moved the add expense button into the Expenses page (from git log, not logged at the time) | Pick next task |
 | 18 | 2026-12-21 | Reviewed the repo and synced docs with the code. Marked TASK-020 done | Start TASK-016 - Month-by-Month Comparison |
+| 19 | 2026-12-21 | Completed TASK-016: Compare page (`/compare`) with month chips, up to 6 months, income / spent / money left / per-category rows, and change arrows | Check it on the Vercel preview, then TASK-018 |
 
 ---
 

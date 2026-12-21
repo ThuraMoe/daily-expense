@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import Dashboard from "@/pages/Dashboard";
 import Expenses from "@/pages/Expenses/index";
 import Income from "@/pages/Income/index";
+import Compare from "@/pages/Compare/index";
 import Analytics from "@/pages/Analytics";
 import Settings from "@/pages/Settings";
 import Login from "@/pages/Login";
@@ -64,6 +65,7 @@ const buildRouter = () => {
             { path: "/", element: <Dashboard /> },
             { path: "/expenses", element: <Expenses /> },
             { path: "/income", element: <Income /> },
+            { path: "/compare", element: <Compare /> },
             { path: "/analytics", element: <Analytics /> },
             { path: "/settings", element: <Settings /> },
           ],
