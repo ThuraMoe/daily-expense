@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from "react";
 
+import { maskText } from "@/components/MaskedAmount";
 import { useMask } from "@/context/MaskContext";
 
 export interface LinePoint {
@@ -158,7 +159,20 @@ const LineChart = ({ points, height = 200, defaultIndex, labelEvery = 1 }: LineC
           top: Math.max(0, a.y - 40),
         }}
       >
-        <span className={masked ? "blur-sm" : ""}>{points[active].tip}</span>
+        <span>
+          {masked
+            ? (() => {
+                // Hide only the amount; keep the date after " · ".
+                const [amount, ...rest] = points[active].tip.split(" · ");
+                return (
+                  <>
+                    {maskText(amount)}
+                    {rest.length > 0 && ` · ${rest.join(" · ")}`}
+                  </>
+                );
+              })()
+            : points[active].tip}
+        </span>
       </span>
       {/* X labels */}
       <div className="mt-2 flex justify-between text-[13px] text-muted-foreground">
