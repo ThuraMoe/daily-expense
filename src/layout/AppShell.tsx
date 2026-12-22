@@ -14,7 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 import { PanelProvider, usePanels } from "@/context/PanelContext";
 import PanelHost from "@/layout/PanelHost";
 import { formatDay } from "@/utils/period";
-import appIcon from "@/assets/app-icon.png";
+import appIcon from "@/assets/app-icon.svg";
 
 interface NavItem {
   label: string;
