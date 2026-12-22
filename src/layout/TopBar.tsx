@@ -3,6 +3,7 @@ import { Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { useMask } from "@/context/MaskContext";
 import { useTheme } from "@/context/ThemeContext";
 import { usePanels } from "@/context/PanelContext";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 
 interface TopBarProps {
   /** Page title (web h1, and phone h1 unless hidden). */
@@ -78,11 +79,12 @@ const TopBar = ({
   const { theme, toggleTheme } = useTheme();
   const { openAddExpense } = usePanels();
   const maskLabel = masked ? "Show amounts" : "Hide amounts";
+  // Render only one layout, so controls (and their popovers) exist once.
+  const isDesktop = useIsDesktop();
 
-  return (
-    <>
-      {/* Web */}
-      <div className="hidden flex-wrap items-center gap-2.5 md:flex lg:gap-3">
+  if (isDesktop)
+    return (
+      <div className="flex flex-wrap items-center gap-2.5 md:flex lg:gap-3">
         {webLeft ?? (
           <h1 className="mr-2 text-[32px] font-bold leading-tight tracking-[-0.5px] lg:text-[34px]">
             {title}
@@ -90,8 +92,16 @@ const TopBar = ({
         )}
         {controls}
         <div className="flex-1" />
-        <IconTool label={maskLabel} onClick={toggleMask} className="h-[56px] w-[56px] rounded-[20px]">
-          {masked ? <EyeOff size={22} strokeWidth={1.8} /> : <Eye size={22} strokeWidth={1.8} />}
+        <IconTool
+          label={maskLabel}
+          onClick={toggleMask}
+          className="h-[56px] w-[56px] rounded-[20px]"
+        >
+          {masked ? (
+            <EyeOff size={22} strokeWidth={1.8} />
+          ) : (
+            <Eye size={22} strokeWidth={1.8} />
+          )}
         </IconTool>
         {!hideThemeButton && (
           <IconTool
@@ -99,7 +109,11 @@ const TopBar = ({
             onClick={toggleTheme}
             className="h-[56px] w-[56px] rounded-[20px]"
           >
-            {theme === "dark" ? <Sun size={22} strokeWidth={1.8} /> : <Moon size={22} strokeWidth={1.8} />}
+            {theme === "dark" ? (
+              <Sun size={22} strokeWidth={1.8} />
+            ) : (
+              <Moon size={22} strokeWidth={1.8} />
+            )}
           </IconTool>
         )}
         {!hideAddButton && (
@@ -112,22 +126,32 @@ const TopBar = ({
           </button>
         )}
       </div>
+    );
 
-      {/* Phone */}
-      <div className="flex flex-col gap-3 md:hidden">
-        <div className="flex items-center gap-2.5">
-          {phoneLeading}
-          {!hideTitleOnPhone && (
-            <h1 className="min-w-0 flex-1 truncate text-[28px] font-bold tracking-[-0.5px]">{title}</h1>
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2.5">
+        {phoneLeading}
+        {!hideTitleOnPhone && (
+          <h1 className="min-w-0 flex-1 truncate text-[28px] font-bold tracking-[-0.5px]">
+            {title}
+          </h1>
+        )}
+        {hideTitleOnPhone && <div className="flex-1" />}
+        <IconTool
+          label={maskLabel}
+          onClick={toggleMask}
+          className="h-11 w-11 rounded-2xl"
+        >
+          {masked ? (
+            <EyeOff size={20} strokeWidth={1.8} />
+          ) : (
+            <Eye size={20} strokeWidth={1.8} />
           )}
-          {hideTitleOnPhone && <div className="flex-1" />}
-          <IconTool label={maskLabel} onClick={toggleMask} className="h-11 w-11 rounded-2xl">
-            {masked ? <EyeOff size={20} strokeWidth={1.8} /> : <Eye size={20} strokeWidth={1.8} />}
-          </IconTool>
-        </div>
-        {controls}
+        </IconTool>
       </div>
-    </>
+      {controls}
+    </div>
   );
 };
 
