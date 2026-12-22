@@ -37,7 +37,7 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
 ## Tasks
 
 - [ ] 1.0 Fix the current bugs (PRD section 9) before the redesign
-  - [ ] 1.1 Add `src/utils/money.ts` with a helper that sums active expenses per currency (`$`, `៛`, `Ks`) and per category per currency.
+  - [x] 1.1 Add `src/utils/money.ts` with a helper that sums active expenses per currency (`$`, `៛`, `Ks`) and per category per currency.
   - [ ] 1.2 Expenses page: use the helper so `៛` and `Ks` totals show next to `$` (temporary display is fine; the redesign replaces it).
   - [ ] 1.3 Dashboard and Compare: use the helper so no currency is dropped.
   - [ ] 1.4 `AddExpenseModal.tsx`: on edit, keep the record's existing `active` value instead of writing `true`.
