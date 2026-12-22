@@ -82,6 +82,15 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 **Do not:** Bring back the hamburger sidebar on phone, add a separate add-expense page, convert between currencies, or add offline data storage.
 
+**Decisions made while building (2026-12-22):**
+- The dashboard charts (daily line, category donut, avg per day) follow the currency on the front money card. Switching the card switches the charts.
+- History keeps its period in the URL (`/history?mode=day&date=YYYY-MM-DD`, `mode=month&month=`, `mode=year&year=`, `mode=range&start=&end=`, plus `q=` for search) so Done in the add panel and links from the dashboard can open a given day. Default is the current month.
+- History uses one live key-range query for every mode (day, month, year, range).
+- Below 1024px (phone and tablet) History rows use tap to edit and swipe for actions; the web row buttons show from 1024px.
+- Rows added in this visit are remembered in memory only (not in Firebase) to show the "New" label.
+- "Hide amounts when app opens" is stored as `preferences/maskOnOpen`. When set, the eye button only changes the current visit. When never set, the old behavior stays (last state saved in `maskAmounts`).
+- Edit income and delete income use the same income panel (Delete is inside the edit panel).
+
 ---
 
 ## Add expense form opens as a popup/modal

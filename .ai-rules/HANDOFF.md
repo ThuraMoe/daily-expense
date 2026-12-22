@@ -24,23 +24,25 @@ When starting a new session, the AI must read this file first to understand the 
 
 ## Current State
 
-**Last updated:** 2026-12-21
-**Active task:** TASK-023 - UI Redesign (start with `/process-task-list .ai-rules/tasks/tasks-prd-ui-redesign.md`)
+**Last updated:** 2026-12-22
+**Active task:** TASK-023 - UI Redesign (code done on `new-ui`; owner check left)
 
 **What was done last session:**
-- Planned the UI redesign with the owner (no code changed). Wrote the PRD, the task list and the design spec, and saved the approved screens as HTML references.
-- Recorded the owner's decisions (font Onest, `$` card in front, Today list above the donut on phone, empty name = category name, note hidden behind "+ Note", AI tips kept as "Coming soon", SVG charts instead of Nivo, home-screen icon without offline data).
+- Worked through the whole redesign task list (`.ai-rules/tasks/tasks-prd-ui-redesign.md`) on `new-ui`, one commit per part: bug fixes, theme (Onest, light/dark/auto), icon rail and phone tabs, the new add expense panel and date picker, dashboard with money cards and SVG charts, History (replaces Expenses), Compare restyle, Income page and income panel, Me page, AI tips placeholder, login, and add to home screen.
+- Checked every page in a test browser with fake data at 360, 390, 768 and 1440 px, light and dark: no console errors, nothing wider than the screen.
 
 **What to do next session:**
-1. Read `.ai-rules/tasks/prd-ui-redesign.md` and `.ai-rules/design/design-spec.md`
-2. Run `/process-task-list .ai-rules/tasks/tasks-prd-ui-redesign.md` and start with task 1.0 (bug fixes)
-3. Still open from before: check the Compare page with real data on the Vercel preview
+1. Owner checks the Vercel preview of `new-ui` on the Android phone and the PC (task 12.4) and lists what to change
+2. Decide whether to remove Nivo (`@nivo/core`, `@nivo/line`); it is now only used by `src/legacy/`
+3. When happy, merge `new-ui` into `main`
 
 **Loose ends / warnings:**
 - Build passes, but the main client bundle is about 1.1 MB (above 500 kB) and may need code-splitting later
 - Legacy code still exists under `src/legacy/` - treat it as reference only, not as a base
 - Port `43177` may already be occupied by another local process during dev checks
-- `src/pages/Settings.tsx` is still a placeholder ("coming soon"). The dark mode toggle lives in the header, so decide what the Settings page should hold or whether to remove it
+- "Hide amounts when app opens" (Me page) is a new preference `preferences/maskOnOpen`. Until it is set once, the app keeps the old behavior (opens the way the eye button was last left)
+- The service worker is registered from a small script in `index.html` (not `main.tsx`), and is skipped on `localhost`
+- `src/components/nav-*.tsx`, `src/components/theme-provider.tsx` and `src/components/ui/sidebar.tsx` are no longer used by the app (kept until the owner decides)
 - AI analytics: there is no backend, so calling the Anthropic API from the browser would expose the API key. Decide how to call it safely (for example a small Firebase Cloud Function) before starting TASK-021
 - Mobile verification is still unchecked for several tasks (add expense modal, edit expense, dashboard, dark mode, number mask)
 ---
@@ -69,6 +71,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 18 | 2026-12-21 | Reviewed the repo and synced docs with the code. Marked TASK-020 done | Start TASK-016 - Month-by-Month Comparison |
 | 19 | 2026-12-21 | Completed TASK-016: Compare page (`/compare`) with month chips, up to 6 months, income / spent / money left / per-category rows, and change arrows | Check it on the Vercel preview, then TASK-018 |
 | 20 | 2026-12-22 | Planned TASK-023 UI redesign with the owner: PRD, task list, design spec and screen references added under `.ai-rules/`. No code changed | Start TASK-023 with `/process-task-list` (task 1.0 bug fixes first) |
+| 21 | 2026-12-22 | Built TASK-023 on `new-ui` (parts 1–12 except the owner check): new theme, shell, add panel, dashboard, History, Compare, Income, Me, login, home-screen install. Tested in a browser with fake data | Owner checks on phone and PC; decide on Nivo removal |
 
 ---
 

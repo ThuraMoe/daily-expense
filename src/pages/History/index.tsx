@@ -504,8 +504,8 @@ const History = () => {
   const topCategory = categories[0]?.[0] ?? "–";
 
   const summaryWeb = (
-    <div className="hidden gap-3.5 md:grid md:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
-      <div className="flex flex-col rounded-[26px] bg-money px-[22px] py-[18px] text-white">
+    <div className="hidden gap-3.5 md:grid md:grid-cols-4 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+      <div className="flex flex-col rounded-[26px] bg-money md:col-span-4 xl:col-span-1 px-[22px] py-[18px] text-white">
         <span className="text-sm opacity-90">{spentLabel}</span>
         <MaskedAmount className="text-[34px] font-bold">{formatMoney(totals[big], big)}</MaskedAmount>
       </div>
@@ -526,7 +526,7 @@ const History = () => {
       ].map((t) => (
         <div key={t.label} className="flex min-w-0 flex-col rounded-[26px] bg-card px-[22px] py-[18px]">
           <span className="text-sm text-muted-foreground">{t.label}</span>
-          <span className="truncate text-[22px] font-bold lg:text-[26px]">{t.value}</span>
+          <span className="truncate text-lg font-bold xl:text-[22px] 2xl:text-[26px]">{t.value}</span>
         </div>
       ))}
     </div>
@@ -604,7 +604,7 @@ const History = () => {
   const webRow = (e: ExpenseRecord) => {
     const off = e.active === false;
     return (
-      <div className="hidden h-16 items-center gap-4 border-t border-border md:flex">
+      <div className="hidden h-16 items-center gap-4 border-t border-border lg:flex">
         <div className={`flex min-w-0 flex-1 items-center gap-4 ${off ? "opacity-45" : ""}`}>
           <CategoryIcon category={e.category} size={42} />
           <span className="w-[150px] flex-none truncate text-sm text-muted-foreground">
@@ -634,7 +634,7 @@ const History = () => {
   const phoneRow = (e: ExpenseRecord) => {
     const off = e.active === false;
     return (
-      <div className="border-t border-border md:hidden">
+      <div className="border-t border-border lg:hidden">
         <SwipeRow
           name={e.name}
           off={off}
@@ -748,7 +748,7 @@ const History = () => {
             )}
           </section>
           {groups.length > 0 && (
-            <p className="px-2 text-center text-[13px] text-muted-foreground md:hidden">
+            <p className="px-2 text-center text-[13px] text-muted-foreground lg:hidden">
               Tap a row to edit. Swipe left to delete or leave it out of totals.
             </p>
           )}

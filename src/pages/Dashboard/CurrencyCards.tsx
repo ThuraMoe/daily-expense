@@ -160,7 +160,7 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel }: Cur
         <div
           ref={scrollerRef}
           onScroll={onScroll}
-          className="scrollbar-none -mx-4 -mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-6 sm:-mx-[18px] sm:scroll-px-[18px] sm:px-[18px]"
+          className="scrollbar-none -mx-4 -mb-14 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-14 sm:-mx-[18px] sm:scroll-px-[18px] sm:px-[18px]"
         >
           {CURRENCIES.map((c, i) => (
             <div
@@ -173,7 +173,7 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel }: Cur
             </div>
           ))}
         </div>
-        <div className="mt-3 flex justify-center gap-1.5" role="tablist" aria-label="Currency cards">
+        <div className="relative mt-3 flex justify-center gap-1.5" role="tablist" aria-label="Currency cards">
           {CURRENCIES.map((c) => (
             <button
               key={c}
