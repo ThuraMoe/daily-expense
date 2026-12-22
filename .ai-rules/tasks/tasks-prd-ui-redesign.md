@@ -95,10 +95,10 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 6.6 Phone rows: tap to edit, swipe left for Delete and Count in totals.
   - [x] 6.7 "Not counted" faded rows; "New" label for rows just added (from 4.10).
 
-- [ ] 7.0 Compare page restyle
-  - [ ] 7.1 Month chips + "Add month" (max 6).
-  - [ ] 7.2 Month cards (income, spent, bar, money left; latest month blue).
-  - [ ] 7.3 Category rows with one bar per month and change arrows; per-currency totals.
+- [x] 7.0 Compare page restyle
+  - [x] 7.1 Month chips + "Add month" (max 6).
+  - [x] 7.2 Month cards (income, spent, bar, money left; latest month blue).
+  - [x] 7.3 Category rows with one bar per month and change arrows; per-currency totals.
 
 - [ ] 8.0 Income page and add income panel
   - [ ] 8.1 Month total card and list by month, restyled.

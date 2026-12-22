@@ -10,14 +10,15 @@ import {
   endAt,
 } from "firebase/database";
 import type { User } from "firebase/auth";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
 import { app } from "@/firebaseConfig";
+import TopBar from "@/layout/TopBar";
 import MaskedAmount from "@/components/MaskedAmount";
+import CategoryIcon from "@/components/CategoryIcon";
 import MonthPicker from "@/components/DateFilter/MonthPicker";
-import { MONTH_NAMES } from "@/components/DateFilter/types";
-import { getCategoryMeta } from "@/utils/CategoryConfig";
+import { formatMonth, todayKey } from "@/utils/period";
 import {
   compareTotals,
   emptyTotals,
@@ -30,6 +31,9 @@ import {
 
 /** Most months the user can compare at once. */
 const MAX_MONTHS = 6;
+
+/** Colors for earlier months, oldest first; the latest month is always blue. */
+const MONTH_COLORS = ["#c9a400", "#7a00d9", "#0f7a3d", "#e0457b", "#0891b2"];
 
 interface ExpenseRecord {
   amount: number | string;
@@ -48,13 +52,6 @@ interface MonthData {
   spent: CurrencyTotals;
   byCategory: Record<string, CurrencyTotals>;
 }
-
-/**
- * Which direction counts as "good" for a row.
- * "up" — a higher number is good (income, money left).
- * "down" — a lower number is good (spending).
- */
-type GoodDirection = "up" | "down";
 
 /**
  * toMonthStr
@@ -79,19 +76,6 @@ function buildDefaultMonths(): string[] {
   const now = new Date();
   const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   return [toMonthStr(lastMonth), toMonthStr(now)];
-}
-
-/**
- * formatMonthLabel
- *
- * Turns a YYYY-MM string into a short label such as "Nov 2026".
- *
- * @param {string} month - YYYY-MM string.
- * @returns {string} Short month label.
- */
-function formatMonthLabel(month: string): string {
-  const [y, m] = month.split("-").map(Number);
-  return `${MONTH_NAMES[m - 1]} ${y}`;
 }
 
 /**
@@ -136,84 +120,6 @@ async function fetchMonthData(
 }
 
 /**
- * DeltaBadge
- *
- * Shows the change from the previous month under a cell value, with an arrow.
- * Green means the change is good for this row, red means it is bad.
- *
- * @param {number} delta - This month minus the previous month.
- * @param {GoodDirection} good - Which direction counts as good for this row.
- * @param {string} currency - Currency symbol of the amount.
- */
-const DeltaBadge = ({
-  delta,
-  good,
-  currency,
-}: {
-  delta: number;
-  good: GoodDirection;
-  currency: string;
-}) => {
-  if (Math.abs(delta) < 0.005) return null;
-  const isUp = delta > 0;
-  const isGood = good === "up" ? isUp : !isUp;
-  const Icon = isUp ? ArrowUp : ArrowDown;
-  return (
-    <span
-      className={`mt-0.5 flex items-center justify-end gap-0.5 text-[10px] font-medium ${
-        isGood ? "text-emerald-600" : "text-destructive"
-      }`}
-    >
-      <Icon size={10} />
-      <MaskedAmount>{formatMoney(Math.abs(delta), currency)}</MaskedAmount>
-    </span>
-  );
-};
-
-/**
- * AmountCell
- *
- * One table cell: one line per currency used in this row, each with the change
- * from the month to its left. Currencies are never added together.
- *
- * @param {CurrencyTotals} value - This month's totals.
- * @param {CurrencyTotals | undefined} prev - The previous column's totals, or undefined for the first column.
- * @param {string[]} currencies - Currencies to show in this row (same for every column).
- * @param {GoodDirection} good - Which direction counts as good for this row.
- * @param {string} className - Extra classes for the amount text.
- */
-const AmountCell = ({
-  value,
-  prev,
-  currencies,
-  good,
-  className = "",
-}: {
-  value: CurrencyTotals;
-  prev: CurrencyTotals | undefined;
-  currencies: string[];
-  good: GoodDirection;
-  className?: string;
-}) => (
-  <td className="px-3 py-2.5 text-right align-top">
-    {currencies.length === 0 && <span className="block text-muted-foreground">–</span>}
-    {currencies.map((c) => {
-      const n = value[c] ?? 0;
-      return (
-        <span key={c} className="mb-1 block last:mb-0">
-          <span className={`block whitespace-nowrap tabular-nums ${className}`}>
-            <MaskedAmount>{Math.abs(n) < 0.005 ? "–" : formatMoney(n, c)}</MaskedAmount>
-          </span>
-          {prev !== undefined && (
-            <DeltaBadge delta={n - (prev[c] ?? 0)} good={good} currency={c} />
-          )}
-        </span>
-      );
-    })}
-  </td>
-);
-
-/**
  * usedCurrencies
  *
  * Lists the currencies that have an amount in any of the given totals, in display order.
@@ -243,11 +149,69 @@ function subtractTotals(a: CurrencyTotals, b: CurrencyTotals): CurrencyTotals {
 }
 
 /**
+ * monthColor
+ *
+ * Color dot / bar for a month column: the latest month is blue, earlier ones
+ * take the other colors in order.
+ *
+ * @param {number} index - Column index (0 = oldest).
+ * @param {number} count - Number of columns.
+ * @returns {string} A CSS color.
+ */
+function monthColor(index: number, count: number): string {
+  if (index === count - 1) return "var(--link)";
+  return MONTH_COLORS[(count - 1 - index - 1) % MONTH_COLORS.length];
+}
+
+/**
+ * Delta
+ *
+ * Change from the month before for one currency: "↑ $12" in warn color when
+ * spending went up, "↓ $12" in green when it went down. Nothing when unchanged.
+ *
+ * @param {number} diff - This month minus the month before.
+ * @param {string} currency - Currency of the amounts.
+ */
+const Delta = ({ diff, currency }: { diff: number; currency: string }) => {
+  if (Math.abs(diff) < 0.005) return <span className="w-[64px] flex-none" />;
+  const up = diff > 0;
+  return (
+    <MaskedAmount className={`w-[64px] flex-none whitespace-nowrap text-[13px] font-bold ${up ? "text-warn" : "text-good"}`}>
+      {up ? "↑" : "↓"} {formatMoney(Math.abs(diff), currency)}
+    </MaskedAmount>
+  );
+};
+
+/**
+ * TotalsLines
+ *
+ * Shows totals one currency per line (only currencies with an amount), or "–".
+ *
+ * @param {CurrencyTotals} totals - Amount per currency.
+ * @param {string} className - Classes for each line.
+ */
+const TotalsLines = ({ totals, className = "" }: { totals: CurrencyTotals; className?: string }) => {
+  const used = orderedCurrencies(totals).filter((c) => Math.abs(totals[c]) >= 0.005);
+  if (used.length === 0) return <span className={className}>–</span>;
+  return (
+    <span className="flex flex-col items-end">
+      {used.map((c) => (
+        <MaskedAmount key={c} className={`whitespace-nowrap ${className}`}>
+          {totals[c] < 0 ? `−${formatMoney(-totals[c], c)}` : formatMoney(totals[c], c)}
+        </MaskedAmount>
+      ))}
+    </span>
+  );
+};
+
+/**
  * Compare
  *
- * Month-by-month comparison page. The user picks up to six months and sees
- * income, spending, money left, and spending per category side by side,
- * one column per month. Each column shows the change from the column to its left.
+ * Month-by-month comparison page. The user picks up to six months (chips with
+ * "Add month") and sees one card per month (income, spent, a spent-of-income
+ * bar and money left; the latest month in blue), then spending per category
+ * with one bar per month and an arrow for the change from the month before.
+ * Currencies are never added together: each currency gets its own line.
  *
  * @returns {JSX.Element} The compare page.
  */
@@ -308,6 +272,7 @@ const Compare = () => {
     (m) => data[m] ?? { income: emptyTotals(), spent: emptyTotals(), byCategory: {} }
   );
   const lefts = columns.map((c) => subtractTotals(c.income, c.spent));
+  const thisMonth = todayKey().slice(0, 7);
 
   // Categories with spending in any selected month, biggest total first
   // ("$" first, then "៛", then "Ks"; currencies are never added together).
@@ -322,200 +287,203 @@ const Compare = () => {
     compareTotals(categoryTotals[a], categoryTotals[b])
   );
 
-  const incomeCurrencies = usedCurrencies(columns.map((c) => c.income));
-  const spentCurrencies = usedCurrencies(columns.map((c) => c.spent));
-  const leftCurrencies = usedCurrencies(lefts);
-  const hasData = incomeCurrencies.length > 0 || spentCurrencies.length > 0;
+  // One line per (category, currency) pair; bars are scaled per currency.
+  const catLines = categories.flatMap((cat) =>
+    usedCurrencies(columns.map((c) => c.byCategory[cat] ?? emptyTotals())).map((currency, i) => ({
+      cat,
+      currency,
+      first: i === 0,
+      values: columns.map((c) => c.byCategory[cat]?.[currency] ?? 0),
+    }))
+  );
+  const maxByCurrency: Record<string, number> = {};
+  for (const line of catLines) {
+    maxByCurrency[line.currency] = Math.max(maxByCurrency[line.currency] ?? 0, ...line.values);
+  }
+
+  const hasData = usedCurrencies([...columns.map((c) => c.income), ...columns.map((c) => c.spent)]).length > 0;
   const atMax = months.length >= MAX_MONTHS;
 
-  return (
-    <div className="flex flex-col gap-6 p-4 md:p-6">
-      {/* Page header */}
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Compare Months</h1>
-        <p className="text-sm text-muted-foreground">
-          Income, spending, and categories side by side.
-        </p>
-      </div>
-
-      {/* Month selector */}
-      <div className="flex flex-wrap items-center gap-2">
-        {months.map((m) => (
-          <span
-            key={m}
-            className="flex items-center gap-1 rounded-xl border border-border bg-card py-1.5 pl-3 pr-1.5 text-sm font-medium text-foreground shadow-sm"
+  const chips = (
+    <div className="flex flex-wrap items-center gap-2.5">
+      {months.map((m, i) => (
+        <span
+          key={m}
+          className="flex h-[46px] items-center gap-2 rounded-full bg-card pl-4 pr-2 text-base font-semibold"
+        >
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length) }} />
+          {formatMonth(m)}
+          <button
+            type="button"
+            aria-label={`Remove ${formatMonth(m)}`}
+            onClick={() => removeMonth(m)}
+            disabled={months.length <= 1}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-panel disabled:opacity-40"
           >
-            {formatMonthLabel(m)}
-            <button
-              type="button"
-              onClick={() => removeMonth(m)}
-              disabled={months.length <= 1}
-              aria-label={`Remove ${formatMonthLabel(m)}`}
-              className="rounded-md p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
-            >
-              <X size={14} />
-            </button>
-          </span>
-        ))}
-
-        <Popover.Root open={pickerOpen} onOpenChange={setPickerOpen}>
-          <Popover.Trigger asChild>
-            <button
-              type="button"
-              disabled={atMax}
-              className="flex items-center gap-1.5 rounded-xl border border-dashed border-border px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
-            >
-              <Plus size={14} />
-              Add month
-            </button>
-          </Popover.Trigger>
-          <Popover.Portal>
-            <Popover.Content
-              align="start"
-              sideOffset={8}
-              className="z-50 w-72 rounded-2xl border border-border bg-popover p-4 shadow-xl animate-in fade-in-0 zoom-in-95"
-            >
-              <MonthPicker selected="" onSelect={addMonth} />
-              <Popover.Arrow className="fill-border" />
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
-
-        {atMax && (
-          <span className="text-xs text-muted-foreground">Up to {MAX_MONTHS} months.</span>
-        )}
-      </div>
-
-      {months.length < 2 && (
-        <p className="text-sm text-muted-foreground">Add another month to compare.</p>
-      )}
-
-      {/* Loading */}
-      {loading && (
-        <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">
-          Loading…
-        </div>
-      )}
-
-      {/* Error */}
-      {!loading && error && (
-        <div className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {error}
-        </div>
-      )}
-
-      {/* Empty */}
-      {!loading && !error && !hasData && (
-        <div className="flex flex-col items-center justify-center gap-2 py-16 text-center text-muted-foreground">
-          <p className="text-sm font-medium">No data for these months.</p>
-          <p className="text-xs">Add an expense or log income to compare.</p>
-        </div>
-      )}
-
-      {/* Comparison table */}
-      {!loading && !error && hasData && (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="sticky left-0 z-10 bg-card px-3 py-2.5 text-left align-top text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  &nbsp;
-                </th>
-                {months.map((m) => (
-                  <th
-                    key={m}
-                    className="whitespace-nowrap px-3 py-2.5 text-right text-xs font-semibold text-foreground"
-                  >
-                    {formatMonthLabel(m)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {/* Summary rows */}
-              <tr className="border-b border-border/60">
-                <th className="sticky left-0 z-10 bg-card px-3 py-2.5 text-left align-top font-medium text-emerald-600">
-                  Income
-                </th>
-                {columns.map((c, i) => (
-                  <AmountCell
-                    key={months[i]}
-                    value={c.income}
-                    prev={i > 0 ? columns[i - 1].income : undefined}
-                    currencies={incomeCurrencies}
-                    good="up"
-                    className="font-semibold text-emerald-600"
-                  />
-                ))}
-              </tr>
-              <tr className="border-b border-border/60">
-                <th className="sticky left-0 z-10 bg-card px-3 py-2.5 text-left align-top font-medium text-primary">
-                  Spent
-                </th>
-                {columns.map((c, i) => (
-                  <AmountCell
-                    key={months[i]}
-                    value={c.spent}
-                    prev={i > 0 ? columns[i - 1].spent : undefined}
-                    currencies={spentCurrencies}
-                    good="down"
-                    className="font-semibold text-primary"
-                  />
-                ))}
-              </tr>
-              <tr className="border-b border-border">
-                <th className="sticky left-0 z-10 bg-card px-3 py-2.5 text-left align-top font-medium text-foreground">
-                  Money left
-                </th>
-                {lefts.map((left, i) => (
-                  <AmountCell
-                    key={months[i]}
-                    value={left}
-                    prev={i > 0 ? lefts[i - 1] : undefined}
-                    currencies={leftCurrencies}
-                    good="up"
-                    className="font-semibold text-foreground"
-                  />
-                ))}
-              </tr>
-
-              {/* Category rows */}
-              {categories.length > 0 && (
-                <tr>
-                  <th className="sticky left-0 z-10 bg-card px-3 pb-1 pt-4 text-left text-xs font-medium uppercase tracking-wide whitespace-nowrap text-muted-foreground">
-                    By category
-                  </th>
-                  <td colSpan={months.length} />
-                </tr>
-              )}
-              {categories.map((cat) => {
-                const { color, Icon } = getCategoryMeta(cat);
-                const catCurrencies = usedCurrencies(columns.map((c) => c.byCategory[cat] ?? emptyTotals()));
-                return (
-                  <tr key={cat} className="border-t border-border/40">
-                    <th className="sticky left-0 z-10 bg-card px-3 py-2.5 text-left align-top font-normal text-foreground">
-                      <span className="flex items-center gap-2 whitespace-nowrap">
-                        <Icon size={14} style={{ color }} className="shrink-0" />
-                        {cat}
-                      </span>
-                    </th>
-                    {columns.map((c, i) => (
-                      <AmountCell
-                        key={months[i]}
-                        value={c.byCategory[cat] ?? emptyTotals()}
-                        prev={i > 0 ? columns[i - 1].byCategory[cat] ?? emptyTotals() : undefined}
-                        currencies={catCurrencies}
-                        good="down"
-                      />
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+            <X size={14} strokeWidth={2.2} />
+          </button>
+        </span>
+      ))}
+      <Popover.Root open={pickerOpen} onOpenChange={setPickerOpen}>
+        <Popover.Trigger asChild>
+          <button
+            type="button"
+            disabled={atMax}
+            title={atMax ? `Up to ${MAX_MONTHS} months` : undefined}
+            className="flex h-[46px] items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-foreground px-[18px] text-base font-semibold disabled:opacity-40"
+          >
+            <Plus size={16} strokeWidth={2.2} />
+            Add month
+          </button>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            align="start"
+            sideOffset={8}
+            className="z-50 w-[300px] rounded-[26px] bg-card p-4 text-foreground shadow-panel"
+          >
+            <MonthPicker selected="" onSelect={addMonth} />
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
     </div>
+  );
+
+  const monthCards = (
+    <div
+      className="scrollbar-none -mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-[18px] sm:scroll-px-[18px] sm:px-[18px] md:mx-0 md:grid md:gap-4 md:overflow-visible md:px-0"
+      style={{ gridTemplateColumns: `repeat(${Math.min(months.length, 3)}, minmax(0, 1fr))` }}
+    >
+      {months.map((m, i) => {
+        const col = columns[i];
+        const latest = i === months.length - 1;
+        // The bar shows spent as a share of income, in the first currency that has income.
+        const barCurrency = orderedCurrencies(col.income).find((c) => col.income[c] > 0);
+        const pct = barCurrency ? Math.min(100, Math.round((col.spent[barCurrency] / col.income[barCurrency]) * 100)) : 0;
+        return (
+          <div
+            key={m}
+            className={`flex w-[78%] max-w-[320px] flex-none snap-start flex-col gap-3 rounded-[28px] px-[22px] py-5 md:w-auto md:max-w-none md:rounded-[30px] md:px-[26px] md:py-[22px] ${
+              latest ? "bg-money text-white" : "bg-card text-foreground"
+            }`}
+          >
+            <span className="text-lg font-bold">
+              {formatMonth(m)}
+              {m === thisMonth ? " (so far)" : ""}
+            </span>
+            <div className="flex items-start justify-between gap-3 text-[15px]">
+              <span className="opacity-80">Income</span>
+              <TotalsLines totals={col.income} className="font-bold" />
+            </div>
+            <div className="flex items-start justify-between gap-3 text-[15px]">
+              <span className="opacity-80">Spent</span>
+              <TotalsLines totals={col.spent} className="font-bold" />
+            </div>
+            <div
+              className={`h-2 rounded-full ${latest ? "bg-white/25" : "bg-panel"}`}
+              role="img"
+              aria-label={barCurrency ? `Spent ${pct}% of ${barCurrency} income` : "No income"}
+            >
+              <div
+                className={`h-full rounded-full ${latest ? "bg-white" : "bg-inverse"}`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <span className="whitespace-nowrap pt-2 text-[15px] opacity-80">Money left</span>
+              <TotalsLines totals={lefts[i]} className="text-[26px] font-bold leading-tight md:text-[28px]" />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const categoryCard = (
+    <section className="rounded-[28px] bg-card px-4 py-5 md:rounded-[32px] md:px-[30px] md:py-[22px]">
+      <div className="mb-2 flex flex-col gap-0.5 md:flex-row md:items-baseline md:justify-between">
+        <h2 className="text-[21px] font-bold md:text-2xl">By category</h2>
+        <span className="text-sm text-muted-foreground">Arrow shows change from the month before</span>
+      </div>
+      {catLines.length === 0 ? (
+        <p className="py-8 text-center text-[15px] text-muted-foreground">No spending in these months.</p>
+      ) : (
+        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <div
+            className="grid items-center"
+            style={{
+              gridTemplateColumns: `minmax(150px, 200px) repeat(${months.length}, minmax(170px, 1fr))`,
+            }}
+          >
+            {catLines.map((line) => (
+              <div key={`${line.cat}-${line.currency}`} className="contents">
+                <span
+                  className={`sticky left-0 z-10 flex h-[58px] items-center gap-2.5 bg-card text-base font-semibold ${
+                    line.first ? "border-t border-border" : ""
+                  }`}
+                >
+                  {line.first ? (
+                    <>
+                      <CategoryIcon category={line.cat} size={34} />
+                      <span className="truncate">{line.cat}</span>
+                    </>
+                  ) : (
+                    <span className="pl-[44px] text-sm text-muted-foreground">in {line.currency}</span>
+                  )}
+                </span>
+                {line.values.map((v, i) => (
+                  <div
+                    key={months[i]}
+                    className={`flex h-[58px] items-center gap-2.5 pl-4 md:pl-5 ${line.first ? "border-t border-border" : ""}`}
+                  >
+                    <div className="h-2.5 min-w-[40px] flex-1 rounded-full bg-panel">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${maxByCurrency[line.currency] ? Math.round((v / maxByCurrency[line.currency]) * 100) : 0}%`,
+                          background: monthColor(i, months.length),
+                        }}
+                      />
+                    </div>
+                    <MaskedAmount className="w-[84px] flex-none text-right text-[15px] font-bold">
+                      {v > 0 ? formatMoney(v, line.currency) : "–"}
+                    </MaskedAmount>
+                    {i > 0 ? <Delta diff={v - line.values[i - 1]} currency={line.currency} /> : <span className="w-[64px] flex-none" />}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+
+  return (
+    <>
+      <TopBar title="Compare months" hideAddButton hideThemeButton controls={chips} />
+
+      {error && <div className="rounded-2xl bg-warn/10 px-4 py-3 text-sm font-medium text-warn">{error}</div>}
+
+      {loading ? (
+        <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading">
+          <div className="h-[220px] animate-pulse rounded-[30px] bg-card" />
+          <div className="h-[320px] animate-pulse rounded-[32px] bg-card" />
+        </div>
+      ) : !error && !hasData ? (
+        <div className="flex flex-col items-center gap-1 rounded-[32px] bg-card py-16 text-center">
+          <p className="text-base font-semibold">No data for these months.</p>
+          <p className="text-sm text-muted-foreground">Add another month, or log income and expenses first.</p>
+        </div>
+      ) : (
+        !error && (
+          <>
+            {monthCards}
+            {categoryCard}
+          </>
+        )
+      )}
+    </>
   );
 };
 
