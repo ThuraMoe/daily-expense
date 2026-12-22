@@ -9,7 +9,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 
 import Dashboard from "@/pages/Dashboard";
-import Expenses from "@/pages/Expenses/index";
+import History from "@/pages/History/index";
 import Income from "@/pages/Income/index";
 import Compare from "@/pages/Compare/index";
 import Analytics from "@/pages/Analytics";
@@ -81,7 +81,7 @@ const buildRouter = () => {
           element: <AppShell />,
           children: [
             { path: "/", element: <Dashboard /> },
-            { path: "/history", element: <Expenses /> },
+            { path: "/history", element: <History /> },
             { path: "/expenses", element: <RedirectToHistory /> },
             { path: "/income", element: <Income /> },
             { path: "/compare", element: <Compare /> },

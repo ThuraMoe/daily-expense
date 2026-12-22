@@ -19,6 +19,8 @@ interface TopBarProps {
   addDate?: string;
   /** Hide the Add expense button on web (pages that have their own add button). */
   hideAddButton?: boolean;
+  /** Leave out the theme button on web (busy top bars; theme is also in Settings). */
+  hideThemeButton?: boolean;
 }
 
 /**
@@ -70,6 +72,7 @@ const TopBar = ({
   hideTitleOnPhone,
   addDate,
   hideAddButton,
+  hideThemeButton,
 }: TopBarProps) => {
   const { masked, toggleMask } = useMask();
   const { theme, toggleTheme } = useTheme();
@@ -79,7 +82,7 @@ const TopBar = ({
   return (
     <>
       {/* Web */}
-      <div className="hidden flex-wrap items-center gap-3 md:flex">
+      <div className="hidden flex-wrap items-center gap-2.5 md:flex lg:gap-3">
         {webLeft ?? (
           <h1 className="mr-2 text-[32px] font-bold leading-tight tracking-[-0.5px] lg:text-[34px]">
             {title}
@@ -90,13 +93,15 @@ const TopBar = ({
         <IconTool label={maskLabel} onClick={toggleMask} className="h-[56px] w-[56px] rounded-[20px]">
           {masked ? <EyeOff size={22} strokeWidth={1.8} /> : <Eye size={22} strokeWidth={1.8} />}
         </IconTool>
-        <IconTool
-          label={theme === "dark" ? "Light mode" : "Dark mode"}
-          onClick={toggleTheme}
-          className="h-[56px] w-[56px] rounded-[20px]"
-        >
-          {theme === "dark" ? <Sun size={22} strokeWidth={1.8} /> : <Moon size={22} strokeWidth={1.8} />}
-        </IconTool>
+        {!hideThemeButton && (
+          <IconTool
+            label={theme === "dark" ? "Light mode" : "Dark mode"}
+            onClick={toggleTheme}
+            className="h-[56px] w-[56px] rounded-[20px]"
+          >
+            {theme === "dark" ? <Sun size={22} strokeWidth={1.8} /> : <Moon size={22} strokeWidth={1.8} />}
+          </IconTool>
+        )}
         {!hideAddButton && (
           <button
             type="button"

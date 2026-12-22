@@ -8,11 +8,12 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/context/AuthContext";
 import { PanelProvider, usePanels } from "@/context/PanelContext";
 import PanelHost from "@/layout/PanelHost";
+import { formatDay } from "@/utils/period";
 
 interface NavItem {
   label: string;
@@ -112,18 +113,22 @@ const NavRail = () => {
  */
 const PhoneBottomBar = () => {
   const { pathname } = useLocation();
+  const [params] = useSearchParams();
   const { openAddExpense } = usePanels();
   const showAdd = PHONE_ADD_PAGES.includes(pathname);
+  // On a History day, add to that day.
+  const dayDate =
+    pathname === "/history" && params.get("mode") === "day" ? params.get("date") ?? undefined : undefined;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-panel px-[18px] pb-[max(6px,env(safe-area-inset-bottom))] pt-3 md:hidden">
       {showAdd && (
         <button
           type="button"
-          onClick={() => openAddExpense()}
+          onClick={() => openAddExpense(dayDate)}
           className="h-[60px] rounded-[22px] bg-blue text-lg font-bold text-white shadow-blue-button"
         >
-          Add expense
+          {dayDate ? `Add expense to ${formatDay(dayDate, "short")}` : "Add expense"}
         </button>
       )}
       <nav aria-label="Main" className="grid grid-cols-4">
@@ -166,7 +171,7 @@ const ShellLayout = () => {
     <div className="min-h-dvh bg-glow-phone text-foreground md:flex md:h-dvh md:gap-6 md:bg-page md:bg-none md:p-6">
       <NavRail />
       <main
-        className={`flex min-w-0 flex-col gap-4 px-4 pt-4 sm:px-[18px] md:flex-1 md:gap-6 md:overflow-y-auto md:rounded-[40px] md:bg-glow-main md:p-8 ${phoneBottomSpace}`}
+        className={`flex min-w-0 flex-col gap-4 px-4 pt-4 [&>*]:shrink-0 sm:px-[18px] md:flex-1 md:gap-6 md:overflow-y-auto md:rounded-[40px] md:bg-glow-main md:p-8 ${phoneBottomSpace}`}
       >
         <Outlet />
       </main>

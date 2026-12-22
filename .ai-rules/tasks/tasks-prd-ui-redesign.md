@@ -62,7 +62,7 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 3.4 Remove the sidebar Quick Actions block.
   - [x] 3.5 Routes: add `/history`, redirect `/expenses` to `/history`; keep auth guards.
 
-- [ ] 4.0 Add expense panel
+- [x] 4.0 Add expense panel
   - [x] 4.1 Panel container: full-screen sheet on phone, right-side panel on web, close (×) button.
   - [x] 4.2 Date row: ‹ button, date button, › button; ‹ › move one day.
   - [x] 4.3 Date picker: month grid, month ‹ ›, Today / Yesterday, "Use <date>" button.
@@ -74,7 +74,7 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 4.9 "Added to <date>" list inside the panel, newest first, "Just added" label, × removes the record from Firebase.
   - [x] 4.10 "Done" and × close the panel and open History Day view for that date, marking rows added in this session "New".
   - [x] 4.11 Edit mode: same panel, filled in, keeps `active`; date change moves the record (existing logic).
-  - [ ] 4.12 Open the panel from every Add expense button (top bar on web, bottom button on phone).
+  - [x] 4.12 Open the panel from every Add expense button (top bar on web, bottom button on phone).
 
 - [x] 5.0 Dashboard (Home)
   - [x] 5.1 `CurrencyCards` stack ($ front; ៛, Ks behind; swipe on phone, click on web).
@@ -86,14 +86,14 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 5.7 Round icon buttons under the card stack (web).
   - [x] 5.8 Phone order: cards → stats → Today → donut. Remove Savings rate, Largest expense, Income sources.
 
-- [ ] 6.0 History page (replaces Expenses)
-  - [ ] 6.1 Move `src/pages/Expenses/index.tsx` to `src/pages/History/index.tsx` (ask before moving).
-  - [ ] 6.2 Day / Month / Year / Range tabs + ‹ › date control + picker.
-  - [ ] 6.3 Summary row ($ card, ៛, Ks, top category, avg per day).
-  - [ ] 6.4 Category chips with amounts and "All".
-  - [ ] 6.5 Day groups with per-currency totals; web row buttons Edit / Count in totals / Delete.
-  - [ ] 6.6 Phone rows: tap to edit, swipe left for Delete and Count in totals.
-  - [ ] 6.7 "Not counted" faded rows; "New" label for rows just added (from 4.10).
+- [x] 6.0 History page (replaces Expenses)
+  - [x] 6.1 Move `src/pages/Expenses/index.tsx` to `src/pages/History/index.tsx` (ask before moving).
+  - [x] 6.2 Day / Month / Year / Range tabs + ‹ › date control + picker.
+  - [x] 6.3 Summary row ($ card, ៛, Ks, top category, avg per day).
+  - [x] 6.4 Category chips with amounts and "All".
+  - [x] 6.5 Day groups with per-currency totals; web row buttons Edit / Count in totals / Delete.
+  - [x] 6.6 Phone rows: tap to edit, swipe left for Delete and Count in totals.
+  - [x] 6.7 "Not counted" faded rows; "New" label for rows just added (from 4.10).
 
 - [ ] 7.0 Compare page restyle
   - [ ] 7.1 Month chips + "Add month" (max 6).
