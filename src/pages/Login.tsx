@@ -2,6 +2,7 @@ import { useState } from "react";
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 
 import { auth } from "@/firebaseConfig";
+import appIcon from "@/assets/app-icon.png";
 
 /**
  * friendlyError
@@ -61,9 +62,7 @@ const Login = () => {
             "radial-gradient(circle at 100% 0%, var(--login-glow-a) 0%, transparent 45%), radial-gradient(circle at 0% 100%, var(--login-glow-b) 0%, transparent 40%), var(--panel)",
         }}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-inverse text-xl font-extrabold text-inverse-foreground">
-          DE
-        </div>
+        <img src={appIcon} alt="Daily Expense" width={48} height={48} className="h-12 w-12 flex-none" />
 
         {/* Sample card stack (illustration only) */}
         <div className="relative mt-6 h-[230px]" aria-hidden="true">

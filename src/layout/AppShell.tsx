@@ -14,6 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 import { PanelProvider, usePanels } from "@/context/PanelContext";
 import PanelHost from "@/layout/PanelHost";
 import { formatDay } from "@/utils/period";
+import appIcon from "@/assets/app-icon.png";
 
 interface NavItem {
   label: string;
@@ -71,9 +72,7 @@ const NavRail = () => {
       aria-label="Main"
       className="hidden w-24 flex-none flex-col items-center gap-3.5 rounded-[40px] bg-panel py-7 md:flex"
     >
-      <div className="mb-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-inverse text-xl font-extrabold text-inverse-foreground">
-        DE
-      </div>
+      <img src={appIcon} alt="Daily Expense" width={48} height={48} className="mb-10 h-12 w-12 flex-none" />
       {RAIL_ITEMS.map((item) => (
         <NavLink
           key={item.path}
