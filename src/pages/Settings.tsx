@@ -115,6 +115,16 @@ const Settings = () => {
   const [installed] = useState(isInstalled);
   const [installHelp, setInstallHelp] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  // Escape closes the keyboard shortcuts window.
+  useEffect(() => {
+    if (!shortcutsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShortcutsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [shortcutsOpen]);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);

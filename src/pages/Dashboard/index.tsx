@@ -238,8 +238,12 @@ const Dashboard = () => {
       .map(([cat, t]) => ({ label: cat, value: t[front] ?? 0 }))
       .filter((r) => r.value > 0)
       .sort((a, b) => b.value - a.value);
-    const top = rows.slice(0, 3);
-    const rest = rows.slice(3).reduce((s, r) => s + r.value, 0);
+    // The "Others" category always goes into the "Others" slice, so it is never shown twice.
+    const named = rows.filter((r) => r.label !== "Others");
+    const top = named.slice(0, 3);
+    const rest =
+      named.slice(3).reduce((s, r) => s + r.value, 0) +
+      (rows.find((r) => r.label === "Others")?.value ?? 0);
     const list: DonutSlice[] = top.map((r, i) => ({ ...r, color: DONUT_COLORS[i] }));
     if (rest > 0) list.push({ label: "Others", value: rest, color: DONUT_COLORS[3] });
     return { slices: list, donutTotal: rows.reduce((s, r) => s + r.value, 0) };
