@@ -149,6 +149,18 @@ const TopBar = ({
             <Eye size={20} strokeWidth={1.8} />
           )}
         </IconTool>
+        {/* Theme button: always shown on phone so dark mode is one tap away. */}
+        <IconTool
+          label={theme === "dark" ? "Light mode" : "Dark mode"}
+          onClick={toggleTheme}
+          className="h-11 w-11 rounded-2xl"
+        >
+          {theme === "dark" ? (
+            <Sun size={20} strokeWidth={1.8} />
+          ) : (
+            <Moon size={20} strokeWidth={1.8} />
+          )}
+        </IconTool>
       </div>
       {controls}
     </div>

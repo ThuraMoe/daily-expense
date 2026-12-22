@@ -36,7 +36,9 @@ const MonthButton = ({ value, onChange, variant = "outline", className = "" }: M
           } ${className}`}
         >
           <CalendarDays size={18} strokeWidth={1.8} />
-          {formatMonth(value)}
+          {/* Short label ("Dec 2026") on very small phones so the top bar fits. */}
+          <span className="min-[380px]:hidden">{formatMonth(value, "short")}</span>
+          <span className="hidden min-[380px]:inline">{formatMonth(value)}</span>
         </button>
       </Popover.Trigger>
       <Popover.Portal>
