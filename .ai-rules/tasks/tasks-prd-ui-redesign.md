@@ -76,15 +76,15 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 4.11 Edit mode: same panel, filled in, keeps `active`; date change moves the record (existing logic).
   - [ ] 4.12 Open the panel from every Add expense button (top bar on web, bottom button on phone).
 
-- [ ] 5.0 Dashboard (Home)
-  - [ ] 5.1 `CurrencyCards` stack ($ front; ៛, Ks behind; swipe on phone, click on web).
-  - [ ] 5.2 Small stats: Today, Avg per day, Days left.
-  - [ ] 5.3 `LineChart` SVG component (violet line, soft fill, tooltip, masked axis).
-  - [ ] 5.4 Daily spending card with "x% more/less than <prev month> 1–<day>".
-  - [ ] 5.5 `Donut` SVG component and "By category" card (top 3 + Others).
-  - [ ] 5.6 Today list card with "All" link.
-  - [ ] 5.7 Round icon buttons under the card stack (web).
-  - [ ] 5.8 Phone order: cards → stats → Today → donut. Remove Savings rate, Largest expense, Income sources.
+- [x] 5.0 Dashboard (Home)
+  - [x] 5.1 `CurrencyCards` stack ($ front; ៛, Ks behind; swipe on phone, click on web).
+  - [x] 5.2 Small stats: Today, Avg per day, Days left.
+  - [x] 5.3 `LineChart` SVG component (violet line, soft fill, tooltip, masked axis).
+  - [x] 5.4 Daily spending card with "x% more/less than <prev month> 1–<day>".
+  - [x] 5.5 `Donut` SVG component and "By category" card (top 3 + Others).
+  - [x] 5.6 Today list card with "All" link.
+  - [x] 5.7 Round icon buttons under the card stack (web).
+  - [x] 5.8 Phone order: cards → stats → Today → donut. Remove Savings rate, Largest expense, Income sources.
 
 - [ ] 6.0 History page (replaces Expenses)
   - [ ] 6.1 Move `src/pages/Expenses/index.tsx` to `src/pages/History/index.tsx` (ask before moving).
