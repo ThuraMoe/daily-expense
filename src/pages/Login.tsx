@@ -1,13 +1,31 @@
-import { useState } from 'react';
-import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { auth } from '@/firebaseConfig';
+import { useState } from "react";
+import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+
+import { auth } from "@/firebaseConfig";
+import appIcon from "@/assets/app-icon.svg";
+
+/**
+ * friendlyError
+ *
+ * Turns a Firebase sign-in error into a short message for the user.
+ *
+ * @param {unknown} err - The error thrown by signInWithPopup.
+ * @returns {string | null} A message, or null when the user just closed the popup.
+ */
+function friendlyError(err: unknown): string | null {
+  const code = (err as { code?: string })?.code ?? "";
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return null;
+  if (code === "auth/popup-blocked") return "The sign-in window was blocked. Allow pop-ups for this site and try again.";
+  if (code === "auth/network-request-failed") return "No internet connection. Check it and try again.";
+  return "Sign-in failed. Please try again.";
+}
 
 /**
  * Login
  *
- * Full-screen login page with a Google sign-in button using Firebase auth popup flow.
- * Handles loading state during the popup and displays an error message if sign-in fails.
- * Redirect to / after successful login is handled by PublicRoute in WebRoute.tsx.
+ * Sign-in page: a stack of sample money cards, the headline and a
+ * "Continue with Google" button (Firebase popup). Redirect to / after
+ * sign-in is handled by PublicRoute in WebRoute.tsx.
  *
  * @returns {JSX.Element} The login page.
  */
@@ -18,8 +36,7 @@ const Login = () => {
   /**
    * handleGoogleSignIn
    *
-   * Opens the Firebase Google auth popup. Sets loading state during the request
-   * and captures any error message if the popup is dismissed or auth fails.
+   * Opens the Google sign-in popup and shows a short message if it fails.
    *
    * @returns {Promise<void>}
    */
@@ -27,51 +44,66 @@ const Login = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      await signInWithPopup(auth, new GoogleAuthProvider());
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Sign-in failed. Please try again.');
-      }
+      console.error("Sign-in failed:", err);
+      setError(friendlyError(err));
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 shadow-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Daily Expense</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Track your spending, understand your habits.</p>
+    <div className="min-h-dvh bg-panel md:flex md:items-center md:justify-center md:bg-page md:p-6">
+      <div
+        className="flex min-h-dvh flex-col gap-[22px] px-[22px] pb-[max(30px,env(safe-area-inset-bottom))] pt-7 text-foreground md:min-h-0 md:w-full md:max-w-[460px] md:rounded-[40px] md:p-10"
+        style={{
+          background:
+            "radial-gradient(circle at 100% 0%, var(--login-glow-a) 0%, transparent 45%), radial-gradient(circle at 0% 100%, var(--login-glow-b) 0%, transparent 40%), var(--panel)",
+        }}
+      >
+        <img src={appIcon} alt="Daily Expense" width={48} height={48} className="h-12 w-12 flex-none" />
+
+        {/* Sample card stack (illustration only) */}
+        <div className="relative mt-6 h-[230px]" aria-hidden="true">
+          <div className="absolute left-[70px] top-[26px] h-[170px] w-[250px] rotate-[8deg] rounded-[28px] bg-money-behind-2" />
+          <div className="absolute left-10 top-3.5 h-[170px] w-[250px] rotate-[3deg] rounded-[28px] bg-money-behind-1" />
+          <div className="absolute left-2.5 top-0 flex h-[176px] w-[270px] flex-col justify-between rounded-[28px] bg-money px-[22px] py-5 text-white shadow-money">
+            <span className="text-sm font-semibold">Today</span>
+            <span className="text-[38px] font-bold">$8.00</span>
+            <span className="text-sm">4 things logged</span>
+          </div>
         </div>
 
+        <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-1px]">Know where every dollar goes.</h1>
+        <p className="text-[17px] leading-normal text-muted-foreground">
+          Log a day of spending in seconds, in $, ៛ or Ks.
+        </p>
+
+        <div className="min-h-6 flex-1" />
+
+        {error && (
+          <p role="alert" className="rounded-2xl bg-warn/10 px-4 py-3 text-sm font-medium text-warn">
+            {error}
+          </p>
+        )}
+
         <button
+          type="button"
           onClick={handleGoogleSignIn}
           disabled={isLoading}
-          className="flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-[60px] items-center justify-center gap-3 rounded-[22px] bg-inverse text-[17px] font-bold text-inverse-foreground disabled:opacity-60"
         >
-          {isLoading ? (
-            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-            </svg>
-          ) : (
-            <svg className="h-4 w-4" viewBox="0 0 24 24">
+          <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white">
+            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
               <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
               <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
               <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
             </svg>
-          )}
-          {isLoading ? 'Signing in…' : 'Continue with Google'}
+          </span>
+          {isLoading ? "Signing in…" : "Continue with Google"}
         </button>
-
-        {error && (
-          <p className="mt-4 text-center text-xs text-destructive">{error}</p>
-        )}
       </div>
     </div>
   );

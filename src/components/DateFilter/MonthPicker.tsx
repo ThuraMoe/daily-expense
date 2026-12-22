@@ -28,17 +28,21 @@ const MonthPicker = ({ selected, onSelect }: MonthPickerProps) => {
     <div className="w-full">
       <div className="mb-3 flex items-center justify-between">
         <button
+          type="button"
+          aria-label="Previous year"
           onClick={() => setYear((y) => y - 1)}
-          className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-panel text-foreground"
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={20} />
         </button>
-        <span className="text-sm font-semibold text-foreground">{year}</span>
+        <span className="text-lg font-bold text-foreground">{year}</span>
         <button
+          type="button"
+          aria-label="Next year"
           onClick={() => setYear((y) => y + 1)}
-          className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-panel text-foreground"
         >
-          <ChevronRight size={16} />
+          <ChevronRight size={20} />
         </button>
       </div>
 
@@ -50,14 +54,15 @@ const MonthPicker = ({ selected, onSelect }: MonthPickerProps) => {
           return (
             <button
               key={m}
+              type="button"
               onClick={() => onSelect(`${year}-${String(m).padStart(2, "0")}`)}
               className={[
-                "rounded-lg py-2 text-sm font-medium transition-colors",
+                "h-11 rounded-[14px] text-[15px] font-semibold transition-colors",
                 isSel
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-blue text-white"
                   : isCurrent
-                  ? "text-primary ring-1 ring-primary hover:bg-primary/10"
-                  : "text-foreground hover:bg-muted",
+                  ? "border-[1.5px] border-foreground text-foreground hover:bg-panel"
+                  : "text-foreground hover:bg-panel",
               ].join(" ")}
             >
               {name}

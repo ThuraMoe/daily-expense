@@ -2,12 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="src/assets/new-logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="description" content="Log your daily spending in $, ៛ or Ks." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f3f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12121a" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <title>Daily Expense</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      // Service worker: lets the app be installed, and keeps the app's own files so it
+      // opens without internet (no expense data is stored). A few seconds after load,
+      // the page tells it which app files it loaded (pages load in the background),
+      // so they are saved even on the very first visit.
+      if ("serviceWorker" in navigator && location.hostname !== "localhost") {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js").catch(function (err) {
+            console.error("Service worker failed:", err);
+          });
+          navigator.serviceWorker.ready.then(function (reg) {
+            setTimeout(function () {
+              var files = performance
+                .getEntriesByType("resource")
+                .map(function (r) { return r.name; })
+                .filter(function (u) { return u.indexOf(location.origin + "/assets/") === 0; });
+              if (reg.active) reg.active.postMessage({ type: "save-files", files: files });
+            }, 6000);
+          });
+        });
+      }
+    </script>
   </body>
 </html>

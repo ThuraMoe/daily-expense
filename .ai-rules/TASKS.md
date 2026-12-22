@@ -252,15 +252,23 @@ The AI must not reuse old code unless the human explicitly says so.
 ---
 
 ### TASK-016 - Month-by-Month Comparison
-**Status:** `NOT_STARTED`
+**Status:** `DONE`
 **Description:** Allow user to compare two or more months side by side showing per-category totals, total income, total expense, and money left.
 **Steps:**
-- [ ] Build month selector (pick 2 or more months)
-- [ ] Query data for all selected months from Firebase
-- [ ] Agree on comparison layout with human (columns per month)
-- [ ] Show per-category totals per month
-- [ ] Show total income, total expense, money left per month
-- [ ] Ask human if they want differences highlighted between months
+- [x] Build month selector (pick 2 or more months)
+- [x] Query data for all selected months from Firebase
+- [x] Agree on comparison layout with human (columns per month)
+- [x] Show per-category totals per month
+- [x] Show total income, total expense, money left per month
+- [x] Ask human if they want differences highlighted between months
+- [ ] Verify with real data on the Vercel preview (mobile and desktop)
+
+**Agreed with human (2026-12-21):**
+- New page at `/compare` with a "Compare" item in the sidebar (`src/pages/Compare/index.tsx`)
+- Default months: last month and this month
+- Up to 6 months at once, sorted oldest first
+- Each column shows the change from the column to its left: red arrow when worse, green when better
+- Only `$` amounts and active expenses are counted, the same as the Dashboard
 
 ---
 
@@ -283,7 +291,7 @@ The AI must not reuse old code unless the human explicitly says so.
 ## Phase 7 - Polish & Quality
 
 ### TASK-018 - Empty & Loading States Audit
-**Status:** `NOT_STARTED`
+**Status:** `DONE` (done inside TASK-023, subtask 12.1: every data page has a loading skeleton and an empty message)
 **Description:** Audit all pages for missing loading and empty states and implement consistently.
 **Steps:**
 - [ ] List all missing loading states across every page
@@ -306,12 +314,14 @@ The AI must not reuse old code unless the human explicitly says so.
 ---
 
 ### TASK-020 - Bootstrap -> Tailwind Migration Completion
-**Status:** `IN_PROGRESS` (gradual, ongoing alongside all other tasks)
+**Status:** `DONE`
 **Description:** All new code uses Tailwind. Any remaining Bootstrap components are migrated when touched. By Phase 7 most should already be gone.
 **Steps:**
-- [ ] Audit remaining Bootstrap usage after Phase 6 is complete
-- [ ] Migrate remaining components to Tailwind - one at a time with approval
-- [ ] Remove React Bootstrap from `package.json` once fully migrated
+- [x] Audit remaining Bootstrap usage after Phase 6 is complete
+- [x] Migrate remaining components to Tailwind - one at a time with approval
+- [x] Remove React Bootstrap from `package.json` once fully migrated
+
+**Note:** Bootstrap is now only referenced inside `src/legacy/` (reference code, not part of the app). No active code uses it.
 
 ---
 
@@ -341,6 +351,18 @@ The AI must not reuse old code unless the human explicitly says so.
 - [ ] Display suggestions clearly per category
 - [ ] Handle loading, error, and empty states
 - [ ] Add visible refresh button
+
+---
+
+## Phase 9 - UI Redesign
+
+### TASK-023 - UI Redesign (new look, one-button add flow, separate currency totals)
+**Status:** `IN_PROGRESS` (all code done on `new-ui` on 2026-12-22; waiting for the owner's check on phone and PC, then merge to `main`)
+**Description:** Replace the look and layout of every page and the way expenses are added, following the approved design. Includes fixing the current bugs first and absorbs TASK-018 (empty and loading states).
+**PRD:** `.ai-rules/tasks/prd-ui-redesign.md`
+**Task list:** `.ai-rules/tasks/tasks-prd-ui-redesign.md` (work through it with `/process-task-list`)
+**Design:** `.ai-rules/design/design-spec.md` and `.ai-rules/design/screens/`
+**Steps:** see the task list file; keep it up to date instead of duplicating steps here.
 
 ---
 

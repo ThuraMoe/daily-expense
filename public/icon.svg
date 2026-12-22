@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Daily Expense app icon</title>
+  <desc id="desc">A receipt, coin, flowing ribbon and rising bars on a plum and coral gradient background.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#70246F"/><stop offset=".48" stop-color="#C13C83"/><stop offset="1" stop-color="#FF956B"/>
+    </linearGradient>
+    <linearGradient id="bgShade" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#32133F" stop-opacity=".05"/><stop offset="1" stop-color="#32133F" stop-opacity="0"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9DDF0"/></linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF9FF"/><stop offset=".55" stop-color="#E6C9EC"/><stop offset="1" stop-color="#B78BCB"/></linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F7EAF5"/><stop offset="1" stop-color="#D5B5D9"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".24"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#bgShade)"/>
+  <!-- receipt -->
+  <g filter="url(#shadow)" transform="rotate(-13 166 187)">
+    <path d="M105 113 Q105 96 122 96 H222 Q239 96 239 113 V236 L224 226 L208 240 L192 228 L176 242 L160 228 L144 241 L128 226 L112 239 L105 232Z" fill="url(#paper)"/>
+    <path d="M128 139 H211 M128 164 H207 M128 189 H184" stroke="#A85D9B" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+  </g>
+  <!-- compact flowing ribbon -->
+  <path d="M286 107 C356 101 415 145 416 207 C418 258 381 292 326 302 C271 312 198 300 145 334 C119 351 116 379 139 397 C162 416 205 411 235 392 C190 430 132 432 105 399 C76 364 96 322 138 298 C194 267 273 284 327 261 C365 245 380 216 368 181 C358 150 326 124 286 107Z" fill="url(#ribbon)" opacity=".96"/>
+  <path d="M286 107 C356 101 415 145 416 207 C418 258 381 292 326 302" fill="none" stroke="#FFF8FF" stroke-width="3" opacity=".7"/>
+  <!-- coin -->
+  <g filter="url(#shadow)">
+    <circle cx="279" cy="239" r="72" fill="#5A245F" opacity=".5" transform="translate(0 7)"/>
+    <circle cx="279" cy="233" r="69" fill="url(#coin)"/>
+    <circle cx="279" cy="233" r="57" fill="#7B347D"/>
+    <circle cx="279" cy="233" r="53" fill="none" stroke="#FFF7FF" stroke-width="4" opacity=".85"/>
+    <path d="M296 203 C289 194 269 194 261 205 C249 223 278 227 288 237 C302 251 288 271 269 272 C258 273 247 268 241 260 M274 191 L265 279" fill="none" stroke="#FFF9FF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- rising bars -->
+  <g fill="url(#paper)" opacity=".96">
+    <rect x="307" y="355" width="40" height="49" rx="11"/>
+    <rect x="359" y="329" width="40" height="75" rx="11"/>
+    <rect x="411" y="300" width="40" height="104" rx="11"/>
+  </g>
+</svg>

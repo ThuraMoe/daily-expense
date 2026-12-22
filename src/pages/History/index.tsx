@@ -1,0 +1,789 @@
+import { useEffect, useMemo, useState } from "react";
+import { endAt, getDatabase, onValue, orderByKey, query, ref, remove, startAt, update } from "firebase/database";
+import type { User } from "firebase/auth";
+import { useSearchParams } from "react-router-dom";
+import * as Popover from "@radix-ui/react-popover";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Pencil, Search, Trash2, Undo2, X } from "lucide-react";
+
+import { useAuth } from "@/context/AuthContext";
+import { usePanels, type ExpenseRecord } from "@/context/PanelContext";
+import { app } from "@/firebaseConfig";
+import TopBar from "@/layout/TopBar";
+import MaskedAmount from "@/components/MaskedAmount";
+import CategoryIcon from "@/components/CategoryIcon";
+import DatePicker from "@/components/DatePicker";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import MonthPicker from "@/components/DateFilter/MonthPicker";
+import YearPicker from "@/components/DateFilter/YearPicker";
+import RangePicker from "@/components/DateFilter/RangePicker";
+import SwipeRow from "./SwipeRow";
+import { getCategoryMeta } from "@/utils/CategoryConfig";
+import {
+  CURRENCIES,
+  compareTotals,
+  divideTotals,
+  formatMoney,
+  formatTotals,
+  hasAnyAmount,
+  sumByCategoryAndCurrency,
+  sumByCurrency,
+  type CurrencyTotals,
+} from "@/utils/money";
+import {
+  daysBetween,
+  daysForAverage,
+  daysInMonth,
+  formatDay,
+  formatMonth,
+  shiftDay,
+  shiftMonth,
+  todayKey,
+} from "@/utils/period";
+import type { DateFilter } from "@/components/DateFilter/types";
+
+type Mode = "day" | "month" | "year" | "range";
+
+const MODES: { value: Mode; label: string }[] = [
+  { value: "day", label: "Day" },
+  { value: "month", label: "Month" },
+  { value: "year", label: "Year" },
+  { value: "range", label: "Range" },
+];
+
+interface Period {
+  mode: Mode;
+  /** First day key (YYYY-MM-DD), inclusive. */
+  start: string;
+  /** Last day key (YYYY-MM-DD), inclusive. */
+  end: string;
+}
+
+type RawDay = Record<string, Omit<ExpenseRecord, "id" | "date">>;
+
+/**
+ * readPeriod
+ *
+ * Reads the period from the URL (?mode=day&date=… / month=… / year=… / start=…&end=…).
+ * Defaults to the current month.
+ *
+ * @param {URLSearchParams} params - The URL search params.
+ * @returns {Period} The period to show.
+ */
+function readPeriod(params: URLSearchParams): Period {
+  const today = todayKey();
+  const mode = (params.get("mode") as Mode) || "month";
+  if (mode === "day") {
+    const date = params.get("date") || today;
+    return { mode, start: date, end: date };
+  }
+  if (mode === "year") {
+    const year = params.get("year") || today.slice(0, 4);
+    return { mode, start: `${year}-01-01`, end: `${year}-12-31` };
+  }
+  if (mode === "range") {
+    const start = params.get("start") || `${today.slice(0, 7)}-01`;
+    const end = params.get("end") || today;
+    return start <= end ? { mode, start, end } : { mode, start: end, end: start };
+  }
+  const month = params.get("month") || today.slice(0, 7);
+  const [y, m] = month.split("-").map(Number);
+  return { mode: "month", start: `${month}-01`, end: `${month}-${String(daysInMonth(y, m)).padStart(2, "0")}` };
+}
+
+/**
+ * periodParams
+ *
+ * Turns a period back into URL params (keeping the search text).
+ *
+ * @param {Period} p - The period.
+ * @param {string} q - Search text.
+ * @returns {Record<string, string>} The params.
+ */
+function periodParams(p: Period, q: string): Record<string, string> {
+  const base: Record<string, string> = q ? { q } : {};
+  if (p.mode === "day") return { ...base, mode: "day", date: p.start };
+  if (p.mode === "year") return { ...base, mode: "year", year: p.start.slice(0, 4) };
+  if (p.mode === "range") return { ...base, mode: "range", start: p.start, end: p.end };
+  return { ...base, mode: "month", month: p.start.slice(0, 7) };
+}
+
+/**
+ * switchMode
+ *
+ * Builds the period for another tab, keeping the user near the date they were looking at.
+ *
+ * @param {Period} p - Current period.
+ * @param {Mode} mode - Tab to switch to.
+ * @returns {Period} The new period.
+ */
+function switchMode(p: Period, mode: Mode): Period {
+  const today = todayKey();
+  const anchor = today >= p.start && today <= p.end ? today : p.start;
+  const params = new URLSearchParams();
+  params.set("mode", mode);
+  if (mode === "day") params.set("date", anchor);
+  if (mode === "month") params.set("month", anchor.slice(0, 7));
+  if (mode === "year") params.set("year", anchor.slice(0, 4));
+  if (mode === "range") {
+    params.set("start", p.mode === "day" ? shiftDay(anchor, -6) : p.start);
+    params.set("end", p.mode === "day" ? anchor : p.end > today ? today : p.end);
+  }
+  return readPeriod(params);
+}
+
+/**
+ * shiftPeriod
+ *
+ * Moves the period one step back or forward (a day, a month, a year, or the range's length).
+ *
+ * @param {Period} p - Current period.
+ * @param {number} dir - -1 for back, 1 for forward.
+ * @returns {Period} The moved period.
+ */
+function shiftPeriod(p: Period, dir: number): Period {
+  const params = new URLSearchParams();
+  params.set("mode", p.mode);
+  if (p.mode === "day") params.set("date", shiftDay(p.start, dir));
+  if (p.mode === "month") params.set("month", shiftMonth(p.start.slice(0, 7), dir));
+  if (p.mode === "year") params.set("year", String(Number(p.start.slice(0, 4)) + dir));
+  if (p.mode === "range") {
+    const len = daysBetween(p.start, p.end);
+    params.set("start", shiftDay(p.start, dir * len));
+    params.set("end", shiftDay(p.end, dir * len));
+  }
+  return readPeriod(params);
+}
+
+/**
+ * periodLabel
+ *
+ * Text for the date control: "Mon, 21 Dec 2026", "December 2026", "2026" or "1 Dec – 22 Dec".
+ *
+ * @param {Period} p - The period.
+ * @returns {string} The label.
+ */
+function periodLabel(p: Period): string {
+  if (p.mode === "day") return formatDay(p.start, "full");
+  if (p.mode === "month") return formatMonth(p.start.slice(0, 7));
+  if (p.mode === "year") return p.start.slice(0, 4);
+  const sameYear = p.start.slice(0, 4) === p.end.slice(0, 4);
+  return `${formatDay(p.start, "short")}${sameYear ? "" : ` ${p.start.slice(0, 4)}`} – ${formatDay(p.end, "short")} ${p.end.slice(0, 4)}`;
+}
+
+/**
+ * toDateFilter
+ *
+ * Converts a period to the older DateFilter shape (used by daysForAverage).
+ *
+ * @param {Period} p - The period.
+ * @returns {DateFilter} The same period as a DateFilter.
+ */
+function toDateFilter(p: Period): DateFilter {
+  if (p.mode === "day") return { mode: "daily", date: p.start };
+  if (p.mode === "year") return { mode: "yearly", year: Number(p.start.slice(0, 4)) };
+  if (p.mode === "range") return { mode: "range", rangeStart: p.start, rangeEnd: p.end };
+  return { mode: "monthly", month: p.start.slice(0, 7) };
+}
+
+/**
+ * bigCurrency
+ *
+ * The currency shown large on the blue card: "$", or the first used one when "$" is zero.
+ *
+ * @param {CurrencyTotals} t - Totals.
+ * @returns {string} A currency symbol.
+ */
+function bigCurrency(t: CurrencyTotals): string {
+  if (t["$"] > 0) return "$";
+  return CURRENCIES.find((c) => t[c] > 0) ?? "$";
+}
+
+/**
+ * History
+ *
+ * The full expense list (replaces the old Expenses page). Day / Month / Year /
+ * Range tabs with a ‹ date › control, a summary row (spent per currency, top
+ * category, average per day), category chips, and the list grouped by day
+ * (by month in Year view). Web rows have Edit / Count in totals / Delete
+ * buttons; phone rows open the editor on tap and show the same actions on a
+ * left swipe. Rows left out of totals are faded; rows added this session say "New".
+ * The period and search text live in the URL so links can open a given day.
+ *
+ * Firebase: one live key-range query on /expenses/users/{uid}/daily-expenses.
+ *
+ * @returns {JSX.Element} The History page.
+ */
+const History = () => {
+  const { currentUser } = useAuth() as unknown as { currentUser: User | null };
+  const { openEditExpense, newExpenseIds } = usePanels();
+  const [params, setParams] = useSearchParams();
+
+  const period = useMemo(() => readPeriod(params), [params]);
+  const q = params.get("q") ?? "";
+
+  const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<ExpenseRecord | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [dayPickerOpen, setDayPickerOpen] = useState(false);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
+  const go = (p: Period) => setParams(periodParams(p, q), { replace: true });
+  const setQuery = (text: string) => setParams(periodParams(period, text), { replace: true });
+
+  // Live data for the period.
+  useEffect(() => {
+    if (!currentUser) return;
+    setLoading(true);
+    setError(null);
+    const qy = query(
+      ref(getDatabase(app), `expenses/users/${currentUser.uid}/daily-expenses`),
+      orderByKey(),
+      startAt(period.start),
+      endAt(period.end)
+    );
+    return onValue(
+      qy,
+      (snap) => {
+        const data = snap.val() as Record<string, RawDay> | null;
+        const list: ExpenseRecord[] = [];
+        if (data) {
+          for (const [date, group] of Object.entries(data)) {
+            if (date < period.start || date > period.end) continue;
+            for (const [id, rec] of Object.entries(group ?? {})) list.push({ id, date, ...rec });
+          }
+        }
+        setExpenses(list);
+        setLoading(false);
+      },
+      (err) => {
+        console.error("Failed to read expenses:", err);
+        setError("Failed to load expenses. Please try again.");
+        setLoading(false);
+      }
+    );
+  }, [currentUser, period.start, period.end]);
+
+  // Reset the category filter when the period changes.
+  useEffect(() => setCategory(null), [period.start, period.end]);
+
+  // Search filters first; totals and chips follow the search.
+  const searched = useMemo(() => {
+    const text = q.trim().toLowerCase();
+    if (!text) return expenses;
+    return expenses.filter(
+      (e) =>
+        (e.name ?? "").toLowerCase().includes(text) ||
+        (e.note ?? "").toLowerCase().includes(text) ||
+        (e.category ?? "").toLowerCase().includes(text)
+    );
+  }, [expenses, q]);
+
+  const totals = useMemo(() => sumByCurrency(searched), [searched]);
+  const byCategory = useMemo(() => sumByCategoryAndCurrency(searched), [searched]);
+  const categories = useMemo(
+    () =>
+      Object.entries(byCategory)
+        .filter(([, t]) => hasAnyAmount(t))
+        .sort(([, a], [, b]) => compareTotals(a, b)),
+    [byCategory]
+  );
+  // Keep categories whose items are all "Not counted" selectable too.
+  const extraCategories = useMemo(() => {
+    const shown = new Set(categories.map(([c]) => c));
+    return [...new Set(searched.map((e) => e.category || "Others"))].filter((c) => !shown.has(c));
+  }, [categories, searched]);
+
+  const visible = useMemo(
+    () => (category ? searched.filter((e) => (e.category || "Others") === category) : searched),
+    [searched, category]
+  );
+
+  const days = daysForAverage(toDateFilter(period));
+  const avg = days ? divideTotals(totals, days) : null;
+  const big = bigCurrency(totals);
+  const otherCurrencies = CURRENCIES.filter((c) => c !== big && totals[c] > 0);
+  const countedItems = searched.filter((e) => e.active !== false).length;
+
+  // Groups: by day, or by month in Year view. Newest first.
+  const groups = useMemo(() => {
+    const map = new Map<string, ExpenseRecord[]>();
+    for (const e of visible) {
+      const key = period.mode === "year" ? e.date.slice(0, 7) : e.date;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(e);
+    }
+    return [...map.entries()]
+      .sort(([a], [b]) => (a < b ? 1 : -1))
+      .map(([key, items]) => ({
+        key,
+        label: period.mode === "year" ? formatMonth(key) : formatDay(key, "medium"),
+        total: sumByCurrency(items),
+        items: items.sort((a, b) => (a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1)),
+      }));
+  }, [visible, period.mode]);
+
+  /**
+   * toggleActive
+   *
+   * Counts an expense in totals or leaves it out (a missing "active" counts as true).
+   *
+   * @param {ExpenseRecord} e - The expense.
+   */
+  const toggleActive = async (e: ExpenseRecord) => {
+    if (!currentUser) return;
+    try {
+      await update(ref(getDatabase(app), `expenses/users/${currentUser.uid}/daily-expenses/${e.date}/${e.id}`), {
+        active: e.active === false,
+      });
+    } catch (err) {
+      console.error("Failed to toggle expense:", err);
+      setError("Failed to update. Please try again.");
+    }
+  };
+
+  /**
+   * confirmDelete
+   *
+   * Deletes the expense staged in "deleting".
+   */
+  const confirmDelete = async () => {
+    if (!deleting || !currentUser) return;
+    setDeleteBusy(true);
+    try {
+      await remove(
+        ref(getDatabase(app), `expenses/users/${currentUser.uid}/daily-expenses/${deleting.date}/${deleting.id}`)
+      );
+      setDeleting(null);
+    } catch (err) {
+      console.error("Failed to delete expense:", err);
+      setError("Failed to delete. Please try again.");
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
+  /* ── Controls ── */
+
+  const tabs = (
+    <div
+      role="tablist"
+      aria-label="Period"
+      className="grid grid-cols-4 gap-1 rounded-[18px] bg-card p-1 md:flex md:rounded-[20px] md:p-[5px]"
+    >
+      {MODES.map((m) => (
+        <button
+          key={m.value}
+          type="button"
+          role="tab"
+          aria-selected={period.mode === m.value}
+          onClick={() => go(switchMode(period, m.value))}
+          className={`h-10 rounded-[14px] text-sm font-semibold transition-colors md:h-[46px] md:rounded-[15px] md:px-3.5 md:text-[15px] 2xl:px-[18px] ${
+            period.mode === m.value ? "bg-inverse text-inverse-foreground" : "text-foreground"
+          }`}
+        >
+          {m.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const labelButtonClass =
+    "flex h-[42px] items-center gap-2 whitespace-nowrap rounded-[13px] bg-panel px-3 text-base font-bold md:h-11 md:rounded-[14px]";
+
+  const pickerContent =
+    period.mode === "month" ? (
+      <MonthPicker
+        selected={period.start.slice(0, 7)}
+        onSelect={(m) => {
+          go(readPeriod(new URLSearchParams({ mode: "month", month: m })));
+          setPopoverOpen(false);
+        }}
+      />
+    ) : period.mode === "year" ? (
+      <YearPicker
+        selected={Number(period.start.slice(0, 4))}
+        onSelect={(y) => {
+          go(readPeriod(new URLSearchParams({ mode: "year", year: String(y) })));
+          setPopoverOpen(false);
+        }}
+      />
+    ) : (
+      <RangePicker
+        rangeStart={period.start}
+        rangeEnd={period.end}
+        onSelect={(start, end) => {
+          go(readPeriod(new URLSearchParams({ mode: "range", start, end })));
+          setPopoverOpen(false);
+        }}
+      />
+    );
+
+  const dateControl = (
+    <div className="flex h-[52px] items-center justify-between gap-1 rounded-[18px] bg-card px-1 md:h-[56px] md:rounded-[20px] md:px-1.5">
+      <button
+        type="button"
+        aria-label="Previous"
+        onClick={() => go(shiftPeriod(period, -1))}
+        className="flex h-11 w-11 items-center justify-center"
+      >
+        <ChevronLeft size={22} />
+      </button>
+      {period.mode === "day" ? (
+        <button
+          type="button"
+          onClick={() => setDayPickerOpen(true)}
+          className={labelButtonClass}
+          aria-label={`${periodLabel(period)}. Change date`}
+        >
+          <CalendarDays size={18} strokeWidth={1.8} />
+          {periodLabel(period)}
+        </button>
+      ) : (
+        <Popover.Root open={popoverOpen} onOpenChange={setPopoverOpen}>
+          <Popover.Trigger asChild>
+            <button type="button" className={labelButtonClass} aria-label={`${periodLabel(period)}. Change`}>
+              <CalendarDays size={18} strokeWidth={1.8} />
+              {periodLabel(period)}
+            </button>
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Content
+              align="center"
+              sideOffset={8}
+              className="z-50 w-[320px] rounded-[26px] bg-card p-4 text-foreground shadow-panel"
+            >
+              {pickerContent}
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
+      )}
+      <button
+        type="button"
+        aria-label="Next"
+        onClick={() => go(shiftPeriod(period, 1))}
+        className="flex h-11 w-11 items-center justify-center"
+      >
+        <ChevronRight size={22} />
+      </button>
+    </div>
+  );
+
+  const searchBox = (
+    <label className="flex h-[52px] items-center gap-2.5 rounded-[18px] bg-card px-4 text-muted-foreground md:h-[56px] md:w-[200px] md:rounded-[20px] 2xl:w-[260px]">
+      <Search size={20} strokeWidth={1.8} />
+      <input
+        type="search"
+        aria-label="Search expenses"
+        placeholder="Search"
+        value={q}
+        onChange={(e) => setQuery(e.target.value)}
+        className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+      />
+      {q && (
+        <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="flex h-8 w-8 items-center justify-center">
+          <X size={16} />
+        </button>
+      )}
+    </label>
+  );
+
+  /* ── Summary ── */
+
+  const spentLabel =
+    period.mode === "day"
+      ? "Spent this day"
+      : period.mode === "month"
+      ? `Spent in ${formatMonth(period.start.slice(0, 7), "name")}`
+      : period.mode === "year"
+      ? `Spent in ${period.start.slice(0, 4)}`
+      : "Spent in this range";
+
+  const topCategory = categories[0]?.[0] ?? "–";
+
+  const summaryWeb = (
+    <div className="hidden gap-3.5 md:grid md:grid-cols-4 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+      <div className="flex flex-col rounded-[26px] bg-money md:col-span-4 xl:col-span-1 px-[22px] py-[18px] text-white">
+        <span className="text-sm opacity-90">{spentLabel}</span>
+        <MaskedAmount className="text-[34px] font-bold">{formatMoney(totals[big], big)}</MaskedAmount>
+      </div>
+      {[
+        { label: "Riel", value: <MaskedAmount>{formatMoney(totals["៛"], "៛")}</MaskedAmount> },
+        { label: "Kyat", value: <MaskedAmount>{formatMoney(totals["Ks"], "Ks")}</MaskedAmount> },
+        { label: "Top category", value: topCategory },
+        {
+          label: "Avg per day",
+          value: avg ? (
+            <MaskedAmount>
+              <span title={formatTotals(avg)}>{formatMoney(avg[big], big)}</span>
+            </MaskedAmount>
+          ) : (
+            "–"
+          ),
+        },
+      ].map((t) => (
+        <div key={t.label} className="flex min-w-0 flex-col rounded-[26px] bg-card px-[22px] py-[18px]">
+          <span className="text-sm text-muted-foreground">{t.label}</span>
+          <span className="truncate text-lg font-bold xl:text-[22px] 2xl:text-[26px]">{t.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const summaryPhone = (
+    <div className="flex items-center justify-between gap-3 rounded-[24px] bg-money px-[18px] py-3.5 text-white md:hidden">
+      <div className="flex min-w-0 flex-col">
+        <span className="text-[13px] opacity-90">{spentLabel}</span>
+        <MaskedAmount className="truncate text-[30px] font-bold">{formatMoney(totals[big], big)}</MaskedAmount>
+      </div>
+      <div className="flex flex-col items-end gap-1 text-[13px] font-semibold">
+        {otherCurrencies.map((c) => (
+          <MaskedAmount key={c} className="rounded-full bg-white/15 px-2.5 py-0.5">
+            {formatMoney(totals[c], c)}
+          </MaskedAmount>
+        ))}
+        <span className="opacity-90">
+          {countedItems} {countedItems === 1 ? "item" : "items"}
+        </span>
+      </div>
+    </div>
+  );
+
+  /* ── Chips ── */
+
+  const chip = (key: string | null, label: string, amount: string, color: string) => {
+    const selected = category === key;
+    return (
+      <button
+        key={label}
+        type="button"
+        aria-pressed={selected}
+        onClick={() => setCategory(selected && key !== null ? null : key)}
+        className={`flex h-10 flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold md:h-[42px] md:gap-2 md:px-4 md:text-[15px] ${
+          selected ? "bg-inverse text-inverse-foreground" : "bg-card text-foreground"
+        }`}
+      >
+        <span className="h-2 w-2 rounded-full md:h-2.5 md:w-2.5" style={{ background: color }} />
+        {label}
+        {amount && <MaskedAmount className="font-bold">{amount}</MaskedAmount>}
+      </button>
+    );
+  };
+
+  const chips = (categories.length > 0 || extraCategories.length > 0) && (
+    <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-[18px] sm:px-[18px] md:mx-0 md:flex-wrap md:px-0">
+      {chip(null, "All", "", category === null ? "var(--inverse-foreground)" : "var(--foreground)")}
+      {categories.map(([cat, t]) => chip(cat, cat, formatTotals(t), getCategoryMeta(cat).color))}
+      {extraCategories.map((cat) => chip(cat, cat, "", getCategoryMeta(cat).color))}
+    </div>
+  );
+
+  /* ── Rows ── */
+
+  const tag = (e: ExpenseRecord) =>
+    e.active === false ? (
+      <span className="text-[11px] font-bold text-muted-foreground md:text-[13px]">Not counted</span>
+    ) : newExpenseIds.has(e.id) ? (
+      <span className="rounded-md bg-highlight px-1.5 py-0.5 text-xs font-bold text-link md:text-[13px]">New</span>
+    ) : null;
+
+  const actionButton = (label: string, onClick: () => void, icon: React.ReactNode) => (
+    <button
+      type="button"
+      aria-label={label}
+      title={label.split(" ")[0] === "Delete" ? "Delete" : label.split(" ")[0] === "Edit" ? "Edit" : label}
+      onClick={onClick}
+      className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border-[1.5px] border-foreground"
+    >
+      {icon}
+    </button>
+  );
+
+  const webRow = (e: ExpenseRecord) => {
+    const off = e.active === false;
+    return (
+      <div className="hidden h-16 items-center gap-4 border-t border-border lg:flex">
+        <div className={`flex min-w-0 flex-1 items-center gap-4 ${off ? "opacity-45" : ""}`}>
+          <CategoryIcon category={e.category} size={42} />
+          <span className="w-[150px] flex-none truncate text-sm text-muted-foreground">
+            {e.category}
+            {period.mode === "year" && <span className="block text-xs">{formatDay(e.date, "medium")}</span>}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-[17px] font-bold">
+            {e.name}
+            {e.note && <span className="ml-2 text-sm font-normal text-muted-foreground">{e.note}</span>}
+          </span>
+          {tag(e)}
+          <MaskedAmount className="w-[120px] flex-none text-right text-[17px] font-bold">
+            {formatMoney(Number(e.amount), e.currency || "$")}
+          </MaskedAmount>
+        </div>
+        {actionButton(`Edit ${e.name}`, () => openEditExpense(e), <Pencil size={17} strokeWidth={1.8} />)}
+        {actionButton(
+          off ? `Count ${e.name} in totals` : `Leave ${e.name} out of totals`,
+          () => toggleActive(e),
+          off ? <Undo2 size={17} strokeWidth={1.8} /> : <Check size={17} strokeWidth={1.8} />
+        )}
+        {actionButton(`Delete ${e.name}`, () => setDeleting(e), <Trash2 size={17} strokeWidth={1.8} />)}
+      </div>
+    );
+  };
+
+  const phoneRow = (e: ExpenseRecord) => {
+    const off = e.active === false;
+    return (
+      <div className="border-t border-border lg:hidden">
+        <SwipeRow
+          name={e.name}
+          off={off}
+          onTap={() => openEditExpense(e)}
+          onToggle={() => toggleActive(e)}
+          onDelete={() => setDeleting(e)}
+        >
+          <div className={`flex h-[60px] items-center gap-3 ${off ? "opacity-45" : ""}`}>
+            <CategoryIcon category={e.category} size={36} />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[15px] font-bold">{e.name}</span>
+              {(e.note || period.mode === "year") && (
+                <span className="truncate text-xs text-muted-foreground">
+                  {period.mode === "year" ? formatDay(e.date, "medium") : e.note}
+                </span>
+              )}
+            </span>
+            {tag(e)}
+            <MaskedAmount className="text-[15px] font-bold">{formatMoney(Number(e.amount), e.currency || "$")}</MaskedAmount>
+          </div>
+        </SwipeRow>
+      </div>
+    );
+  };
+
+  const emptyText =
+    q.trim() !== ""
+      ? `Nothing matches "${q.trim()}".`
+      : period.mode === "day"
+      ? "No expenses for this day."
+      : period.mode === "month"
+      ? "No expenses for this month."
+      : period.mode === "year"
+      ? "No expenses for this year."
+      : "No expenses for this range.";
+
+  return (
+    <>
+      <TopBar
+        title="History"
+        hideThemeButton
+        addDate={period.mode === "day" ? period.start : undefined}
+        controls={
+          <>
+            {tabs}
+            {dateControl}
+            <div className="hidden flex-1 md:block" />
+            <div className="hidden md:block">{searchBox}</div>
+          </>
+        }
+      />
+      <div className="md:hidden">{searchBox}</div>
+
+      {error && <div className="rounded-2xl bg-warn/10 px-4 py-3 text-sm font-medium text-warn">{error}</div>}
+
+      {loading ? (
+        <div className="flex flex-col gap-3.5" aria-busy="true" aria-label="Loading">
+          <div className="h-[84px] animate-pulse rounded-[26px] bg-card" />
+          <div className="h-10 w-2/3 animate-pulse rounded-full bg-card" />
+          <div className="h-[320px] animate-pulse rounded-[32px] bg-card" />
+        </div>
+      ) : (
+        <>
+          {summaryWeb}
+          {summaryPhone}
+          {chips}
+
+          <section className="rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
+            {groups.length === 0 ? (
+              <div className="flex flex-col items-center gap-1 py-14 text-center">
+                <p className="text-base font-semibold">{emptyText}</p>
+                {!q && <p className="text-sm text-muted-foreground">Use Add expense to log one.</p>}
+              </div>
+            ) : (
+              groups.map((g) => (
+                <div key={g.key}>
+                  <div className="flex items-baseline justify-between gap-3 pb-1 pt-3 md:pb-1.5 md:pt-[18px]">
+                    {period.mode === "year" ? (
+                      <button
+                        type="button"
+                        onClick={() => go(readPeriod(new URLSearchParams({ mode: "month", month: g.key })))}
+                        className="text-[15px] font-bold text-link md:text-lg"
+                      >
+                        {g.label}
+                      </button>
+                    ) : period.mode === "day" ? (
+                      <span className="text-[15px] font-bold md:text-lg">
+                        {g.items.length} {g.items.length === 1 ? "item" : "items"}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => go(readPeriod(new URLSearchParams({ mode: "day", date: g.key })))}
+                        className="text-[15px] font-bold md:text-lg"
+                      >
+                        {g.label}
+                      </button>
+                    )}
+                    <MaskedAmount className="text-right text-[15px] font-bold text-muted-foreground md:text-base">
+                      {formatTotals(g.total)}
+                    </MaskedAmount>
+                  </div>
+                  {g.items.map((e) => (
+                    <div key={e.id}>
+                      {webRow(e)}
+                      {phoneRow(e)}
+                    </div>
+                  ))}
+                </div>
+              ))
+            )}
+          </section>
+          {groups.length > 0 && (
+            <p className="px-2 text-center text-[13px] text-muted-foreground lg:hidden">
+              Tap a row to edit. Swipe left to delete or leave it out of totals.
+            </p>
+          )}
+        </>
+      )}
+
+      <DatePicker
+        open={dayPickerOpen}
+        value={period.start}
+        onClose={() => setDayPickerOpen(false)}
+        onConfirm={(d) => {
+          setDayPickerOpen(false);
+          go(readPeriod(new URLSearchParams({ mode: "day", date: d })));
+        }}
+      />
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete expense?"
+        message={
+          deleting && (
+            <>
+              <strong className="text-foreground">{deleting.name}</strong> ·{" "}
+              {formatMoney(Number(deleting.amount), deleting.currency || "$")} on {formatDay(deleting.date, "medium")}.
+              This cannot be undone.
+            </>
+          )
+        }
+        confirmLabel="Delete"
+        danger
+        busy={deleteBusy}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleting(null)}
+      />
+    </>
+  );
+};
+
+export default History;

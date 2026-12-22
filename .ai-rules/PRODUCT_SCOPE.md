@@ -33,6 +33,9 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - **Month-by-month comparison** - user can compare two or more months side by side, showing per-category totals, total income, total expense, and money left
 - **Dark mode** - user can toggle between light and dark via a button in the app
 - **Bootstrap -> Tailwind migration** - gradual, component by component
+- **UI redesign (TASK-023)** - new look in light, dark and auto; one Add expense button with a panel that stays open for a chosen date; History, Compare, Income and Me pages restyled; totals per currency. See `.ai-rules/tasks/prd-ui-redesign.md`
+- **Home-screen icon** - the web app can be installed on a phone or PC home screen (manifest + service worker)
+- **"No internet" screen** - without internet the app still opens and clearly says it needs the internet; it closes by itself when the connection is back
 
 ---
 
@@ -44,7 +47,7 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - Export data
 - Set budgets or spending limits
 - Receive notifications or reminders
-- Use the app offline
+- See or add expenses offline (the app only shows a "No internet" screen)
 - Bulk delete expenses
 - Import expenses from CSV or bank
 
@@ -76,7 +79,7 @@ These are explicitly out of scope. The AI must not build or suggest any of these
 **Infrastructure**
 - Data export
 - Backend API or server layer
-- Offline support
+- Offline data (storing or syncing expenses on the device)
 
 ---
 
@@ -84,7 +87,7 @@ These are explicitly out of scope. The AI must not build or suggest any of these
 
 - Not a multi-user or shared expense tool
 - Not a bank integration or financial data aggregator
-- Not a mobile app (web only)
+- Not a mobile app (web only; it can be installed to the home screen as a web app, see TASK-023)
 - Not a backend service - frontend only, no server API
 
 ---
@@ -95,7 +98,7 @@ Categories are fixed and defined in `src/utils/CategoryList.ts`. They are **not 
 
 A `src/pages/Category/CategoryList.tsx` screen exists in the codebase but does not currently persist anything to Firebase. Do not assume it does.
 
-The AI must not add, remove, or rename categories without explicit instruction. Always reference `src/utils/CategoryList.ts` as the single source of truth for category data.
+The AI must not add, remove, or rename categories without explicit instruction. Always reference `src/utils/CategoryList.ts` as the single source of truth for category data (19 categories since 2026-12-22; colors, icons and Ctrl shortcuts are in `src/utils/CategoryConfig.tsx`).
 
 ---
 
