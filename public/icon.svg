@@ -5,7 +5,7 @@
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#70246F"/><stop offset=".48" stop-color="#C13C83"/><stop offset="1" stop-color="#FF956B"/>
     </linearGradient>
-    <linearGradient id="bgShade" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#32133F" stop-opacity=".05"/><stop offset="1" stop-color="#32133F" stop-opacity=".58"/></linearGradient>
+    <linearGradient id="bgShade" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#32133F" stop-opacity=".05"/><stop offset="1" stop-color="#32133F" stop-opacity="0"/></linearGradient>
     <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9DDF0"/></linearGradient>
     <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF9FF"/><stop offset=".55" stop-color="#E6C9EC"/><stop offset="1" stop-color="#B78BCB"/></linearGradient>
     <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F7EAF5"/><stop offset="1" stop-color="#D5B5D9"/></linearGradient>
