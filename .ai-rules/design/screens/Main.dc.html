@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard – web</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font:inherit;cursor:pointer}
+a{color:#0b0b12}a:hover{color:#1b2bff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 960px; box-sizing: border-box; padding: 24px; display: flex; gap: 24px; background: {{t.card}}; color: {{t.ink}}; font-family: Onest, Inter, system-ui, sans-serif">
+
+  <nav style="width: 96px; flex: none; border-radius: 40px; background: {{t.panel}}; display: flex; flex-direction: column; align-items: center; padding: 28px 0; gap: 14px">
+    <div style="width: 48px; height: 48px; border-radius: 16px; background: {{t.inv}}; color: {{t.invInk}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; margin-bottom: 40px">DE</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+      <a href="#" aria-label="{{n.label}}" style="width: 56px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: {{n.bg}}; color: {{n.fg}}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+      </a>
+    </sc-for>
+    <div style="flex: 1"></div>
+    <div style="width: 52px; height: 52px; border-radius: 26px; background: {{t.avBg}}; color: {{t.avInk}}; display: flex; align-items: center; justify-content: center; font-weight: 700">T</div>
+  </nav>
+
+  <main style="flex: 1; border-radius: 40px; padding: 32px; display: flex; flex-direction: column; gap: 28px; background: {{t.glowMain}}">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <label style="flex: 1; max-width: 520px; height: 60px; border-radius: 22px; background: {{t.card}}; display: flex; align-items: center; gap: 12px; padding: 0 20px; color: {{t.sub}}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM21 21l-4.3-4.3"></path></svg>
+        <input placeholder="Search expenses" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 17px; color: {{t.ink}}">
+      </label>
+      <button style="height: 60px; padding: 0 22px; border-radius: 22px; border: 1.5px solid {{t.ink}}; background: transparent; font-size: 16px; font-weight: 600">December 2026</button>
+      <div style="flex: 1"></div>
+      <sc-for list="{{tools}}" as="t" hint-placeholder-count="2">
+        <button aria-label="{{t.label}}" style="width: 60px; height: 60px; border-radius: 22px; border: 0; background: {{t.card}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.d}}"></path></svg>
+        </button>
+      </sc-for>
+      <button style="height: 60px; padding: 0 28px; border-radius: 22px; border: 0; background: {{t.blue}}; color: #ffffff; font-size: 17px; font-weight: 700">Add expense</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.08fr 1fr; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.5px">December spending</h2>
+          <span style="font-size: 15px; color: {{t.sub}}">Swipe cards for each currency</span>
+        </div>
+        <div style="position: relative; height: 232px">
+          <div style="position: absolute; left: 150px; top: 22px; width: 440px; height: 188px; border-radius: 30px; background: #0a147a; color: #ffffff; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding: 0 22px; box-sizing: border-box; gap: 4px">
+            <span style="font-size: 22px; font-weight: 700">Ks</span><span style="font-size: 13px; opacity: 0.85">15,000</span>
+          </div>
+          <div style="position: absolute; left: 75px; top: 11px; width: 440px; height: 210px; border-radius: 30px; background: #1220c9; color: #ffffff; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding: 0 22px; box-sizing: border-box; gap: 4px">
+            <span style="font-size: 22px; font-weight: 700">៛</span><span style="font-size: 13px; opacity: 0.85">86,000</span>
+          </div>
+          <div style="position: absolute; left: 0; top: 0; width: 440px; height: 232px; border-radius: 30px; background: linear-gradient(130deg, #4fb6ff 0%, #2b62ff 42%, #1426f5 100%); color: #ffffff; padding: 26px 30px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 18px 40px rgba(27,43,255,0.25)">
+            <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 600"><span>US Dollar</span><span>Dec 1 – 21</span></div>
+            <span style="font-size: 46px; font-weight: 700; letter-spacing: -1px; text-align: center">$412.50</span>
+            <div style="display: flex; justify-content: space-between; font-size: 15px"><span>Income $1,000</span><span style="font-weight: 700">$587.50 left</span></div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; padding-left: 92px">
+          <sc-for list="{{actions}}" as="a" hint-placeholder-count="4">
+            <button aria-label="{{a.label}}" title="{{a.label}}" style="width: 58px; height: 58px; border-radius: 20px; border: 0; background: {{t.card}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.d}}"></path></svg>
+            </button>
+          </sc-for>
+        </div>
+        <div style="border-radius: 32px; background: {{t.card}}; padding: 24px 28px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; color: {{t.sub}}">Daily spending</span>
+              <span style="font-size: 28px; font-weight: 700">$19.64 a day</span>
+            </div>
+            <span style="font-size: 18px; font-weight: 700; color: {{t.warn}}">12% more than Nov 1 – 21</span>
+          </div>
+          <div style="position: relative; height: 200px">
+            <svg width="100%" height="200" viewBox="0 0 640 200" preserveAspectRatio="none" role="img" aria-label="Daily spending, December 1 to 21">
+              <defs><linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b2cf0" stop-opacity="0.28"></stop><stop offset="1" stop-color="#9b2cf0" stop-opacity="0"></stop></linearGradient></defs>
+              <path d="{{area}}" fill="url(#fillg)"></path>
+              <path d="{{line}}" fill="none" stroke="{{t.chart}}" stroke-width="3" vector-effect="non-scaling-stroke"></path>
+            </svg>
+            <span style="position: absolute; left: 55%; top: 0; transform: translateX(-50%); background: {{t.inv}}; color: {{t.invInk}}; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 12px">Dec 12 · $45.00</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: {{t.sub}}"><span>1</span><span>5</span><span>9</span><span>13</span><span>17</span><span>21</span></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div style="border-radius: 32px; background: {{t.card}}; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <h2 style="margin: 0; font-size: 28px; font-weight: 700">By category</h2>
+            <a href="#" style="font-size: 17px; text-decoration: none">All ›</a>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <sc-for list="{{arcs}}" as="a" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 12px; font-size: 17px">
+                  <span style="width: 18px; height: 18px; border-radius: 9px; background: {{a.color}}"></span>
+                  <span>{{a.name}}</span><span style="color: {{t.sub}}">{{a.amt}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <svg width="196" height="196" viewBox="0 0 200 200" role="img" aria-label="Spending by category">
+              <sc-for list="{{arcs}}" as="a" hint-placeholder-count="4">
+                <circle cx="100" cy="100" r="74" fill="none" stroke="{{a.color}}" stroke-width="44" stroke-dasharray="{{a.dash}}" stroke-dashoffset="{{a.off}}" transform="rotate(-90 100 100)"></circle>
+              </sc-for>
+            </svg>
+          </div>
+        </div>
+
+        <div style="border-radius: 32px; background: {{t.card}}; padding: 26px 32px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <h2 style="margin: 0; font-size: 28px; font-weight: 700">Today, 21 Dec</h2>
+            <a href="#" style="font-size: 17px; text-decoration: none">All ›</a>
+          </div>
+          <sc-for list="{{today}}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 16px; height: 62px">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: {{r.soft}}; color: {{r.color}}; display: flex; align-items: center; justify-content: center; flex: none">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.d}}"></path></svg>
+              </span>
+              <div style="flex: 1; display: flex; flex-direction: column">
+                <span style="font-size: 14px; color: {{t.sub}}">{{r.cat}}</span>
+                <span style="font-size: 19px; font-weight: 700">{{r.name}}</span>
+              </div>
+              <span style="font-size: 19px; font-weight: 700; width: 110px; text-align: right">{{r.amt}}</span>
+              <button aria-label="Edit" style="width: 44px; height: 44px; border-radius: 22px; border: 1.5px solid {{t.ink}}; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></button>
+              <button aria-label="Count in totals" style="width: 44px; height: 44px; border-radius: 22px; border: 1.5px solid {{t.ink}}; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = !!this.props.dark;
+    const t = dark
+      ? { card:'#1c1c27', panel:'#12121a', ink:'#f2f2f7', sub:'#a2a2b3', line:'#2a2a38', inv:'#f2f2f7', invInk:'#0b0b12', soft:'#232331', hi:'#262a5c', blue:'#4d5bff', link:'#9aa3ff', chart:'#c084fc', warn:'#ff7a9c', avBg:'#262a5c', avInk:'#c7ccff',
+          glowMain:'radial-gradient(circle at 100% 0%, #2a2466 0%, rgba(42,36,102,0) 34%), radial-gradient(circle at 0% 100%, #3b1f43 0%, rgba(59,31,67,0) 30%), #12121a',
+          glowPhone:'radial-gradient(circle at 100% 0%, #2a2466 0%, rgba(42,36,102,0) 42%), #12121a' }
+      : { card:'#ffffff', panel:'#f3f3f5', ink:'#0b0b12', sub:'#6b6b78', line:'#ececf1', inv:'#0b0b12', invInk:'#ffffff', soft:'#f7f7f9', hi:'#eef0ff', blue:'#1b2bff', link:'#1b2bff', chart:'#7a00d9', warn:'#b0003a', avBg:'#d9dbff', avInk:'#1b2bff',
+          glowMain:'radial-gradient(circle at 100% 0%, #e2e0ff 0%, rgba(226,224,255,0) 32%), radial-gradient(circle at 0% 100%, #f6dcf2 0%, rgba(246,220,242,0) 28%), #f3f3f5',
+          glowPhone:'radial-gradient(circle at 100% 0%, #e2e0ff 0%, rgba(226,224,255,0) 40%), #f3f3f5' };
+    const I = {
+      Groceries:['#5b21b6','M5 11l2 9h10l2-9M3 11h18M9 11l3-7 3 7'],
+      'Dining Out':['#c2410c','M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'],
+      Snacks:['#a16207','M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5ZM8.5 8.5h.01M16 15.5h.01M12 12h.01M11 17h.01M7 14h.01'],
+      Drink:['#1d4ed8','M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM6 2v2M10 2v2M14 2v2'],
+      Transport:['#15803d','M2 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 18l4-8h5l5 8M14 10l-2-4h3'],
+      Entertainment:['#be185d','M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1ZM4 11l-1-4 16-4 1 4M7 6l3 4M12 5l3 4'],
+      Bill:['#b91c1c','M4 2v20l3-2 3 2 3-2 3 2 3-2V2l-3 2-3-2-3 2-3-2-3 2ZM8 8h8M8 12h8M8 16h5'],
+      'Personal Care':['#0f766e','M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9ZM19 3v4M21 5h-4'],
+      Healthcare:['#047857','M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5a5.5 5.5 0 0 0-10 3.5c0 2.3 1.5 4 3 5.5l7 7ZM3.2 12h4.3l1.5-3 3 6 1.5-3h7.3'],
+      Family:['#4338ca','M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z'],
+      Friends:['#be123c','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'],
+      Trip:['#0e7490','M2 16l20-8-4 12-5-5-4 3v-5l9-6'],
+      Others:['#4b5563','M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4ZM7 7h.01']
+    };
+    const meta = (n) => ({ color: I[n][0], d: I[n][1], soft: I[n][0] + '1a' });
+    const row = (cat, name, amt, extra) => Object.assign({ cat, name, amt }, meta(cat), extra || {});
+    const EYE = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z';
+    const MOON = 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z';
+    const NAV = [
+      ['Dashboard','M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z'],
+      ['History','M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
+      ['Income','M3 7h18v12H3ZM3 11h18M7 15h3'],
+      ['Compare','M4 20V10M10 20V4M16 20v-7M22 20H2'],
+      ['AI tips','M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z'],
+      ['Settings','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z']
+    ];
+    const LINE = 'M0.0 149.2 C5.3 139.0 21.3 91.4 32.0 88.0 C42.7 84.6 53.3 126.0 64.0 128.8 C74.7 131.6 85.3 117.5 96.0 105.0 C106.7 92.5 117.3 52.3 128.0 54.0 C138.7 55.7 149.3 101.0 160.0 115.2 C170.7 129.4 181.3 142.4 192.0 139.0 C202.7 135.6 213.3 106.1 224.0 94.8 C234.7 83.5 245.3 66.5 256.0 71.0 C266.7 75.5 277.3 112.4 288.0 122.0 C298.7 131.6 309.3 143.0 320.0 128.8 C330.7 114.6 341.3 43.8 352.0 37.0 C362.7 30.2 373.3 75.0 384.0 88.0 C394.7 101.0 405.3 112.9 416.0 115.2 C426.7 117.5 437.3 99.9 448.0 101.6 C458.7 103.3 469.3 129.4 480.0 125.4 C490.7 121.4 501.3 80.6 512.0 77.8 C522.7 75.0 533.3 101.6 544.0 108.4 C554.7 115.2 565.3 109.5 576.0 118.6 C586.7 127.7 597.3 157.9 608.0 162.8 C618.7 167.7 634.7 150.3 640.0 147.8';
+    const C = 2 * Math.PI * 74;
+    let acc = 0;
+    const arcs = [['Dining Out', '#7a00d9', 0.36, '$148.20'], ['Groceries', t.link, 0.23, '$96.80'], ['Transport', '#c9a400', 0.15, '$61.50'], ['Others', '#b0003a', 0.26, '$106.00']].map(([name, color, f, amt]) => {
+      const len = f * C;
+      const a = { name, color, amt, dash: (len - 4) + ' ' + (C - len + 4), off: String(-acc) };
+      acc += len;
+      return a;
+    });
+    const nav = NAV.map(([label, d], i) => ({ label, d, bg: i === 0 ? t.inv : 'transparent', fg: i === 0 ? t.invInk : t.ink }));
+    return {
+      t,
+      nav, arcs,
+      tools: [{ label: 'Hide amounts', d: EYE }, { label: 'Dark mode', d: MOON }],
+      actions: [{ label: 'Add income', d: 'M12 19V5M5 12l7-7 7 7' }, { label: 'Compare months', d: 'M9 3v18M15 3v18M3 9h18M3 15h18' }, { label: 'Pick a date', d: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z' }, { label: 'Ask AI for tips', d: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z' }],
+      today: [row('Dining Out', 'Lunch', '$4.00'), row('Drink', 'Coffee', '$2.50'), row('Transport', 'Tuk-tuk', '$1.50'), row('Groceries', 'Fruit', '៛ 12,000')],
+      line: LINE, area: LINE + ' L640 200 L0 200 Z'
+    };
+  }
+}
+</script>
+</body>
+</html>

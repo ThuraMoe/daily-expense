@@ -25,17 +25,16 @@ When starting a new session, the AI must read this file first to understand the 
 ## Current State
 
 **Last updated:** 2026-12-21
-**Active task:** —
+**Active task:** TASK-023 - UI Redesign (start with `/process-task-list .ai-rules/tasks/tasks-prd-ui-redesign.md`)
 
 **What was done last session:**
-- Reviewed the whole repo against the task list
-- Marked TASK-020 (Bootstrap -> Tailwind) as done: `react-bootstrap` is no longer in `package.json` and only `src/legacy/` still references Bootstrap
-- Completed TASK-016: Month-by-Month Comparison page at `/compare` (tested with mock data in a headless browser; not yet checked with real data)
+- Planned the UI redesign with the owner (no code changed). Wrote the PRD, the task list and the design spec, and saved the approved screens as HTML references.
+- Recorded the owner's decisions (font Onest, `$` card in front, Today list above the donut on phone, empty name = category name, note hidden behind "+ Note", AI tips kept as "Coming soon", SVG charts instead of Nivo, home-screen icon without offline data).
 
 **What to do next session:**
-1. Check the Compare page with real data on the Vercel preview
-2. TASK-018 - Empty & Loading States Audit
-3. TASK-021 - AI Analytics Suggestion Page (decide the API key approach first - see below)
+1. Read `.ai-rules/tasks/prd-ui-redesign.md` and `.ai-rules/design/design-spec.md`
+2. Run `/process-task-list .ai-rules/tasks/tasks-prd-ui-redesign.md` and start with task 1.0 (bug fixes)
+3. Still open from before: check the Compare page with real data on the Vercel preview
 
 **Loose ends / warnings:**
 - Build passes, but the main client bundle is about 1.1 MB (above 500 kB) and may need code-splitting later
@@ -69,6 +68,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 17 | 2026-07-12 | Moved the add expense button into the Expenses page (from git log, not logged at the time) | Pick next task |
 | 18 | 2026-12-21 | Reviewed the repo and synced docs with the code. Marked TASK-020 done | Start TASK-016 - Month-by-Month Comparison |
 | 19 | 2026-12-21 | Completed TASK-016: Compare page (`/compare`) with month chips, up to 6 months, income / spent / money left / per-category rows, and change arrows | Check it on the Vercel preview, then TASK-018 |
+| 20 | 2026-12-22 | Planned TASK-023 UI redesign with the owner: PRD, task list, design spec and screen references added under `.ai-rules/`. No code changed | Start TASK-023 with `/process-task-list` (task 1.0 bug fixes first) |
 
 ---
 

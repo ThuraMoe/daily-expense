@@ -33,6 +33,8 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - **Month-by-month comparison** - user can compare two or more months side by side, showing per-category totals, total income, total expense, and money left
 - **Dark mode** - user can toggle between light and dark via a button in the app
 - **Bootstrap -> Tailwind migration** - gradual, component by component
+- **UI redesign (TASK-023)** - new look in light, dark and auto; one Add expense button with a panel that stays open for a chosen date; History, Compare, Income and Me pages restyled; totals per currency. See `.ai-rules/tasks/prd-ui-redesign.md`
+- **Home-screen icon** - the web app can be added to an Android home screen (manifest + minimal service worker, no offline data)
 
 ---
 
@@ -84,7 +86,7 @@ These are explicitly out of scope. The AI must not build or suggest any of these
 
 - Not a multi-user or shared expense tool
 - Not a bank integration or financial data aggregator
-- Not a mobile app (web only)
+- Not a mobile app (web only; it can be installed to the home screen as a web app, see TASK-023)
 - Not a backend service - frontend only, no server API
 
 ---

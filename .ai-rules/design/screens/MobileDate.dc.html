@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick a date – phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #6f6f7a; color: #0b0b12; font-family: Onest, Inter, system-ui, sans-serif">
+  <div style="padding: 16px 18px; color: #ffffff; opacity: 0.6; font-size: 26px; font-weight: 700">Add expense</div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; border-radius: 30px 30px 0 0; background: #ffffff; padding: 12px 18px 18px; display: flex; flex-direction: column; gap: 14px">
+    <div style="width: 40px; height: 4px; border-radius: 2px; background: #c9cad6; align-self: center"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h2 style="margin: 0; font-size: 24px; font-weight: 700">Pick a date</h2>
+      <div style="display: flex; gap: 6px">
+        <button style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #0b0b12; background: transparent; font-size: 14px; font-weight: 600">Today</button>
+        <button style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #0b0b12; background: transparent; font-size: 14px; font-weight: 600">Yesterday</button>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <button aria-label="Previous month" style="width: 44px; height: 44px; border-radius: 16px; border: 0; background: #f3f3f5; font-size: 20px">‹</button>
+      <span style="font-size: 18px; font-weight: 700">December 2026</span>
+      <button aria-label="Next month" style="width: 44px; height: 44px; border-radius: 16px; border: 0; background: #f3f3f5; font-size: 20px">›</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center">
+      <sc-for list="{{wk}}" as="w" hint-placeholder-count="7"><span style="font-size: 12px; color: #6b6b78; font-weight: 600">{{w}}</span></sc-for>
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+        <button style="height: 46px; border-radius: 14px; border: {{d.border}}; background: {{d.bg}}; color: {{d.fg}}; font-size: 16px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0">
+          {{d.n}}<span style="width: 5px; height: 5px; border-radius: 3px; background: {{d.dot}}"></span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 14px; font-size: 13px; color: #6b6b78">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #1b2bff"></span>Has expenses</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1.5px dashed #b0003a; box-sizing: border-box"></span>Nothing logged</span>
+    </div>
+    <button style="height: 58px; border: 0; border-radius: 20px; background: #1b2bff; color: #ffffff; font-size: 18px; font-weight: 700">Use Sat, 19 Dec</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const days = [];
+    for (let i = 0; i < 2; i++) days.push({ n: '', bg: 'transparent', fg: '#0b0b12', border: '0', dot: 'transparent' });
+    for (let n = 1; n <= 31; n++) {
+      const future = n > 21, missing = n === 19 || n === 6, sel = n === 19, today = n === 21;
+      days.push({
+        n: String(n),
+        bg: sel ? '#1b2bff' : 'transparent',
+        fg: sel ? '#ffffff' : (future ? '#b8b8c4' : '#0b0b12'),
+        border: today ? '1.5px solid #0b0b12' : (missing && !sel ? '1.5px dashed #b0003a' : '0'),
+        dot: sel ? '#ffffff' : (!future && !missing ? '#1b2bff' : 'transparent')
+      });
+    }
+    days[2 + 18].dot = 'transparent';
+    return { wk: ['Su','Mo','Tu','We','Th','Fr','Sa'], days };
+  }
+}
+</script>
+</body>
+</html>
