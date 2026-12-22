@@ -48,12 +48,12 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 1.9 Recent expenses: within the same day, newest first.
   - [x] 1.10 Toggle: treat a missing `active` as `true` and write `active: false` on the first tap.
 
-- [ ] 2.0 Theme, font and tokens
-  - [ ] 2.1 Load Onest in `index.html` and set it as the body font.
-  - [ ] 2.2 Replace light tokens in `src/index.css` with the design-spec light values.
-  - [ ] 2.3 Replace dark tokens with the design-spec dark values.
-  - [ ] 2.4 Add extra tokens the spec needs (panel, blue gradient, chart violet, soft row, highlight row).
-  - [ ] 2.5 `ThemeContext`: add Auto (follow `prefers-color-scheme`), keep `localStorage` key `theme`.
+- [x] 2.0 Theme, font and tokens
+  - [x] 2.1 Load Onest in `index.html` and set it as the body font.
+  - [x] 2.2 Replace light tokens in `src/index.css` with the design-spec light values.
+  - [x] 2.3 Replace dark tokens with the design-spec dark values.
+  - [x] 2.4 Add extra tokens the spec needs (panel, blue gradient, chart violet, soft row, highlight row).
+  - [x] 2.5 `ThemeContext`: add Auto (follow `prefers-color-scheme`), keep `localStorage` key `theme`.
 
 - [ ] 3.0 App shell and navigation
   - [ ] 3.1 Web icon rail (Dashboard, History, Income, Compare, AI tips with "Coming soon", Settings, avatar).
