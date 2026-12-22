@@ -80,3 +80,33 @@ export function getCategoryIcon(category: string): LucideIcon {
 }
 
 export { CATEGORY_CONFIG };
+
+/** Ctrl+letter shortcuts for picking a category in the add panel (letter → category). */
+export const CATEGORY_SHORTCUTS: Record<string, string> = {
+  g: "Groceries",
+  d: "Dining Out",
+  s: "Snacks",
+  k: "Drink",
+  q: "Transport",
+  e: "Entertainment",
+  b: "Bill",
+  l: "Personal Care",
+  h: "Healthcare",
+  m: "Family",
+  j: "Friends",
+  i: "Trip",
+  o: "Others",
+};
+
+/**
+ * getShortcutLetter
+ *
+ * Returns the uppercase shortcut letter for a category (shown on chips), or "".
+ *
+ * @param {string} category - Category name.
+ * @returns {string} The letter, e.g. "G" for Groceries.
+ */
+export function getShortcutLetter(category: string): string {
+  const entry = Object.entries(CATEGORY_SHORTCUTS).find(([, name]) => name === category);
+  return entry ? entry[0].toUpperCase() : "";
+}

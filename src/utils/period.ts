@@ -119,3 +119,101 @@ export function previousMonthSameDays(
     endDay,
   };
 }
+
+const DAY_NAMES_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY_NAMES_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_LONG = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/**
+ * formatDay
+ *
+ * Formats a YYYY-MM-DD date in one of the app's styles:
+ * "short" → "21 Dec"; "medium" → "Mon, 21 Dec"; "full" → "Mon, 21 Dec 2026";
+ * "weekday" → "Monday"; "dayMonth" → "21 December"; "long" → "Monday, 21 December".
+ *
+ * @param {string} key - YYYY-MM-DD.
+ * @param {"short" | "medium" | "full" | "weekday" | "dayMonth" | "long"} style - Output style.
+ * @returns {string} The formatted date.
+ */
+export function formatDay(
+  key: string,
+  style: "short" | "medium" | "full" | "weekday" | "dayMonth" | "long"
+): string {
+  const d = parseDateKey(key);
+  const day = d.getDate();
+  const ms = MONTHS_SHORT[d.getMonth()];
+  switch (style) {
+    case "short":
+      return `${day} ${ms}`;
+    case "medium":
+      return `${DAY_NAMES_SHORT[d.getDay()]}, ${day} ${ms}`;
+    case "full":
+      return `${DAY_NAMES_SHORT[d.getDay()]}, ${day} ${ms} ${d.getFullYear()}`;
+    case "weekday":
+      return DAY_NAMES_LONG[d.getDay()];
+    case "dayMonth":
+      return `${day} ${MONTHS_LONG[d.getMonth()]}`;
+    case "long":
+      return `${DAY_NAMES_LONG[d.getDay()]}, ${day} ${MONTHS_LONG[d.getMonth()]}`;
+  }
+}
+
+/**
+ * formatMonth
+ *
+ * Formats a YYYY-MM month as "December 2026" ("long"), "Dec 2026" ("short") or "December" ("name").
+ *
+ * @param {string} month - YYYY-MM.
+ * @param {"long" | "short" | "name"} [style] - Output style; defaults to "long".
+ * @returns {string} The formatted month.
+ */
+export function formatMonth(month: string, style: "long" | "short" | "name" = "long"): string {
+  const [y, m] = month.split("-").map(Number);
+  if (style === "name") return MONTHS_LONG[m - 1];
+  return `${style === "short" ? MONTHS_SHORT[m - 1] : MONTHS_LONG[m - 1]} ${y}`;
+}
+
+/**
+ * shiftDay
+ *
+ * Moves a YYYY-MM-DD date by a number of days.
+ *
+ * @param {string} key - YYYY-MM-DD.
+ * @param {number} days - Days to move (negative = back).
+ * @returns {string} The new YYYY-MM-DD date.
+ */
+export function shiftDay(key: string, days: number): string {
+  const d = parseDateKey(key);
+  d.setDate(d.getDate() + days);
+  return toDateKey(d);
+}
+
+/**
+ * shiftMonth
+ *
+ * Moves a YYYY-MM month by a number of months.
+ *
+ * @param {string} month - YYYY-MM.
+ * @param {number} months - Months to move (negative = back).
+ * @returns {string} The new YYYY-MM month.
+ */
+export function shiftMonth(month: string, months: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(y, m - 1 + months, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/**
+ * todayKey
+ *
+ * Today's date as YYYY-MM-DD (local time).
+ *
+ * @returns {string} Today.
+ */
+export function todayKey(): string {
+  return toDateKey(new Date());
+}

@@ -63,17 +63,17 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 3.5 Routes: add `/history`, redirect `/expenses` to `/history`; keep auth guards.
 
 - [ ] 4.0 Add expense panel
-  - [ ] 4.1 Panel container: full-screen sheet on phone, right-side panel on web, close (×) button.
-  - [ ] 4.2 Date row: ‹ button, date button, › button; ‹ › move one day.
-  - [ ] 4.3 Date picker: month grid, month ‹ ›, Today / Yesterday, "Use <date>" button.
-  - [ ] 4.4 Date picker: blue dot on days with expenses, dashed outline on past days with none (one month query, keys only).
-  - [ ] 4.5 Amount field + `$ / ៛ / Ks` switch, remembering the last currency.
-  - [ ] 4.6 Optional name (empty → category name); "+ Note" link that reveals the note field.
-  - [ ] 4.7 Category chips (13), Ctrl+letter shortcuts kept, letter shown on chips (web).
-  - [ ] 4.8 "Add to <date>" button and Enter to save; form clears but keeps date, currency, category; focus back to amount.
-  - [ ] 4.9 "Added to <date>" list inside the panel, newest first, "Just added" label, × removes the record from Firebase.
-  - [ ] 4.10 "Done" and × close the panel and open History Day view for that date, marking rows added in this session "New".
-  - [ ] 4.11 Edit mode: same panel, filled in, keeps `active`; date change moves the record (existing logic).
+  - [x] 4.1 Panel container: full-screen sheet on phone, right-side panel on web, close (×) button.
+  - [x] 4.2 Date row: ‹ button, date button, › button; ‹ › move one day.
+  - [x] 4.3 Date picker: month grid, month ‹ ›, Today / Yesterday, "Use <date>" button.
+  - [x] 4.4 Date picker: blue dot on days with expenses, dashed outline on past days with none (one month query, keys only).
+  - [x] 4.5 Amount field + `$ / ៛ / Ks` switch, remembering the last currency.
+  - [x] 4.6 Optional name (empty → category name); "+ Note" link that reveals the note field.
+  - [x] 4.7 Category chips (13), Ctrl+letter shortcuts kept, letter shown on chips (web).
+  - [x] 4.8 "Add to <date>" button and Enter to save; form clears but keeps date, currency, category; focus back to amount.
+  - [x] 4.9 "Added to <date>" list inside the panel, newest first, "Just added" label, × removes the record from Firebase.
+  - [x] 4.10 "Done" and × close the panel and open History Day view for that date, marking rows added in this session "New".
+  - [x] 4.11 Edit mode: same panel, filled in, keeps `active`; date change moves the record (existing logic).
   - [ ] 4.12 Open the panel from every Add expense button (top bar on web, bottom button on phone).
 
 - [ ] 5.0 Dashboard (Home)
