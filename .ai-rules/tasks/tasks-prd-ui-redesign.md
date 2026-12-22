@@ -55,12 +55,12 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 2.4 Add extra tokens the spec needs (panel, blue gradient, chart violet, soft row, highlight row).
   - [x] 2.5 `ThemeContext`: add Auto (follow `prefers-color-scheme`), keep `localStorage` key `theme`.
 
-- [ ] 3.0 App shell and navigation
-  - [ ] 3.1 Web icon rail (Dashboard, History, Income, Compare, AI tips with "Coming soon", Settings, avatar).
-  - [ ] 3.2 Phone bottom tab bar (Home, History, Compare, Me) shown below 768px; remove the hamburger trigger.
-  - [ ] 3.3 Top bar per page on web: title/search, date control slot, Hide amounts, Theme, Add expense button.
-  - [ ] 3.4 Remove the sidebar Quick Actions block.
-  - [ ] 3.5 Routes: add `/history`, redirect `/expenses` to `/history`; keep auth guards.
+- [x] 3.0 App shell and navigation
+  - [x] 3.1 Web icon rail (Dashboard, History, Income, Compare, AI tips with "Coming soon", Settings, avatar).
+  - [x] 3.2 Phone bottom tab bar (Home, History, Compare, Me) shown below 768px; remove the hamburger trigger.
+  - [x] 3.3 Top bar per page on web: title/search, date control slot, Hide amounts, Theme, Add expense button.
+  - [x] 3.4 Remove the sidebar Quick Actions block.
+  - [x] 3.5 Routes: add `/history`, redirect `/expenses` to `/history`; keep auth guards.
 
 - [ ] 4.0 Add expense panel
   - [ ] 4.1 Panel container: full-screen sheet on phone, right-side panel on web, close (×) button.

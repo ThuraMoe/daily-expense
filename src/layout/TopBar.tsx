@@ -1,0 +1,129 @@
+import { Eye, EyeOff, Moon, Sun } from "lucide-react";
+
+import { useMask } from "@/context/MaskContext";
+import { useTheme } from "@/context/ThemeContext";
+import { usePanels } from "@/context/PanelContext";
+
+interface TopBarProps {
+  /** Page title (web h1, and phone h1 unless hidden). */
+  title: string;
+  /** Shown in place of the title on web, e.g. a search box. */
+  webLeft?: React.ReactNode;
+  /** Date control or other controls, beside the title on web and under it on phone. */
+  controls?: React.ReactNode;
+  /** Shown before the title on phone, e.g. a back button or the avatar. */
+  phoneLeading?: React.ReactNode;
+  /** Hide the title on phone (the page shows its own heading). */
+  hideTitleOnPhone?: boolean;
+  /** Date (YYYY-MM-DD) the Add expense button opens the panel on. */
+  addDate?: string;
+  /** Hide the Add expense button on web (pages that have their own add button). */
+  hideAddButton?: boolean;
+}
+
+/**
+ * IconTool
+ *
+ * A square tool button for the top bar (Hide amounts, Theme).
+ *
+ * @param {string} label - Accessible name and tooltip.
+ * @param {() => void} onClick - Click handler.
+ * @param {React.ReactNode} children - The icon.
+ * @param {string} className - Size classes for web or phone.
+ */
+const IconTool = ({
+  label,
+  onClick,
+  children,
+  className,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+  className: string;
+}) => (
+  <button
+    type="button"
+    aria-label={label}
+    title={label}
+    onClick={onClick}
+    className={`flex shrink-0 items-center justify-center bg-card text-foreground transition-colors hover:bg-card/70 ${className}`}
+  >
+    {children}
+  </button>
+);
+
+/**
+ * TopBar
+ *
+ * The bar at the top of each page. Web: title (or search), controls, Hide amounts,
+ * Theme and the blue Add expense button in one row. Phone: optional leading item,
+ * title and the Hide amounts button, with controls on the next row.
+ *
+ * @param {TopBarProps} props
+ */
+const TopBar = ({
+  title,
+  webLeft,
+  controls,
+  phoneLeading,
+  hideTitleOnPhone,
+  addDate,
+  hideAddButton,
+}: TopBarProps) => {
+  const { masked, toggleMask } = useMask();
+  const { theme, toggleTheme } = useTheme();
+  const { openAddExpense } = usePanels();
+  const maskLabel = masked ? "Show amounts" : "Hide amounts";
+
+  return (
+    <>
+      {/* Web */}
+      <div className="hidden flex-wrap items-center gap-3 md:flex">
+        {webLeft ?? (
+          <h1 className="mr-2 text-[32px] font-bold leading-tight tracking-[-0.5px] lg:text-[34px]">
+            {title}
+          </h1>
+        )}
+        {controls}
+        <div className="flex-1" />
+        <IconTool label={maskLabel} onClick={toggleMask} className="h-[56px] w-[56px] rounded-[20px]">
+          {masked ? <EyeOff size={22} strokeWidth={1.8} /> : <Eye size={22} strokeWidth={1.8} />}
+        </IconTool>
+        <IconTool
+          label={theme === "dark" ? "Light mode" : "Dark mode"}
+          onClick={toggleTheme}
+          className="h-[56px] w-[56px] rounded-[20px]"
+        >
+          {theme === "dark" ? <Sun size={22} strokeWidth={1.8} /> : <Moon size={22} strokeWidth={1.8} />}
+        </IconTool>
+        {!hideAddButton && (
+          <button
+            type="button"
+            onClick={() => openAddExpense(addDate)}
+            className="h-[56px] rounded-[20px] bg-blue px-7 text-[17px] font-bold text-white transition-opacity hover:opacity-90"
+          >
+            Add expense
+          </button>
+        )}
+      </div>
+
+      {/* Phone */}
+      <div className="flex flex-col gap-3 md:hidden">
+        <div className="flex items-center gap-2.5">
+          {phoneLeading}
+          {!hideTitleOnPhone && (
+            <h1 className="min-w-0 flex-1 truncate text-[28px] font-bold tracking-[-0.5px]">{title}</h1>
+          )}
+          {hideTitleOnPhone && <div className="flex-1" />}
+          <IconTool label={maskLabel} onClick={toggleMask} className="h-11 w-11 rounded-2xl">
+            {masked ? <EyeOff size={20} strokeWidth={1.8} /> : <Eye size={20} strokeWidth={1.8} />}
+          </IconTool>
+        </div>
+        {controls}
+      </div>
+    </>
+  );
+};
+
+export default TopBar;

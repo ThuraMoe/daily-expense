@@ -1,4 +1,10 @@
-import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from "react-router-dom";
 
 import { useAuth } from "@/context/AuthContext";
 
@@ -46,6 +52,18 @@ const PublicRoute = () => {
 };
 
 /**
+ * RedirectToHistory
+ *
+ * Sends old /expenses links to /history, keeping any query string.
+ *
+ * @returns {JSX.Element} A redirect to /history.
+ */
+const RedirectToHistory = () => {
+  const { search } = useLocation();
+  return <Navigate to={`/history${search}`} replace />;
+};
+
+/**
  * buildRouter
  *
  * Creates the React Router 7 browser router with all app routes.
@@ -63,7 +81,8 @@ const buildRouter = () => {
           element: <AppShell />,
           children: [
             { path: "/", element: <Dashboard /> },
-            { path: "/expenses", element: <Expenses /> },
+            { path: "/history", element: <Expenses /> },
+            { path: "/expenses", element: <RedirectToHistory /> },
             { path: "/income", element: <Income /> },
             { path: "/compare", element: <Compare /> },
             { path: "/analytics", element: <Analytics /> },
