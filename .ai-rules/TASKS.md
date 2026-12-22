@@ -291,7 +291,7 @@ The AI must not reuse old code unless the human explicitly says so.
 ## Phase 7 - Polish & Quality
 
 ### TASK-018 - Empty & Loading States Audit
-**Status:** `NOT_STARTED`
+**Status:** `PAUSED` (folded into TASK-023, subtask 12.1)
 **Description:** Audit all pages for missing loading and empty states and implement consistently.
 **Steps:**
 - [ ] List all missing loading states across every page
@@ -351,6 +351,18 @@ The AI must not reuse old code unless the human explicitly says so.
 - [ ] Display suggestions clearly per category
 - [ ] Handle loading, error, and empty states
 - [ ] Add visible refresh button
+
+---
+
+## Phase 9 - UI Redesign
+
+### TASK-023 - UI Redesign (new look, one-button add flow, separate currency totals)
+**Status:** `NOT_STARTED`
+**Description:** Replace the look and layout of every page and the way expenses are added, following the approved design. Includes fixing the current bugs first and absorbs TASK-018 (empty and loading states).
+**PRD:** `.ai-rules/tasks/prd-ui-redesign.md`
+**Task list:** `.ai-rules/tasks/tasks-prd-ui-redesign.md` (work through it with `/process-task-list`)
+**Design:** `.ai-rules/design/design-spec.md` and `.ai-rules/design/screens/`
+**Steps:** see the task list file; keep it up to date instead of duplicating steps here.
 
 ---
 

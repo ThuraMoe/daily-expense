@@ -62,6 +62,28 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 ---
 
+## UI redesign decisions (TASK-023, agreed with the owner on 2026-12-22)
+
+**Decision:** The app moves to the look in `.ai-rules/design/design-spec.md` (font Onest, grey panels, white rounded cards, blue money card, violet charts) in light, dark and auto themes.
+
+**Decision:** One Add expense button opens one add panel (full-screen sheet on phone, right-side panel on web). The panel has a date row with ‹ › and a date picker, stays open after each save, lists what was added for that date, and on close shows the full list of that date. This replaces the older "modal popup" wording below; it is still not a separate route.
+
+**Decision:** Totals, charts and comparisons are always grouped by currency (`$`, `៛`, `Ks`). No conversion between currencies. `$` is the front money card.
+
+**Decision:** The name field is optional; an empty name is saved as the category name. The note field is hidden behind "+ Note"; existing notes are kept.
+
+**Decision:** Navigation: web icon rail; phone bottom tabs Home, History, Compare, Me. The Expenses page becomes History (`/history`, with `/expenses` redirecting). Settings becomes the Me page on phone. AI tips stays in the menu as "Coming soon" until TASK-021.
+
+**Decision:** Charts are hand-written SVG components; Nivo is removed once unused.
+
+**Decision:** A web app manifest and a minimal service worker are added only so Android can install a home-screen icon. No offline data; the "no offline support" scope rule still holds.
+
+**Why:** The owner did not like the old colors, layout or dashboard, logs most expenses later in batches for a given day, uses both PC and an Android phone, and uses three currencies.
+
+**Do not:** Bring back the hamburger sidebar on phone, add a separate add-expense page, convert between currencies, or add offline data storage.
+
+---
+
 ## Add expense form opens as a popup/modal
 
 **Decision:** The create expense form is a modal popup, not a separate page or inline form.

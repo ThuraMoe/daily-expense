@@ -56,3 +56,4 @@ PRDs and task lists are saved to `.ai-rules/tasks/`.
 - All new UI: Tailwind CSS only — no React Bootstrap
 - No automated tests, no backend, no service layer
 - See `.ai-rules/AI.md` for full coding conventions
+- UI redesign (TASK-023): design reference in `.ai-rules/design/` (start with `design-spec.md`); PRD and task list in `.ai-rules/tasks/`
