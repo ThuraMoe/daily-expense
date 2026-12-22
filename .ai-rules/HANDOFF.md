@@ -33,14 +33,14 @@ When starting a new session, the AI must read this file first to understand the 
 
 **What to do next session:**
 1. Owner checks the Vercel preview of `new-ui` on the Android phone and the PC (task 12.4) and lists what to change
-2. Decide whether to remove Nivo (`@nivo/core`, `@nivo/line`); it is now only used by `src/legacy/`
-3. When happy, merge `new-ui` into `main`
+2. When happy, merge `new-ui` into `main`
 
 **Loose ends / warnings:**
 - Build passes, but the main client bundle is about 1.1 MB (above 500 kB) and may need code-splitting later
 - Legacy code still exists under `src/legacy/` - treat it as reference only, not as a base
 - Port `43177` may already be occupied by another local process during dev checks
 - "Hide amounts when app opens" (Me page) is a new preference `preferences/maskOnOpen`. Until it is set once, the app keeps the old behavior (opens the way the eye button was last left)
+- Nivo was removed from `package.json` (owner approved). The old chart files in `src/legacy/components/NivoChart/` still import it; they are reference only and not part of the build
 - The service worker is registered from a small script in `index.html` (not `main.tsx`), and is skipped on `localhost`
 - `src/components/nav-*.tsx`, `src/components/theme-provider.tsx` and `src/components/ui/sidebar.tsx` are no longer used by the app (kept until the owner decides)
 - AI analytics: there is no backend, so calling the Anthropic API from the browser would expose the API key. Decide how to call it safely (for example a small Firebase Cloud Function) before starting TASK-021

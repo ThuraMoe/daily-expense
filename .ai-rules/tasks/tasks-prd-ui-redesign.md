@@ -119,7 +119,7 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
 
 - [ ] 12.0 Finish
   - [x] 12.1 Loading skeletons and empty states on every page (absorbs TASK-018).
-  - [ ] 12.2 Remove Nivo from `package.json` once unused (ask first).
+  - [x] 12.2 Remove Nivo from `package.json` once unused (ask first).
   - [x] 12.3 Check every screen at 360px, 390px and 1440px, light and dark.
   - [ ] 12.4 Owner checks on his Android phone and PC.
   - [x] 12.5 Update `TASKS.md`, `HANDOFF.md`, `DECISIONS.md` with what was done.
