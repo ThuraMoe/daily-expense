@@ -39,7 +39,8 @@ When starting a new session, the AI must read this file first to understand the 
 - Six new categories with PC shortcuts (see `DECISIONS.md`)
 - Hidden amounts show stars instead of blur
 - "No internet" screen, and the app opens without internet
-- Deleted unused old files (old sidebar parts, old logos and backgrounds)
+- Deleted unused old files (old sidebar parts, old logos and backgrounds) and the packages only they used
+- Split the app into smaller files so it opens faster and updates download less
 
 **What to do next session:**
 1. Owner checks the Vercel preview of `new-ui` on the Android phone and the PC (task 12.4) and lists what to change
@@ -47,7 +48,7 @@ When starting a new session, the AI must read this file first to understand the 
 3. After the merge, install the app from the production link and check the home-screen icon (on the preview link the icon cannot load because Vercel asks for a login)
 
 **Loose ends / warnings:**
-- Build passes, but the main client bundle is about 830 kB (above 500 kB) and may need code-splitting later
+- The build is split: each page is its own file (loaded when opened, and all pages preload in the background after the first screen), Firebase is one file and the other libraries another (`vite.config.ts`). Do not split React into its own file: it broke startup ("forwardRef" of undefined)
 - Legacy code still exists under `src/legacy/` - treat it as reference only, not as a base
 - Port `43177` may already be occupied by another local process during dev checks
 - "Hide amounts when app opens" (Me page) is a new preference `preferences/maskOnOpen`. Until it is set once, the app keeps the old behavior (opens the way the eye button was last left)

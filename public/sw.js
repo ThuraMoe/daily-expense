@@ -8,7 +8,7 @@
  * It never stores expense or income data: Firebase requests are not touched.
  * The page is always fetched fresh when online, so a new version shows at once.
  */
-const CACHE = "daily-expense-app-v1";
+const CACHE = "daily-expense-app-v2";
 
 /**
  * Saves the page and the scripts, styles and icons it links to, so the app can open
@@ -42,6 +42,38 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
+  );
+});
+
+// The page sends the app files it loaded before this worker was in charge
+// (first visit), so those are saved for offline use too. Old versions' files are removed.
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || data.type !== "save-files" || !Array.isArray(data.files)) return;
+  const files = data.files.filter((f) => typeof f === "string" && f.startsWith(self.location.origin + "/assets/"));
+  event.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      Promise.all(
+        files.map((f) =>
+          cache.match(f, { ignoreVary: true }).then(
+            (hit) =>
+              hit ||
+              fetch(f)
+                .then((r) => (r.ok ? cache.put(f, r) : undefined))
+                .catch(() => undefined),
+          ),
+        ),
+      )
+        // Remove app files from older versions that this page no longer uses.
+        .then(() => cache.keys())
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((k) => new URL(k.url).pathname.startsWith("/assets/") && !files.includes(k.url))
+              .map((k) => cache.delete(k)),
+          ),
+        ),
+    ),
   );
 });
 

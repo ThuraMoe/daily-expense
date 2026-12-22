@@ -23,11 +23,23 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>
-      // Minimal service worker so Android can add the app to the home screen (no offline data).
+      // Service worker: lets the app be installed, and keeps the app's own files so it
+      // opens without internet (no expense data is stored). A few seconds after load,
+      // the page tells it which app files it loaded (pages load in the background),
+      // so they are saved even on the very first visit.
       if ("serviceWorker" in navigator && location.hostname !== "localhost") {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("/sw.js").catch(function (err) {
             console.error("Service worker failed:", err);
+          });
+          navigator.serviceWorker.ready.then(function (reg) {
+            setTimeout(function () {
+              var files = performance
+                .getEntriesByType("resource")
+                .map(function (r) { return r.name; })
+                .filter(function (u) { return u.indexOf(location.origin + "/assets/") === 0; });
+              if (reg.active) reg.active.postMessage({ type: "save-files", files: files });
+            }, 6000);
           });
         });
       }

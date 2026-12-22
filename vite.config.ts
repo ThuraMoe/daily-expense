@@ -16,6 +16,21 @@ export default defineConfig({
     port: 43177,
     strictPort: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries that rarely change get their own files, so after an app update
+        // the phone only downloads the small app file again (the rest stays saved).
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('/firebase/') || id.includes('/@firebase/')) return 'firebase'
+          // React and the other libraries stay in one file: splitting React out makes
+          // libraries that use it start before it is ready.
+          return 'vendor'
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'), 
