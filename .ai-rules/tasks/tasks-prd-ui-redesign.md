@@ -105,9 +105,9 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 8.2 "Add income" button on the page.
   - [x] 8.3 Add income panel in the same pattern as 4.0 (stays open, shows what was added).
 
-- [ ] 9.0 Me / Settings and AI tips placeholder
-  - [ ] 9.1 Me page: profile, Income, Compare months, Theme (Light/Dark/Auto), Hide amounts when app opens, Add to home screen, Keyboard shortcuts, Sign out.
-  - [ ] 9.2 AI tips page: "Coming soon" placeholder in the new style.
+- [x] 9.0 Me / Settings and AI tips placeholder
+  - [x] 9.1 Me page: profile, Income, Compare months, Theme (Light/Dark/Auto), Hide amounts when app opens, Add to home screen, Keyboard shortcuts, Sign out.
+  - [x] 9.2 AI tips page: "Coming soon" placeholder in the new style.
 
 - [ ] 10.0 Login page restyle
   - [ ] 10.1 Card-stack visual, headline, "Continue with Google" button.
