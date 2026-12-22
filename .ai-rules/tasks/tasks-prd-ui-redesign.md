@@ -112,10 +112,10 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
 - [x] 10.0 Login page restyle
   - [x] 10.1 Card-stack visual, headline, "Continue with Google" button.
 
-- [ ] 11.0 Add to home screen
-  - [ ] 11.1 `public/manifest.webmanifest` with name, short name, colors, icons (192, 512).
-  - [ ] 11.2 Minimal `public/sw.js` (install + fetch pass-through, no offline data) and register it in `src/main.tsx`.
-  - [ ] 11.3 "Add to home screen" row in Me triggers the browser install prompt when available.
+- [x] 11.0 Add to home screen
+  - [x] 11.1 `public/manifest.webmanifest` with name, short name, colors, icons (192, 512).
+  - [x] 11.2 Minimal `public/sw.js` (install + fetch pass-through, no offline data) and register it in `src/main.tsx`.
+  - [x] 11.3 "Add to home screen" row in Me triggers the browser install prompt when available.
 
 - [ ] 12.0 Finish
   - [ ] 12.1 Loading skeletons and empty states on every page (absorbs TASK-018).
