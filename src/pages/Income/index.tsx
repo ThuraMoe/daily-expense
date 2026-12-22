@@ -1,363 +1,233 @@
-import { useEffect, useState } from "react";
-import { getDatabase, onValue, ref, remove } from "firebase/database";
+import { useEffect, useMemo, useState } from "react";
+import { endAt, get, getDatabase, onValue, orderByKey, query, ref, startAt } from "firebase/database";
 import type { User } from "firebase/auth";
-import { Pencil, Trash2, TrendingUp } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUp, ChevronLeft, Pencil } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
+import { usePanels, type IncomeRecord } from "@/context/PanelContext";
 import { app } from "@/firebaseConfig";
-import AddIncomeModal from "@/components/AddIncomeModal";
+import TopBar from "@/layout/TopBar";
 import MaskedAmount from "@/components/MaskedAmount";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-
-interface Income {
-  id: string;
-  yearMonth: string;
-  amount: number;
-  currency: string;
-  source: string;
-  date: string;
-  note: string;
-}
+import { formatMoney, formatTotals, sumByCurrency, type CurrencyTotals } from "@/utils/money";
+import { formatDay, formatMonth, todayKey } from "@/utils/period";
 
 interface IncomeGroup {
   yearMonth: string;
-  label: string;
-  items: Income[];
-  totalsByCurrency: Record<string, number>;
-}
-
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-/**
- * formatYearMonth
- *
- * Converts a YYYY-MM string into a human-readable label like "June 2026".
- *
- * @param {string} yearMonth - A string in YYYY-MM format.
- * @returns {string} Human-readable month and year label.
- */
-function formatYearMonth(yearMonth: string): string {
-  const [year, month] = yearMonth.split("-").map(Number);
-  return `${MONTH_NAMES[month - 1]} ${year}`;
-}
-
-/**
- * formatDate
- *
- * Formats a YYYY-MM-DD string into a short label like "Jun 1".
- *
- * @param {string} dateStr - Date string in YYYY-MM-DD format.
- * @returns {string} Short formatted date string.
- */
-function formatDate(dateStr: string): string {
-  const [year, month, day] = dateStr.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(year, month - 1, day));
+  items: IncomeRecord[];
+  totals: CurrencyTotals;
 }
 
 /**
  * groupByMonth
  *
- * Groups a flat income array by YYYY-MM, sorted newest-first.
- * Computes per-currency totals within each group.
+ * Groups income records by YYYY-MM, newest month first, newest date first.
  *
- * @param {Income[]} records - Flat array of income records.
- * @returns {IncomeGroup[]} Income grouped by month, newest first.
+ * @param {IncomeRecord[]} records - Flat list of income records.
+ * @returns {IncomeGroup[]} Records grouped by month with per-currency totals.
  */
-function groupByMonth(records: Income[]): IncomeGroup[] {
-  const map = new Map<string, Income[]>();
-  for (const record of records) {
-    const key = record.yearMonth;
-    if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(record);
+function groupByMonth(records: IncomeRecord[]): IncomeGroup[] {
+  const map = new Map<string, IncomeRecord[]>();
+  for (const r of records) {
+    if (!map.has(r.yearMonth)) map.set(r.yearMonth, []);
+    map.get(r.yearMonth)!.push(r);
   }
-
-  return Array.from(map.entries())
+  return [...map.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
-    .map(([yearMonth, items]) => {
-      const totalsByCurrency: Record<string, number> = {};
-      for (const item of items) {
-        totalsByCurrency[item.currency] =
-          (totalsByCurrency[item.currency] ?? 0) + item.amount;
-      }
-      return {
-        yearMonth,
-        label: formatYearMonth(yearMonth),
-        items: [...items].sort((a, b) => b.date.localeCompare(a.date)),
-        totalsByCurrency,
-      };
-    });
+    .map(([yearMonth, items]) => ({
+      yearMonth,
+      items: [...items].sort((a, b) => b.date.localeCompare(a.date) || (a.id < b.id ? 1 : -1)),
+      totals: sumByCurrency(items),
+    }));
 }
 
 /**
  * Income
  *
- * Monthly income entry page. Reads all income records from Firebase, groups
- * them by month, and displays per-month totals. Supports adding, editing,
- * and deleting income records.
+ * Income page: a dark card with this month's income (and what was spent so far),
+ * then income grouped by month. Add income opens the add income panel; Edit on a
+ * row (or tapping it on phone) opens the same panel to change or delete it.
  *
- * Firebase path: /expenses/users/{uid}/income/{YYYY-MM}/{incomeId}
+ * Firebase: /expenses/users/{uid}/income/{YYYY-MM}/{incomeId}; this month's
+ * expenses are read once for the "spent so far" line.
  *
  * @returns {JSX.Element} The income page.
  */
 const Income = () => {
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
-
-  const [groups, setGroups] = useState<IncomeGroup[]>([]);
+  const { openAddIncome, openEditIncome } = usePanels();
+  const [records, setRecords] = useState<IncomeRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [spentThisMonth, setSpentThisMonth] = useState<CurrencyTotals | null>(null);
+  const thisMonth = todayKey().slice(0, 7);
 
-  const [editingIncome, setEditingIncome] = useState<Income | null>(null);
-
-  const [deletingIncome, setDeletingIncome] = useState<Income | null>(null);
-  const [deleteLoading, setDeleteLoading] = useState(false);
-
-  // Subscribe to all income records for the current user.
+  // All income records (live).
   useEffect(() => {
     if (!currentUser) return;
-
-    const db = getDatabase(app);
-    const incomeRef = ref(db, `expenses/users/${currentUser.uid}/income`);
-
-    const unsubscribe = onValue(
-      incomeRef,
-      (snapshot) => {
-        const flat: Income[] = [];
-        if (snapshot.exists()) {
-          snapshot.forEach((monthSnap) => {
-            const yearMonth = monthSnap.key as string;
-            monthSnap.forEach((recordSnap) => {
-              const val = recordSnap.val();
-              flat.push({
-                id: recordSnap.key as string,
-                yearMonth,
-                amount: val.amount ?? 0,
-                currency: val.currency ?? "$",
-                source: val.source ?? "",
-                date: val.date ?? `${yearMonth}-01`,
-                note: val.note ?? "",
-              });
+    return onValue(
+      ref(getDatabase(app), `expenses/users/${currentUser.uid}/income`),
+      (snap) => {
+        const flat: IncomeRecord[] = [];
+        snap.forEach((monthSnap) => {
+          const yearMonth = monthSnap.key as string;
+          monthSnap.forEach((rec) => {
+            const v = rec.val() as Partial<IncomeRecord>;
+            flat.push({
+              id: rec.key as string,
+              yearMonth,
+              amount: Number(v.amount ?? 0),
+              currency: v.currency ?? "$",
+              source: v.source ?? "",
+              date: v.date ?? `${yearMonth}-01`,
+              note: v.note ?? "",
             });
           });
-        }
-        setGroups(groupByMonth(flat));
+        });
+        setRecords(flat);
         setLoading(false);
-        setFetchError(null);
+        setError(null);
       },
       (err) => {
         console.error("Failed to load income:", err);
-        setFetchError("Failed to load income. Please try again.");
+        setError("Failed to load income. Please try again.");
         setLoading(false);
       }
     );
-
-    return () => unsubscribe();
   }, [currentUser]);
 
-  /**
-   * handleDelete
-   *
-   * Removes the currently targeted income record from Firebase.
-   */
-  const handleDelete = async () => {
-    if (!deletingIncome || !currentUser) return;
-    setDeleteLoading(true);
-    try {
-      const db = getDatabase(app);
-      const target = ref(
-        db,
-        `expenses/users/${currentUser.uid}/income/${deletingIncome.yearMonth}/${deletingIncome.id}`
-      );
-      await remove(target);
-      setDeletingIncome(null);
-    } catch (err) {
-      console.error("Failed to delete income:", err);
-    } finally {
-      setDeleteLoading(false);
-    }
-  };
+  // This month's spending, for the "spent so far" line.
+  useEffect(() => {
+    if (!currentUser) return;
+    get(
+      query(
+        ref(getDatabase(app), `expenses/users/${currentUser.uid}/daily-expenses`),
+        orderByKey(),
+        startAt(`${thisMonth}-01`),
+        endAt(`${thisMonth}-99`)
+      )
+    )
+      .then((snap) => {
+        const list: { amount: number; currency?: string; active?: boolean }[] = [];
+        snap.forEach((day) => {
+          day.forEach((rec) => {
+            list.push(rec.val());
+          });
+        });
+        setSpentThisMonth(sumByCurrency(list));
+      })
+      .catch((err) => console.error("Failed to load this month's spending:", err));
+  }, [currentUser, thisMonth]);
 
-  // ── Loading state ──
-  if (loading) {
-    return (
-      <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">
-        Loading income…
-      </div>
-    );
-  }
+  const groups = useMemo(() => groupByMonth(records), [records]);
+  const current = groups.find((g) => g.yearMonth === thisMonth);
+  const currentTotals = current?.totals ?? sumByCurrency([]);
 
-  // ── Error state ──
-  if (fetchError) {
-    return (
-      <div className="flex h-40 items-center justify-center text-sm text-destructive">
-        {fetchError}
-      </div>
-    );
-  }
+  const addButton = (
+    <button
+      type="button"
+      onClick={openAddIncome}
+      className="hidden h-[56px] rounded-[20px] bg-inverse px-7 text-[17px] font-bold text-inverse-foreground md:block"
+    >
+      Add income
+    </button>
+  );
 
   return (
     <>
-      <div className="flex flex-col gap-6 p-4 md:p-6">
-        {/* ── Page header ── */}
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Income</h1>
-          <p className="text-sm text-muted-foreground">
-            Track your monthly income by source.
-          </p>
-        </div>
-
-        {/* ── Empty state ── */}
-        {groups.length === 0 && (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border py-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted">
-              <TrendingUp className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <p className="text-sm font-medium">No income recorded yet</p>
-            <p className="text-xs text-muted-foreground">
-              Tap "Add Income" to log your first entry.
-            </p>
-          </div>
-        )}
-
-        {/* ── Month groups ── */}
-        {groups.map((group) => (
-          <div key={group.yearMonth} className="flex flex-col gap-3">
-            {/* Month header */}
-            <div className="flex items-center justify-between rounded-2xl bg-muted/60 px-4 py-3">
-              <span className="text-sm font-semibold">{group.label}</span>
-              <div className="flex items-center gap-2">
-                {Object.entries(group.totalsByCurrency).map(([currency, total]) => (
-                  <span
-                    key={currency}
-                    className="rounded-xl bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600"
-                  >
-                    <MaskedAmount>
-                      {currency}
-                      {total.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                    </MaskedAmount>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Income records */}
-            <div className="flex flex-col gap-2">
-              {group.items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm"
-                >
-                  {/* Icon */}
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10">
-                    <TrendingUp className="h-4 w-4 text-emerald-500" />
-                  </div>
-
-                  {/* Details */}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">
-                      {item.source || "Income"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatDate(item.date)}
-                      {item.note ? ` · ${item.note}` : ""}
-                    </p>
-                  </div>
-
-                  {/* Amount */}
-                  <span className="shrink-0 text-sm font-semibold text-emerald-600">
-                    <MaskedAmount>
-                      {item.currency}
-                      {item.amount.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                    </MaskedAmount>
-                  </span>
-
-                  {/* Actions */}
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setEditingIncome(item)}
-                      className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                      title="Edit"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeletingIncome(item)}
-                      className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                      title="Delete"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* ── Add / Edit modal ── */}
-      <AddIncomeModal
-        open={editingIncome !== null}
-        onClose={() => setEditingIncome(null)}
-        editIncome={editingIncome ?? undefined}
+      <TopBar
+        title="Income"
+        hideAddButton
+        hideThemeButton
+        controls={<div className="hidden md:contents">{addButton}</div>}
+        phoneLeading={
+          <Link
+            to="/settings"
+            aria-label="Back to Me"
+            className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-card"
+          >
+            <ChevronLeft size={22} />
+          </Link>
+        }
       />
 
-      {/* ── Delete confirmation ── */}
-      <Dialog
-        open={deletingIncome !== null}
-        onOpenChange={(isOpen) => {
-          if (!isOpen && !deleteLoading) setDeletingIncome(null);
-        }}
-      >
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete income?</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">
-              {deletingIncome?.source || "This income record"}
-            </span>{" "}
-            will be permanently removed. This cannot be undone.
-          </p>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeletingIncome(null)}
-              disabled={deleteLoading}
+      {error && <div className="rounded-2xl bg-warn/10 px-4 py-3 text-sm font-medium text-warn">{error}</div>}
+
+      {loading ? (
+        <div className="flex flex-col gap-3.5" aria-busy="true" aria-label="Loading">
+          <div className="h-[140px] animate-pulse rounded-[26px] bg-card" />
+          <div className="h-[200px] animate-pulse rounded-[26px] bg-card" />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3.5 md:max-w-[760px]">
+          <div className="flex flex-col gap-1.5 rounded-[26px] bg-inverse px-[22px] py-5 text-inverse-foreground">
+            <span className="text-sm opacity-80">{formatMonth(thisMonth)}</span>
+            <MaskedAmount
+              className={`font-bold leading-tight tracking-[-1px] md:text-[38px] ${
+                Object.values(currentTotals).filter((n) => n > 0).length > 1 ? "text-[26px]" : "text-[34px]"
+              }`}
             >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDelete}
-              disabled={deleteLoading}
-            >
-              {deleteLoading ? "Deleting…" : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              {formatTotals(currentTotals)}
+            </MaskedAmount>
+            <span className="text-sm opacity-80">
+              {current?.items.length ?? 0} {(current?.items.length ?? 0) === 1 ? "entry" : "entries"}
+              {spentThisMonth && (
+                <>
+                  {" · "}
+                  <MaskedAmount>{formatTotals(spentThisMonth)}</MaskedAmount> spent so far
+                </>
+              )}
+            </span>
+          </div>
+
+          {groups.length === 0 ? (
+            <div className="flex flex-col items-center gap-1 rounded-[26px] bg-card py-14 text-center">
+              <p className="text-base font-semibold">No income yet.</p>
+              <p className="text-sm text-muted-foreground">Use Add income to log your salary or other money in.</p>
+            </div>
+          ) : (
+            groups.map((g) => (
+              <section key={g.yearMonth} className="rounded-[26px] bg-card px-4 py-2 md:px-6">
+                <div className="flex justify-between gap-3 pb-1.5 pt-2.5 text-[15px] font-bold">
+                  <span>{formatMonth(g.yearMonth)}</span>
+                  <MaskedAmount className="text-right text-good">{formatTotals(g.totals)}</MaskedAmount>
+                </div>
+                {g.items.map((r) => (
+                  <div key={r.id} className="flex h-[60px] items-center gap-3 border-t border-border">
+                    <button
+                      type="button"
+                      onClick={() => openEditIncome(r)}
+                      aria-label={`Edit ${r.source || "income"}`}
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    >
+                      <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-xl bg-good/15 text-good">
+                        <ArrowUp size={18} strokeWidth={1.8} />
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-[15px] font-bold">{r.source || "Income"}</span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          {formatDay(r.date, "short")}
+                          {r.note ? ` · ${r.note}` : ""}
+                        </span>
+                      </span>
+                      <MaskedAmount className="text-[15px] font-bold text-good">{formatMoney(r.amount, r.currency)}</MaskedAmount>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Edit ${r.source || "income"}`}
+                      title="Edit or delete"
+                      onClick={() => openEditIncome(r)}
+                      className="hidden h-[42px] w-[42px] flex-none items-center justify-center rounded-full border-[1.5px] border-foreground md:flex"
+                    >
+                      <Pencil size={17} strokeWidth={1.8} />
+                    </button>
+                  </div>
+                ))}
+              </section>
+            ))
+          )}
+        </div>
+      )}
     </>
   );
 };

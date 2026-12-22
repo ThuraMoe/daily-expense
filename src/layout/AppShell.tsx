@@ -41,8 +41,8 @@ const TAB_ITEMS: (NavItem & { match: string[] })[] = [
   { label: "Me", path: "/settings", icon: User, match: ["/settings", "/income", "/analytics"] },
 ];
 
-/** Pages that show the big Add expense button above the phone tab bar. */
-const PHONE_ADD_PAGES = ["/", "/history"];
+/** Pages that show a big add button above the phone tab bar (Add income on /income). */
+const PHONE_ADD_PAGES = ["/", "/history", "/income"];
 
 /**
  * useUserInitial
@@ -114,15 +114,25 @@ const NavRail = () => {
 const PhoneBottomBar = () => {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
-  const { openAddExpense } = usePanels();
+  const { openAddExpense, openAddIncome } = usePanels();
   const showAdd = PHONE_ADD_PAGES.includes(pathname);
+  const isIncome = pathname === "/income";
   // On a History day, add to that day.
   const dayDate =
     pathname === "/history" && params.get("mode") === "day" ? params.get("date") ?? undefined : undefined;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-panel px-[18px] pb-[max(6px,env(safe-area-inset-bottom))] pt-3 md:hidden">
-      {showAdd && (
+      {isIncome && (
+        <button
+          type="button"
+          onClick={openAddIncome}
+          className="h-[60px] rounded-[22px] bg-inverse text-lg font-bold text-inverse-foreground"
+        >
+          Add income
+        </button>
+      )}
+      {showAdd && !isIncome && (
         <button
           type="button"
           onClick={() => openAddExpense(dayDate)}

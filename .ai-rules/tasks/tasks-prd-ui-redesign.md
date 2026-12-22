@@ -100,10 +100,10 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 7.2 Month cards (income, spent, bar, money left; latest month blue).
   - [x] 7.3 Category rows with one bar per month and change arrows; per-currency totals.
 
-- [ ] 8.0 Income page and add income panel
-  - [ ] 8.1 Month total card and list by month, restyled.
-  - [ ] 8.2 "Add income" button on the page.
-  - [ ] 8.3 Add income panel in the same pattern as 4.0 (stays open, shows what was added).
+- [x] 8.0 Income page and add income panel
+  - [x] 8.1 Month total card and list by month, restyled.
+  - [x] 8.2 "Add income" button on the page.
+  - [x] 8.3 Add income panel in the same pattern as 4.0 (stays open, shows what was added).
 
 - [ ] 9.0 Me / Settings and AI tips placeholder
   - [ ] 9.1 Me page: profile, Income, Compare months, Theme (Light/Dark/Auto), Hide amounts when app opens, Add to home screen, Keyboard shortcuts, Sign out.
