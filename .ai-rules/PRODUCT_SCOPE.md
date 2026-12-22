@@ -34,7 +34,8 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - **Dark mode** - user can toggle between light and dark via a button in the app
 - **Bootstrap -> Tailwind migration** - gradual, component by component
 - **UI redesign (TASK-023)** - new look in light, dark and auto; one Add expense button with a panel that stays open for a chosen date; History, Compare, Income and Me pages restyled; totals per currency. See `.ai-rules/tasks/prd-ui-redesign.md`
-- **Home-screen icon** - the web app can be added to an Android home screen (manifest + minimal service worker, no offline data)
+- **Home-screen icon** - the web app can be installed on a phone or PC home screen (manifest + service worker)
+- **"No internet" screen** - without internet the app still opens and clearly says it needs the internet; it closes by itself when the connection is back
 
 ---
 
@@ -46,7 +47,7 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - Export data
 - Set budgets or spending limits
 - Receive notifications or reminders
-- Use the app offline
+- See or add expenses offline (the app only shows a "No internet" screen)
 - Bulk delete expenses
 - Import expenses from CSV or bank
 
@@ -78,7 +79,7 @@ These are explicitly out of scope. The AI must not build or suggest any of these
 **Infrastructure**
 - Data export
 - Backend API or server layer
-- Offline support
+- Offline data (storing or syncing expenses on the device)
 
 ---
 

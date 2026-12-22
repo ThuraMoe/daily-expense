@@ -5,7 +5,7 @@
 `daily-expense` is a single-page personal expense tracking application. It lets authenticated users log expenses, categorize them, and review dashboard and analytics views over their own data.
 
 - Frontend stack: React 19, Vite 6, mixed TypeScript/JavaScript codebase (some files are `.tsx`/`.ts`, others still follow older JS-style patterns), React Router 7
-- UI stack: Tailwind CSS 4 (primary - all new components), React Bootstrap (legacy - being phased out gradually), shadcn/ui primitives, Radix UI, Lucide icons, Font Awesome
+- UI stack: Tailwind CSS 4 (primary - all new components), React Bootstrap (legacy - being phased out gradually), Radix UI popover (the old shadcn/ui sidebar parts were deleted on 2026-12-22), Lucide icons, Font Awesome
 - Data and auth: Firebase Authentication, Firebase Realtime Database, Firebase Analytics
 - Charts and dates: Nivo charts, Day.js
 - Local runtime: Node.js, npm, Docker / Docker Compose

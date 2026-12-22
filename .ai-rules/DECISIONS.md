@@ -76,11 +76,11 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 **Decision:** Charts are hand-written SVG components; Nivo is removed once unused.
 
-**Decision:** A web app manifest and a minimal service worker are added only so Android can install a home-screen icon. No offline data; the "no offline support" scope rule still holds.
+**Decision:** A web app manifest and a service worker let the app be installed on a phone or PC home screen. The service worker keeps a copy of the app's own files (page, scripts, styles, icons, font) so the app still opens without internet and shows a "No internet" screen. It never stores expense or income data and never touches Firebase requests. Updated 2026-12-22 on the owner's request; "no offline data" still holds.
 
 **Why:** The owner did not like the old colors, layout or dashboard, logs most expenses later in batches for a given day, uses both PC and an Android phone, and uses three currencies.
 
-**Do not:** Bring back the hamburger sidebar on phone, add a separate add-expense page, convert between currencies, or add offline data storage.
+**Do not:** Bring back the hamburger sidebar on phone, add a separate add-expense page, convert between currencies, or add offline data storage (saving or showing expenses without internet).
 
 **Decisions made while building (2026-12-22):**
 - The dashboard charts (daily line, category donut, avg per day) follow the currency on the front money card. Switching the card switches the charts.
@@ -91,6 +91,12 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 - "Hide amounts when app opens" is stored as `preferences/maskOnOpen`. When set, the eye button only changes the current visit. When never set, the old behavior stays (last state saved in `maskAmounts`).
 - Edit income and delete income use the same income panel (Delete is inside the edit panel).
 - Six categories were added on the owner's request (2026-12-22): Clothing, Education, Baby, Pet, Housing, My Vehicle (own car or motorbike: fuel, repair, parking). They sit before "Others". Not added: Digital (phone bills stay in Bill), Games (use Entertainment), Beauty/Cosmetics (use Personal Care).
+- Hidden amounts (eye button) show four star icons in place of each number, sized to the text so they line up with `$`, `៛` and `Ks`. The number of stars never changes, so the length of a number gives nothing away. The chart tooltip hides only the amount and keeps the date. Replaces the earlier blur.
+- The three money cards are one sliding stack on PC and phone. Tap a back card (or a dot on phone) or swipe on phone to bring it to the front.
+- The phone top bar always has a light/dark button next to the eye button.
+- App icon: the owner's plum "Daily Expense" SVG with no dark shade (`src/assets/app-icon.svg`, PNG sizes in `public/`). It replaces the old "DE" logo in the nav rail and on the login page.
+- "No internet" screen (2026-12-22): covers the app while the device is offline, so nobody types an expense that cannot be saved. Closes by itself when the connection is back and shows "Back online" for a moment. Anything typed in an open panel stays.
+- Unused old files were deleted on the owner's request (2026-12-22): the old sidebar and its menu parts (`components/ui/*`, `nav-*.tsx`), `theme-provider.tsx`, `hooks/use-mobile.*`, the unused `DateFilter/index.tsx`, old logo and background images in `src/assets/`, and `public/vite.svg`. `src/legacy/` is kept as reference.
 - Their PC shortcuts are Ctrl+Y, U, A, P, R, F. Ctrl+N/T/W cannot be taken from the browser and Ctrl+C/V/X/Z are kept for editing, so Ctrl+A and Ctrl+Y were used: while the add panel is open they pick a category instead of "select all" and "redo".
 
 ---

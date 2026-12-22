@@ -31,18 +31,29 @@ When starting a new session, the AI must read this file first to understand the 
 - Worked through the whole redesign task list (`.ai-rules/tasks/tasks-prd-ui-redesign.md`) on `new-ui`, one commit per part: bug fixes, theme (Onest, light/dark/auto), icon rail and phone tabs, the new add expense panel and date picker, dashboard with money cards and SVG charts, History (replaces Expenses), Compare restyle, Income page and income panel, Me page, AI tips placeholder, login, and add to home screen.
 - Checked every page in a test browser with fake data at 360, 390, 768 and 1440 px, light and dark: no console errors, nothing wider than the screen.
 
+**Also done after that (owner requests, 2026-12-22):**
+- Removed Nivo; fixed the History and Compare pickers that would not open; tested every button on every page
+- Light/dark button on the phone top bar
+- New app icon (plum SVG, no dark shade) in the nav rail, login, favicon and home-screen icons
+- Money cards slide as a stack on PC and phone (swipe on phone)
+- Six new categories with PC shortcuts (see `DECISIONS.md`)
+- Hidden amounts show stars instead of blur
+- "No internet" screen, and the app opens without internet
+- Deleted unused old files (old sidebar parts, old logos and backgrounds)
+
 **What to do next session:**
 1. Owner checks the Vercel preview of `new-ui` on the Android phone and the PC (task 12.4) and lists what to change
 2. When happy, merge `new-ui` into `main`
+3. After the merge, install the app from the production link and check the home-screen icon (on the preview link the icon cannot load because Vercel asks for a login)
 
 **Loose ends / warnings:**
-- Build passes, but the main client bundle is about 1.1 MB (above 500 kB) and may need code-splitting later
+- Build passes, but the main client bundle is about 830 kB (above 500 kB) and may need code-splitting later
 - Legacy code still exists under `src/legacy/` - treat it as reference only, not as a base
 - Port `43177` may already be occupied by another local process during dev checks
 - "Hide amounts when app opens" (Me page) is a new preference `preferences/maskOnOpen`. Until it is set once, the app keeps the old behavior (opens the way the eye button was last left)
 - Nivo was removed from `package.json` (owner approved). The old chart files in `src/legacy/components/NivoChart/` still import it; they are reference only and not part of the build
-- The service worker is registered from a small script in `index.html` (not `main.tsx`), and is skipped on `localhost`
-- `src/components/nav-*.tsx`, `src/components/theme-provider.tsx` and `src/components/ui/sidebar.tsx` are no longer used by the app (kept until the owner decides)
+- The service worker (`public/sw.js`) is registered from a small script in `index.html` (not `main.tsx`), and is skipped on `localhost`. It saves only the app's own files. If its caching logic changes, bump the `CACHE` name so old copies are removed
+- The "No internet" screen uses the browser's online/offline signal. Some phones report "online" on Wi-Fi with no real internet; then Firebase just waits and saves when the connection works
 - AI analytics: there is no backend, so calling the Anthropic API from the browser would expose the API key. Decide how to call it safely (for example a small Firebase Cloud Function) before starting TASK-021
 - Mobile verification is still unchecked for several tasks (add expense modal, edit expense, dashboard, dark mode, number mask)
 ---
@@ -72,6 +83,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 19 | 2026-12-21 | Completed TASK-016: Compare page (`/compare`) with month chips, up to 6 months, income / spent / money left / per-category rows, and change arrows | Check it on the Vercel preview, then TASK-018 |
 | 20 | 2026-12-22 | Planned TASK-023 UI redesign with the owner: PRD, task list, design spec and screen references added under `.ai-rules/`. No code changed | Start TASK-023 with `/process-task-list` (task 1.0 bug fixes first) |
 | 21 | 2026-12-22 | Built TASK-023 on `new-ui` (parts 1–12 except the owner check): new theme, shell, add panel, dashboard, History, Compare, Income, Me, login, home-screen install. Tested in a browser with fake data | Owner checks on phone and PC; decide on Nivo removal |
+| 22 | 2026-12-22 | Owner requests on `new-ui`: Nivo removed, picker fix, every button tested, phone theme button, new app icon, sliding card stack, six categories, star mask, "No internet" screen, unused files deleted | Owner checks on phone and PC, then merge `new-ui` into `main` |
 
 ---
 
