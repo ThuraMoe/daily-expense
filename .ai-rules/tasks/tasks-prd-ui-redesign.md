@@ -36,17 +36,17 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
 
 ## Tasks
 
-- [ ] 1.0 Fix the current bugs (PRD section 9) before the redesign
+- [x] 1.0 Fix the current bugs (PRD section 9) before the redesign
   - [x] 1.1 Add `src/utils/money.ts` with a helper that sums active expenses per currency (`$`, `៛`, `Ks`) and per category per currency.
-  - [ ] 1.2 Expenses page: use the helper so `៛` and `Ks` totals show next to `$` (temporary display is fine; the redesign replaces it).
-  - [ ] 1.3 Dashboard and Compare: use the helper so no currency is dropped.
-  - [ ] 1.4 `AddExpenseModal.tsx`: on edit, keep the record's existing `active` value instead of writing `true`.
-  - [ ] 1.5 Fix average per day: past month = days in that month; current month = days so far; past year = days in that year; Range = days in the range; Day = no average.
-  - [ ] 1.6 Dashboard "vs last month": compare with the same days of the previous month (day 1 to today's day number).
-  - [ ] 1.7 Remember the last currency in both add modals (`localStorage`), instead of resetting to `$`.
-  - [ ] 1.8 Income modal: show the saved entry so the user knows it worked (a short "Saved" line is enough until task 8.0).
-  - [ ] 1.9 Recent expenses: within the same day, newest first.
-  - [ ] 1.10 Toggle: treat a missing `active` as `true` and write `active: false` on the first tap.
+  - [x] 1.2 Expenses page: use the helper so `៛` and `Ks` totals show next to `$` (temporary display is fine; the redesign replaces it).
+  - [x] 1.3 Dashboard and Compare: use the helper so no currency is dropped. (The old Nivo daily chart still draws `$` only; the new chart in 5.3 follows the front card's currency.)
+  - [x] 1.4 `AddExpenseModal.tsx`: on edit, keep the record's existing `active` value instead of writing `true`.
+  - [x] 1.5 Fix average per day: past month = days in that month; current month = days so far; past year = days in that year; Range = days in the range; Day = no average.
+  - [x] 1.6 Dashboard "vs last month": compare with the same days of the previous month (day 1 to today's day number).
+  - [x] 1.7 Remember the last currency in both add modals (`localStorage`), instead of resetting to `$`.
+  - [x] 1.8 Income modal: show the saved entry so the user knows it worked (a short "Saved" line is enough until task 8.0).
+  - [x] 1.9 Recent expenses: within the same day, newest first.
+  - [x] 1.10 Toggle: treat a missing `active` as `true` and write `active: false` on the first tap.
 
 - [ ] 2.0 Theme, font and tokens
   - [ ] 2.1 Load Onest in `index.html` and set it as the body font.

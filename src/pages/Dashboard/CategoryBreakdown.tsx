@@ -1,8 +1,9 @@
 import { getCategoryMeta } from "@/utils/CategoryConfig";
 import MaskedAmount from "@/components/MaskedAmount";
+import { compareTotals, formatTotals, type CurrencyTotals } from "@/utils/money";
 
 interface CategoryBreakdownProps {
-  byCategory: Record<string, number>;
+  byCategory: Record<string, CurrencyTotals>;
 }
 
 /**
@@ -14,12 +15,9 @@ interface CategoryBreakdownProps {
  * @param {CategoryBreakdownProps} props
  */
 const CategoryBreakdown = ({ byCategory }: CategoryBreakdownProps) => {
-  const entries = Object.entries(byCategory).sort(([, a], [, b]) => b - a);
+  const entries = Object.entries(byCategory).sort(([, a], [, b]) => compareTotals(a, b));
 
   if (entries.length === 0) return null;
-
-  const fmt = (n: number) =>
-    n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
     <div className="rounded-2xl bg-muted px-4 py-4">
@@ -35,7 +33,7 @@ const CategoryBreakdown = ({ byCategory }: CategoryBreakdownProps) => {
             >
               <Icon size={12} />
               <span>{cat}</span>
-              <MaskedAmount className="font-semibold">${fmt(amount)}</MaskedAmount>
+              <MaskedAmount className="font-semibold">{formatTotals(amount)}</MaskedAmount>
             </div>
           );
         })}

@@ -18,6 +18,15 @@ import MaskedAmount from "@/components/MaskedAmount";
 import MonthPicker from "@/components/DateFilter/MonthPicker";
 import { MONTH_NAMES } from "@/components/DateFilter/types";
 import { getCategoryMeta } from "@/utils/CategoryConfig";
+import {
+  compareTotals,
+  emptyTotals,
+  formatMoney,
+  orderedCurrencies,
+  sumByCategoryAndCurrency,
+  sumByCurrency,
+  type CurrencyTotals,
+} from "@/utils/money";
 
 /** Most months the user can compare at once. */
 const MAX_MONTHS = 6;
@@ -35,9 +44,9 @@ interface IncomeRecord {
 }
 
 interface MonthData {
-  income: number;
-  spent: number;
-  byCategory: Record<string, number>;
+  income: CurrencyTotals;
+  spent: CurrencyTotals;
+  byCategory: Record<string, CurrencyTotals>;
 }
 
 /**
@@ -86,32 +95,15 @@ function formatMonthLabel(month: string): string {
 }
 
 /**
- * formatAmount
- *
- * Formats a dollar amount with two decimals, or a dash for zero.
- *
- * @param {number} n - Amount in dollars.
- * @returns {string} Display string such as "$1,234.50" or "–".
- */
-function formatAmount(n: number): string {
-  if (n === 0) return "–";
-  const sign = n < 0 ? "-" : "";
-  return `${sign}$${Math.abs(n).toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-/**
  * fetchMonthData
  *
  * Reads one month's income and expenses from Firebase and totals them.
- * Only active records in "$" are counted, the same as the Dashboard.
+ * Only active records are counted; every currency is totalled on its own.
  *
  * @param {ReturnType<typeof getDatabase>} db - Firebase database instance.
  * @param {string} uid - Authenticated user ID.
  * @param {string} month - YYYY-MM string.
- * @returns {Promise<MonthData>} Income, spending, and spending per category.
+ * @returns {Promise<MonthData>} Income, spending, and spending per category, per currency.
  */
 async function fetchMonthData(
   db: ReturnType<typeof getDatabase>,
@@ -130,24 +122,15 @@ async function fetchMonthData(
     get(ref(db, `expenses/users/${uid}/income/${month}`)),
   ]);
 
-  const byCategory: Record<string, number> = {};
-  let spent = 0;
   const days = (expenseSnap.val() ?? {}) as Record<string, Record<string, ExpenseRecord>>;
-  for (const day of Object.values(days)) {
-    for (const e of Object.values(day ?? {})) {
-      if (e.active === false || e.currency !== "$") continue;
-      const amount = Number(e.amount) || 0;
-      spent += amount;
-      byCategory[e.category] = (byCategory[e.category] ?? 0) + amount;
-    }
-  }
+  const expenses = Object.values(days).flatMap((day) => Object.values(day ?? {}));
+  const incomeRecords = Object.values(
+    (incomeSnap.val() ?? {}) as Record<string, IncomeRecord>
+  );
 
-  let income = 0;
-  const incomeRecords = (incomeSnap.val() ?? {}) as Record<string, IncomeRecord>;
-  for (const r of Object.values(incomeRecords)) {
-    if ((r.currency ?? "$") !== "$") continue;
-    income += Number(r.amount) || 0;
-  }
+  const income = sumByCurrency(incomeRecords);
+  const spent = sumByCurrency(expenses);
+  const byCategory = sumByCategoryAndCurrency(expenses);
 
   return { income, spent, byCategory };
 }
@@ -160,8 +143,17 @@ async function fetchMonthData(
  *
  * @param {number} delta - This month minus the previous month.
  * @param {GoodDirection} good - Which direction counts as good for this row.
+ * @param {string} currency - Currency symbol of the amount.
  */
-const DeltaBadge = ({ delta, good }: { delta: number; good: GoodDirection }) => {
+const DeltaBadge = ({
+  delta,
+  good,
+  currency,
+}: {
+  delta: number;
+  good: GoodDirection;
+  currency: string;
+}) => {
   if (Math.abs(delta) < 0.005) return null;
   const isUp = delta > 0;
   const isGood = good === "up" ? isUp : !isUp;
@@ -173,7 +165,7 @@ const DeltaBadge = ({ delta, good }: { delta: number; good: GoodDirection }) => 
       }`}
     >
       <Icon size={10} />
-      <MaskedAmount>{formatAmount(Math.abs(delta))}</MaskedAmount>
+      <MaskedAmount>{formatMoney(Math.abs(delta), currency)}</MaskedAmount>
     </span>
   );
 };
@@ -181,31 +173,74 @@ const DeltaBadge = ({ delta, good }: { delta: number; good: GoodDirection }) => 
 /**
  * AmountCell
  *
- * One table cell: the month's amount, plus the change from the month to its left.
+ * One table cell: one line per currency used in this row, each with the change
+ * from the month to its left. Currencies are never added together.
  *
- * @param {number} value - This month's amount.
- * @param {number | undefined} prev - The previous column's amount, or undefined for the first column.
+ * @param {CurrencyTotals} value - This month's totals.
+ * @param {CurrencyTotals | undefined} prev - The previous column's totals, or undefined for the first column.
+ * @param {string[]} currencies - Currencies to show in this row (same for every column).
  * @param {GoodDirection} good - Which direction counts as good for this row.
  * @param {string} className - Extra classes for the amount text.
  */
 const AmountCell = ({
   value,
   prev,
+  currencies,
   good,
   className = "",
 }: {
-  value: number;
-  prev: number | undefined;
+  value: CurrencyTotals;
+  prev: CurrencyTotals | undefined;
+  currencies: string[];
   good: GoodDirection;
   className?: string;
 }) => (
   <td className="px-3 py-2.5 text-right align-top">
-    <span className={`block whitespace-nowrap tabular-nums ${className}`}>
-      <MaskedAmount>{formatAmount(value)}</MaskedAmount>
-    </span>
-    {prev !== undefined && <DeltaBadge delta={value - prev} good={good} />}
+    {currencies.length === 0 && <span className="block text-muted-foreground">–</span>}
+    {currencies.map((c) => {
+      const n = value[c] ?? 0;
+      return (
+        <span key={c} className="mb-1 block last:mb-0">
+          <span className={`block whitespace-nowrap tabular-nums ${className}`}>
+            <MaskedAmount>{Math.abs(n) < 0.005 ? "–" : formatMoney(n, c)}</MaskedAmount>
+          </span>
+          {prev !== undefined && (
+            <DeltaBadge delta={n - (prev[c] ?? 0)} good={good} currency={c} />
+          )}
+        </span>
+      );
+    })}
   </td>
 );
+
+/**
+ * usedCurrencies
+ *
+ * Lists the currencies that have an amount in any of the given totals, in display order.
+ *
+ * @param {CurrencyTotals[]} list - Totals for each month in a row.
+ * @returns {string[]} Currency symbols used in the row.
+ */
+function usedCurrencies(list: CurrencyTotals[]): string[] {
+  const merged = emptyTotals();
+  for (const t of list) for (const [c, n] of Object.entries(t)) merged[c] = (merged[c] ?? 0) + Math.abs(n);
+  return orderedCurrencies(merged).filter((c) => merged[c] >= 0.005);
+}
+
+/**
+ * subtractTotals
+ *
+ * Income minus spending, per currency.
+ *
+ * @param {CurrencyTotals} a - Income totals.
+ * @param {CurrencyTotals} b - Spending totals.
+ * @returns {CurrencyTotals} Money left per currency.
+ */
+function subtractTotals(a: CurrencyTotals, b: CurrencyTotals): CurrencyTotals {
+  const out = emptyTotals();
+  for (const c of new Set([...Object.keys(a), ...Object.keys(b)])) out[c] = (a[c] ?? 0) - (b[c] ?? 0);
+  return out;
+}
 
 /**
  * Compare
@@ -269,20 +304,28 @@ const Compare = () => {
     setMonths(months.filter((m) => m !== month));
   };
 
-  const columns = months.map((m) => data[m] ?? { income: 0, spent: 0, byCategory: {} });
+  const columns = months.map(
+    (m) => data[m] ?? { income: emptyTotals(), spent: emptyTotals(), byCategory: {} }
+  );
+  const lefts = columns.map((c) => subtractTotals(c.income, c.spent));
 
-  // Categories with spending in any selected month, biggest total first.
-  const categoryTotals: Record<string, number> = {};
+  // Categories with spending in any selected month, biggest total first
+  // ("$" first, then "៛", then "Ks"; currencies are never added together).
+  const categoryTotals: Record<string, CurrencyTotals> = {};
   for (const col of columns) {
-    for (const [cat, amount] of Object.entries(col.byCategory)) {
-      categoryTotals[cat] = (categoryTotals[cat] ?? 0) + amount;
+    for (const [cat, totals] of Object.entries(col.byCategory)) {
+      const sum = (categoryTotals[cat] ??= emptyTotals());
+      for (const [c, n] of Object.entries(totals)) sum[c] = (sum[c] ?? 0) + n;
     }
   }
-  const categories = Object.keys(categoryTotals).sort(
-    (a, b) => categoryTotals[b] - categoryTotals[a]
+  const categories = Object.keys(categoryTotals).sort((a, b) =>
+    compareTotals(categoryTotals[a], categoryTotals[b])
   );
 
-  const hasData = columns.some((c) => c.income > 0 || c.spent > 0);
+  const incomeCurrencies = usedCurrencies(columns.map((c) => c.income));
+  const spentCurrencies = usedCurrencies(columns.map((c) => c.spent));
+  const leftCurrencies = usedCurrencies(lefts);
+  const hasData = incomeCurrencies.length > 0 || spentCurrencies.length > 0;
   const atMax = months.length >= MAX_MONTHS;
 
   return (
@@ -399,6 +442,7 @@ const Compare = () => {
                     key={months[i]}
                     value={c.income}
                     prev={i > 0 ? columns[i - 1].income : undefined}
+                    currencies={incomeCurrencies}
                     good="up"
                     className="font-semibold text-emerald-600"
                   />
@@ -413,6 +457,7 @@ const Compare = () => {
                     key={months[i]}
                     value={c.spent}
                     prev={i > 0 ? columns[i - 1].spent : undefined}
+                    currencies={spentCurrencies}
                     good="down"
                     className="font-semibold text-primary"
                   />
@@ -422,20 +467,16 @@ const Compare = () => {
                 <th className="sticky left-0 z-10 bg-card px-3 py-2.5 text-left align-top font-medium text-foreground">
                   Money left
                 </th>
-                {columns.map((c, i) => {
-                  const left = c.income - c.spent;
-                  return (
-                    <AmountCell
-                      key={months[i]}
-                      value={left}
-                      prev={i > 0 ? columns[i - 1].income - columns[i - 1].spent : undefined}
-                      good="up"
-                      className={`font-semibold ${
-                        left < 0 ? "text-destructive" : "text-foreground"
-                      }`}
-                    />
-                  );
-                })}
+                {lefts.map((left, i) => (
+                  <AmountCell
+                    key={months[i]}
+                    value={left}
+                    prev={i > 0 ? lefts[i - 1] : undefined}
+                    currencies={leftCurrencies}
+                    good="up"
+                    className="font-semibold text-foreground"
+                  />
+                ))}
               </tr>
 
               {/* Category rows */}
@@ -449,6 +490,7 @@ const Compare = () => {
               )}
               {categories.map((cat) => {
                 const { color, Icon } = getCategoryMeta(cat);
+                const catCurrencies = usedCurrencies(columns.map((c) => c.byCategory[cat] ?? emptyTotals()));
                 return (
                   <tr key={cat} className="border-t border-border/40">
                     <th className="sticky left-0 z-10 bg-card px-3 py-2.5 text-left align-top font-normal text-foreground">
@@ -460,8 +502,9 @@ const Compare = () => {
                     {columns.map((c, i) => (
                       <AmountCell
                         key={months[i]}
-                        value={c.byCategory[cat] ?? 0}
-                        prev={i > 0 ? columns[i - 1].byCategory[cat] ?? 0 : undefined}
+                        value={c.byCategory[cat] ?? emptyTotals()}
+                        prev={i > 0 ? columns[i - 1].byCategory[cat] ?? emptyTotals() : undefined}
+                        currencies={catCurrencies}
                         good="down"
                       />
                     ))}

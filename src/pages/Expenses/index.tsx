@@ -25,6 +25,17 @@ import DateFilterPopover, {
   formatFilterLabel,
 } from "@/components/DateFilter";
 import { MONTH_FULL } from "@/components/DateFilter/types";
+import {
+  compareTotals,
+  divideTotals,
+  emptyTotals,
+  formatTotals,
+  hasAnyAmount,
+  sumByCategoryAndCurrency,
+  sumByCurrency,
+  type CurrencyTotals,
+} from "@/utils/money";
+import { daysForAverage } from "@/utils/period";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -56,7 +67,7 @@ interface ExpenseGroup {
 interface YearlyMonthData {
   month: string;
   label: string;
-  total: number;
+  total: CurrencyTotals;
   expenses: Expense[];
 }
 
@@ -152,55 +163,33 @@ function parseDaySnapshot(
  * calcStats
  *
  * Computes summary statistics for a set of expenses. Only counts expenses
- * where active !== false. Only sums "$" currency amounts.
+ * where active !== false. Every currency is totalled on its own (no conversion).
  *
  * @param {Expense[]} items - All loaded expenses for the current view.
- * @param {ViewMode} view - Active view mode; determines the avg-per-day divisor.
- * @returns {{ totalSpent: number; mostSpentCategory: string | null; avgPerDay: number; byCategory: Record<string, number> }}
+ * @param {DateFilter} filter - Selected period; decides the average-per-day divisor.
+ * @returns {{ totals: CurrencyTotals; mostSpentCategory: string | null; avgPerDay: CurrencyTotals | null; byCategory: Record<string, CurrencyTotals> }}
  */
 function calcStats(
   items: Expense[],
-  view: ViewMode
+  filter: DateFilter
 ): {
-  totalSpent: number;
+  totals: CurrencyTotals;
   mostSpentCategory: string | null;
-  avgPerDay: number;
-  byCategory: Record<string, number>;
+  avgPerDay: CurrencyTotals | null;
+  byCategory: Record<string, CurrencyTotals>;
 } {
-  const active = items.filter((i) => i.active !== false);
-  const totalSpent = active.reduce(
-    (sum, i) => (i.currency === "$" ? sum + Number(i.amount) : sum),
-    0
-  );
+  const totals = sumByCurrency(items);
+  const byCategory = sumByCategoryAndCurrency(items);
 
-  const byCategory: Record<string, number> = {};
-  for (const item of active) {
-    if (item.currency !== "$") continue;
-    byCategory[item.category] = (byCategory[item.category] ?? 0) + Number(item.amount);
-  }
+  // Top category: biggest "$" total, then "៛", then "Ks" (currencies are never added).
+  const ranked = Object.entries(byCategory).sort(([, a], [, b]) => compareTotals(a, b));
+  const mostSpentCategory = ranked.length > 0 ? ranked[0][0] : null;
 
-  let mostSpentCategory: string | null = null;
-  let maxAmt = 0;
-  for (const [cat, amt] of Object.entries(byCategory)) {
-    if (amt > maxAmt) {
-      maxAmt = amt;
-      mostSpentCategory = cat;
-    }
-  }
-
-  const d = new Date();
-  let daysElapsed = 1;
-  if (view === "monthly") {
-    daysElapsed = d.getDate();
-  } else if (view === "yearly") {
-    const yearStart = new Date(d.getFullYear(), 0, 0);
-    daysElapsed = Math.floor((d.getTime() - yearStart.getTime()) / 86400000);
-  }
-
+  const days = daysForAverage(filter);
   return {
-    totalSpent,
+    totals,
     mostSpentCategory,
-    avgPerDay: daysElapsed > 0 ? totalSpent / daysElapsed : 0,
+    avgPerDay: days ? divideTotals(totals, days) : null,
     byCategory,
   };
 }
@@ -443,9 +432,7 @@ const Expenses = () => {
           const months: YearlyMonthData[] = results
             .map(({ mNum, exps }) => {
               const mStr = String(mNum).padStart(2, "0");
-              const total = exps
-                .filter((e: Expense) => e.active !== false && e.currency === "$")
-                .reduce((sum: number, e: Expense) => sum + Number(e.amount), 0);
+              const total = sumByCurrency(exps);
               return {
                 month: `${year}-${mStr}`,
                 label: MONTH_FULL[mNum - 1],
@@ -518,20 +505,19 @@ const Expenses = () => {
         db,
         `expenses/users/${currentUser.uid}/daily-expenses/${expense.date}/${expense.id}`
       );
-      await update(expenseRef, { active: !expense.active });
+      // A missing "active" counts as true, so the first tap writes false.
+      await update(expenseRef, { active: expense.active === false });
       if (view === "yearly") {
         setYearlyMonths((prev) =>
           prev.map((m) => {
             if (!m.expenses.some((e) => e.id === expense.id)) return m;
             const updated = m.expenses.map((e) =>
-              e.id === expense.id ? { ...e, active: !e.active } : e
+              e.id === expense.id ? { ...e, active: expense.active === false } : e
             );
             return {
               ...m,
               expenses: updated,
-              total: updated
-                .filter((e) => e.active !== false && e.currency === "$")
-                .reduce((sum, e) => sum + Number(e.amount), 0),
+              total: sumByCurrency(updated),
             };
           })
         );
@@ -569,9 +555,7 @@ const Expenses = () => {
             return {
               ...m,
               expenses: updated,
-              total: updated
-                .filter((e) => e.active !== false && e.currency === "$")
-                .reduce((sum, e) => sum + Number(e.amount), 0),
+              total: sumByCurrency(updated),
             };
           })
         );
@@ -619,7 +603,7 @@ const Expenses = () => {
   }
 
   const allYearlyExpenses = view === "yearly" ? yearlyMonths.flatMap((m) => m.expenses) : [];
-  const stats = calcStats(view === "yearly" ? allYearlyExpenses : expenses, view);
+  const stats = calcStats(view === "yearly" ? allYearlyExpenses : expenses, filter);
   const displayExpenses = selectedCategory
     ? expenses.filter((e) => e.category === selectedCategory)
     : expenses;
@@ -650,7 +634,7 @@ const Expenses = () => {
               Total Spent
             </p>
             <p className="mt-1 text-xl font-bold text-primary">
-              <MaskedAmount>{stats.totalSpent > 0 ? `$${stats.totalSpent.toLocaleString()}` : "–"}</MaskedAmount>
+              <MaskedAmount>{formatTotals(stats.totals)}</MaskedAmount>
             </p>
             <p className="mt-0.5 text-[10px] text-primary/60">{periodLabel}</p>
           </div>
@@ -665,7 +649,7 @@ const Expenses = () => {
             <p className="mt-0.5 text-[10px] text-muted-foreground">
               <MaskedAmount>
                 {stats.mostSpentCategory
-                  ? `$${(stats.byCategory[stats.mostSpentCategory] ?? 0).toLocaleString()}`
+                  ? formatTotals(stats.byCategory[stats.mostSpentCategory] ?? emptyTotals())
                   : "no data"}
               </MaskedAmount>
             </p>
@@ -676,9 +660,11 @@ const Expenses = () => {
               Avg / Day
             </p>
             <p className="mt-1 text-xl font-bold text-foreground">
-              <MaskedAmount>{stats.avgPerDay > 0 ? `$${stats.avgPerDay.toFixed(2)}` : "–"}</MaskedAmount>
+              <MaskedAmount>{stats.avgPerDay ? formatTotals(stats.avgPerDay) : "–"}</MaskedAmount>
             </p>
-            <p className="mt-0.5 text-[10px] text-muted-foreground">estimated</p>
+            <p className="mt-0.5 text-[10px] text-muted-foreground">
+              {stats.avgPerDay ? "per day" : "not for one day"}
+            </p>
           </div>
         </div>
 
@@ -688,7 +674,7 @@ const Expenses = () => {
             <p className="mb-2.5 text-xs font-medium text-muted-foreground">Categories</p>
             <div className="flex flex-wrap gap-2">
               {Object.entries(stats.byCategory)
-                .sort(([, a], [, b]) => b - a)
+                .sort(([, a], [, b]) => compareTotals(a, b))
                 .map(([cat, amount]) => {
                   const { color, Icon } = getCategoryMeta(cat);
                   const isActive = selectedCategory === cat;
@@ -707,7 +693,7 @@ const Expenses = () => {
                       <span>{cat}</span>
                       <MaskedAmount>
                         <span className="font-semibold" style={{ color: isActive ? color : "var(--foreground)" }}>
-                          ${amount.toLocaleString()}
+                          {formatTotals(amount)}
                         </span>
                       </MaskedAmount>
                     </button>
@@ -752,7 +738,7 @@ const Expenses = () => {
                     : formatDate(dailyDisplayDate)}
                 </h2>
                 <span className="text-sm font-bold text-foreground">
-                  <MaskedAmount>{stats.totalSpent > 0 ? `$${stats.totalSpent.toLocaleString()}` : "–"}</MaskedAmount>
+                  <MaskedAmount>{formatTotals(stats.totals)}</MaskedAmount>
                 </span>
               </div>
               <div className="flex flex-col gap-2">
@@ -775,15 +761,13 @@ const Expenses = () => {
         {(view === "monthly" || view === "range") && expenses.length > 0 && (
           <div className="flex flex-col gap-6">
             {grouped.map(({ key, label, items }) => {
-              const groupTotal = items
-                .filter((i) => i.active !== false && i.currency === "$")
-                .reduce((sum, i) => sum + Number(i.amount), 0);
+              const groupTotal = sumByCurrency(items);
               return (
                 <section key={key}>
                   <div className="mb-2 flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-foreground">{label}</h2>
                     <span className="text-sm font-bold text-foreground">
-                      <MaskedAmount>{groupTotal > 0 ? `$${groupTotal.toLocaleString()}` : "–"}</MaskedAmount>
+                      <MaskedAmount>{formatTotals(groupTotal)}</MaskedAmount>
                     </span>
                   </div>
                   <div className="flex flex-col gap-2">
@@ -822,7 +806,7 @@ const Expenses = () => {
                     <span className="text-sm font-bold text-foreground">{label}</span>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-foreground">
-                        <MaskedAmount>{total > 0 ? `$${total.toLocaleString()}` : "–"}</MaskedAmount>
+                        <MaskedAmount>{hasAnyAmount(total) ? formatTotals(total) : "–"}</MaskedAmount>
                       </span>
                       <ChevronDown
                         size={15}
@@ -844,9 +828,7 @@ const Expenses = () => {
                       ) : (
                         <div className="flex flex-col gap-4">
                           {dayGroups.map(({ key, label: dayLabel, items }) => {
-                            const dayTotal = items
-                              .filter((i) => i.active !== false && i.currency === "$")
-                              .reduce((sum, i) => sum + Number(i.amount), 0);
+                            const dayTotal = sumByCurrency(items);
                             return (
                               <section key={key}>
                                 <div className="mb-2 flex items-center justify-between">
@@ -854,7 +836,7 @@ const Expenses = () => {
                                     {dayLabel}
                                   </h2>
                                   <span className="text-sm font-bold text-foreground">
-                                    <MaskedAmount>{dayTotal > 0 ? `$${dayTotal.toLocaleString()}` : "–"}</MaskedAmount>
+                                    <MaskedAmount>{formatTotals(dayTotal)}</MaskedAmount>
                                   </span>
                                 </div>
                                 <div className="flex flex-col gap-2">

@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { app } from "@/firebaseConfig";
 import { getCategoryMeta, CATEGORY_CONFIG } from "@/utils/CategoryConfig";
 import { cn } from "@/lib/utils";
+import { getLastCurrency, saveLastCurrency } from "@/utils/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -112,7 +113,7 @@ const AddExpenseModal = ({ open, onClose, editExpense, defaultDate }: AddExpense
 
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState(CURRENCIES[0]);
+  const [currency, setCurrency] = useState(getLastCurrency);
   const [category, setCategory] = useState(Object.keys(CATEGORY_CONFIG)[0]);
   const [date, setDate] = useState(defaultDate ?? getTodayDate());
   const [note, setNote] = useState("");
@@ -159,7 +160,7 @@ const AddExpenseModal = ({ open, onClose, editExpense, defaultDate }: AddExpense
   const resetForm = (keepDate?: boolean) => {
     setName("");
     setAmount("");
-    setCurrency(CURRENCIES[0]);
+    setCurrency(getLastCurrency());
     setCategory(Object.keys(CATEGORY_CONFIG)[0]);
     if (!keepDate) setDate(defaultDate ?? getTodayDate());
     setNote("");
@@ -218,8 +219,10 @@ const AddExpenseModal = ({ open, onClose, editExpense, defaultDate }: AddExpense
         category,
         date,
         note: note.trim(),
-        active: true,
+        // Editing keeps the record's current "active" value; new records start active.
+        active: isEditing && editExpense ? editExpense.active !== false : true,
       };
+      saveLastCurrency(currency);
 
       if (isEditing && editExpense) {
         if (date !== editExpense.date) {

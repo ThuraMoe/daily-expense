@@ -1,9 +1,11 @@
 import { getCategoryMeta } from "@/utils/CategoryConfig";
 import MaskedAmount from "@/components/MaskedAmount";
+import { formatMoney } from "@/utils/money";
 
 interface BiggestExpense {
   name: string;
   amount: number;
+  currency: string;
   date: string;
   category: string;
 }
@@ -86,10 +88,7 @@ const Highlights = ({ savingsRate, biggest }: HighlightsProps) => {
             </div>
             <p className="mt-0.5 text-[10px] text-muted-foreground">
               <MaskedAmount>
-                ${biggest.amount.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                {formatMoney(biggest.amount, biggest.currency)}
               </MaskedAmount>{" "}
               · {formatShortDate(biggest.date)}
             </p>

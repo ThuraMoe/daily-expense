@@ -1,20 +1,28 @@
 import { TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import MaskedAmount from "@/components/MaskedAmount";
+import {
+  CURRENCIES,
+  emptyTotals,
+  formatMoney,
+  formatTotals,
+  hasAnyAmount,
+  type CurrencyTotals,
+} from "@/utils/money";
 
 interface StatCardsProps {
-  totalIncome: number;
-  totalExpenses: number;
+  totalIncome: CurrencyTotals;
+  totalExpenses: CurrencyTotals;
   periodLabel: string;
-  /** Previous period's total expenses — used to show month-over-month delta. Undefined when not applicable. */
-  prevExpenses?: number;
+  /** Spending in the same days of the previous month, with a label such as "Nov 1–21". Undefined when not applicable. */
+  prevExpenses?: { totals: CurrencyTotals; label: string };
 }
 
 /**
  * StatCards
  *
- * Renders three summary stat cards: Total Income, Total Spent, and Money Left.
- * When prevExpenses is provided, a delta indicator is shown under the Spent card.
- * Money Left is coloured green when positive and red when negative.
+ * Renders three summary stat cards: Total Income, Total Spent, and Money Left,
+ * each showing every currency separately. When prevExpenses is provided, the
+ * change in "$" spending against the same days of last month is shown.
  *
  * @param {StatCardsProps} props
  */
@@ -24,14 +32,12 @@ const StatCards = ({
   periodLabel,
   prevExpenses,
 }: StatCardsProps) => {
-  const moneyLeft = totalIncome - totalExpenses;
-  const leftPositive = moneyLeft >= 0;
+  const moneyLeft = emptyTotals();
+  for (const c of CURRENCIES) moneyLeft[c] = (totalIncome[c] ?? 0) - (totalExpenses[c] ?? 0);
+  const leftPositive = CURRENCIES.every((c) => moneyLeft[c] >= 0);
 
-  const fmt = (n: number) =>
-    n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  // Month-over-month delta — only shown when prevExpenses is provided.
-  const delta = prevExpenses !== undefined ? totalExpenses - prevExpenses : null;
+  // Change in "$" spending against the same days of last month.
+  const delta = prevExpenses ? totalExpenses["$"] - prevExpenses.totals["$"] : null;
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -44,7 +50,7 @@ const StatCards = ({
           </p>
         </div>
         <p className="mt-2 text-2xl font-bold text-emerald-600">
-          <MaskedAmount>{totalIncome > 0 ? `$${fmt(totalIncome)}` : "–"}</MaskedAmount>
+          <MaskedAmount>{formatTotals(totalIncome)}</MaskedAmount>
         </p>
         <p className="mt-0.5 text-[10px] text-emerald-600/60">{periodLabel}</p>
       </div>
@@ -58,9 +64,9 @@ const StatCards = ({
           </p>
         </div>
         <p className="mt-2 text-2xl font-bold text-primary">
-          <MaskedAmount>{totalExpenses > 0 ? `$${fmt(totalExpenses)}` : "–"}</MaskedAmount>
+          <MaskedAmount>{formatTotals(totalExpenses)}</MaskedAmount>
         </p>
-        {delta !== null ? (
+        {delta !== null && prevExpenses ? (
           <p
             className={`mt-0.5 text-[10px] font-medium ${
               delta > 0
@@ -71,7 +77,11 @@ const StatCards = ({
             }`}
           >
             <MaskedAmount>
-              {delta > 0 ? `$${fmt(delta)} more than last month` : delta < 0 ? `$${fmt(Math.abs(delta))} less than last month` : "Same as last month"}
+              {delta > 0
+                ? `${formatMoney(delta, "$")} more than ${prevExpenses.label}`
+                : delta < 0
+                ? `${formatMoney(Math.abs(delta), "$")} less than ${prevExpenses.label}`
+                : `Same as ${prevExpenses.label}`}
             </MaskedAmount>
           </p>
         ) : (
@@ -103,8 +113,8 @@ const StatCards = ({
           }`}
         >
           <MaskedAmount>
-            {totalIncome > 0 || totalExpenses > 0
-              ? `${leftPositive ? "" : "-"}$${fmt(Math.abs(moneyLeft))}`
+            {hasAnyAmount(totalIncome) || hasAnyAmount(totalExpenses)
+              ? formatTotals(moneyLeft)
               : "–"}
           </MaskedAmount>
         </p>

@@ -5,6 +5,7 @@ import type { User } from "firebase/auth";
 import { useAuth } from "@/context/AuthContext";
 import { app } from "@/firebaseConfig";
 import { cn } from "@/lib/utils";
+import { formatMoney, getLastCurrency, saveLastCurrency } from "@/utils/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -78,12 +79,14 @@ const AddIncomeModal = ({ open, onClose, editIncome }: AddIncomeModalProps) => {
 
   const [source, setSource] = useState("");
   const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState(CURRENCIES[0]);
+  const [currency, setCurrency] = useState(getLastCurrency);
   const [date, setDate] = useState(getTodayDate());
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
   const [amountError, setAmountError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Short confirmation of the last saved entry, shown until the next edit of the form.
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   // Populate form fields when opening in edit mode.
   useEffect(() => {
@@ -109,7 +112,7 @@ const AddIncomeModal = ({ open, onClose, editIncome }: AddIncomeModalProps) => {
   const resetForm = () => {
     setSource("");
     setAmount("");
-    setCurrency(CURRENCIES[0]);
+    setCurrency(getLastCurrency());
     setDate(getTodayDate());
     setNote("");
     setAmountError(null);
@@ -123,6 +126,7 @@ const AddIncomeModal = ({ open, onClose, editIncome }: AddIncomeModalProps) => {
    */
   const handleClose = () => {
     resetForm();
+    setSavedMessage(null);
     onClose();
   };
 
@@ -161,6 +165,7 @@ const AddIncomeModal = ({ open, onClose, editIncome }: AddIncomeModalProps) => {
         date,
         note: note.trim(),
       };
+      saveLastCurrency(currency);
 
       if (isEditing && editIncome) {
         const oldYearMonth = getYearMonth(editIncome.date);
@@ -194,6 +199,9 @@ const AddIncomeModal = ({ open, onClose, editIncome }: AddIncomeModalProps) => {
         );
         const newRef = push(monthRef);
         await set(newRef, payload);
+        setSavedMessage(
+          `Saved ${formatMoney(Number(amount), currency)}${source.trim() ? ` · ${source.trim()}` : ""}`
+        );
         resetForm();
       }
     } catch (err) {
@@ -302,6 +310,13 @@ const AddIncomeModal = ({ open, onClose, editIncome }: AddIncomeModalProps) => {
               className={`${selectClass} resize-none`}
             />
           </div>
+
+          {/* Confirmation of the last saved entry */}
+          {savedMessage && (
+            <p className="rounded-xl bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-600">
+              {savedMessage}
+            </p>
+          )}
 
           {/* Firebase / auth error */}
           {submitError && (

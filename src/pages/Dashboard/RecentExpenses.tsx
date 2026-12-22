@@ -41,7 +41,8 @@ function formatShortDate(dateStr: string): string {
 const RecentExpenses = ({ expenses }: RecentExpensesProps) => {
   const recent = [...expenses]
     .filter((e) => e.active !== false)
-    .sort((a, b) => b.date.localeCompare(a.date))
+    // Newest day first; within a day, newest first (Firebase push ids sort by time).
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
     .slice(0, 5);
 
   if (recent.length === 0) return null;

@@ -22,6 +22,15 @@ import Highlights from "./Highlights";
 import DailyLineChart from "./DailyLineChart";
 import RecentExpenses from "./RecentExpenses";
 import IncomeBreakdown, { type IncomeRecord } from "./IncomeBreakdown";
+import {
+  compareTotals,
+  emptyTotals,
+  hasAnyAmount,
+  sumByCategoryAndCurrency,
+  sumByCurrency,
+  type CurrencyTotals,
+} from "@/utils/money";
+import { previousMonthSameDays } from "@/utils/period";
 
 interface Expense {
   id: string;
@@ -90,20 +99,6 @@ function getMonthsForFilter(filter: DateFilter): string[] {
 }
 
 /**
- * shiftMonthBack
- *
- * Returns the YYYY-MM string one calendar month before the given one.
- *
- * @param {string} month - YYYY-MM string.
- * @returns {string}
- */
-function shiftMonthBack(month: string): string {
-  const [y, m] = month.split("-").map(Number);
-  if (m === 1) return `${y - 1}-12`;
-  return `${y}-${String(m - 1).padStart(2, "0")}`;
-}
-
-/**
  * parseDateBucketedSnapshot
  *
  * Flattens a date-bucketed Firebase snapshot into a plain expense array.
@@ -146,33 +141,33 @@ function parseDaySnapshot(
 }
 
 /**
- * fetchMonthExpensesTotal
+ * fetchRangeExpenseTotals
  *
- * Fetches the total active $ expense amount for a given YYYY-MM month.
+ * Fetches active expense totals per currency for a date range (both days included).
  *
  * @param {ReturnType<typeof getDatabase>} db - Firebase database instance.
  * @param {string} uid - Authenticated user ID.
- * @param {string} month - YYYY-MM string.
- * @returns {Promise<number>}
+ * @param {string} start - First day, YYYY-MM-DD.
+ * @param {string} end - Last day, YYYY-MM-DD.
+ * @returns {Promise<CurrencyTotals>} Total per currency.
  */
-async function fetchMonthExpensesTotal(
+async function fetchRangeExpenseTotals(
   db: ReturnType<typeof getDatabase>,
   uid: string,
-  month: string
-): Promise<number> {
+  start: string,
+  end: string
+): Promise<CurrencyTotals> {
   const q = query(
     ref(db, `expenses/users/${uid}/daily-expenses`),
     orderByKey(),
-    startAt(`${month}-01`),
-    endAt(`${month}-99`)
+    startAt(start),
+    endAt(end)
   );
   const snap = await get(q);
   const expenses = parseDateBucketedSnapshot(
     snap.val() as Record<string, Record<string, Omit<Expense, "id" | "date">>> | null
   );
-  return expenses
-    .filter((e) => e.active !== false && e.currency === "$")
-    .reduce((sum, e) => sum + Number(e.amount), 0);
+  return sumByCurrency(expenses);
 }
 
 /**
@@ -189,12 +184,14 @@ const Dashboard = () => {
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
 
   const [filter, setFilter] = useState<DateFilter>(buildDefaultFilter);
-  const [totalIncome, setTotalIncome] = useState(0);
+  const [totalIncome, setTotalIncome] = useState<CurrencyTotals>(emptyTotals);
   const [incomeRecords, setIncomeRecords] = useState<IncomeRecord[]>([]);
-  const [totalExpenses, setTotalExpenses] = useState(0);
-  const [prevExpenses, setPrevExpenses] = useState<number | undefined>(undefined);
+  const [totalExpenses, setTotalExpenses] = useState<CurrencyTotals>(emptyTotals);
+  const [prevExpenses, setPrevExpenses] = useState<
+    { totals: CurrencyTotals; label: string } | undefined
+  >(undefined);
   const [allExpenses, setAllExpenses] = useState<Expense[]>([]);
-  const [byCategory, setByCategory] = useState<Record<string, number>>({});
+  const [byCategory, setByCategory] = useState<Record<string, CurrencyTotals>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -306,20 +303,9 @@ const Dashboard = () => {
 
     Promise.all([incomePromise, expensePromise])
       .then(([records, expenses]) => {
-        const income = records
-          .filter((r) => r.currency === "$")
-          .reduce((sum, r) => sum + r.amount, 0);
-
-        const active = expenses.filter((e) => e.active !== false);
-        const spent = active
-          .filter((e) => e.currency === "$")
-          .reduce((sum, e) => sum + Number(e.amount), 0);
-
-        const catMap: Record<string, number> = {};
-        for (const e of active) {
-          if (e.currency !== "$") continue;
-          catMap[e.category] = (catMap[e.category] ?? 0) + Number(e.amount);
-        }
+        const income = sumByCurrency(records);
+        const spent = sumByCurrency(expenses);
+        const catMap = sumByCategoryAndCurrency(expenses);
 
         setTotalIncome(income);
         setIncomeRecords(records);
@@ -328,10 +314,21 @@ const Dashboard = () => {
         setByCategory(catMap);
         setLoading(false);
 
-        // Fetch previous month total separately after main data is shown.
+        // Compare with the same days of the previous month (day 1 to today's
+        // day number for the current month; the whole month for a past month).
         if (filter.mode === "monthly" && filter.month) {
-          const prev = shiftMonthBack(filter.month);
-          fetchMonthExpensesTotal(db, uid, prev).then(setPrevExpenses);
+          const now = new Date();
+          const [fy, fm] = filter.month.split("-").map(Number);
+          const isCurrent = fy === now.getFullYear() && fm === now.getMonth() + 1;
+          const uptoDay = isCurrent ? now.getDate() : 31;
+          const prev = previousMonthSameDays(filter.month, uptoDay);
+          const prevName = new Intl.DateTimeFormat("en-US", { month: "short" }).format(
+            new Date(Number(prev.month.slice(0, 4)), Number(prev.month.slice(5)) - 1, 1)
+          );
+          const label = isCurrent ? `${prevName} 1–${prev.endDay}` : prevName;
+          fetchRangeExpenseTotals(db, uid, prev.start, prev.end).then((totals) =>
+            setPrevExpenses({ totals, label })
+          );
         }
       })
       .catch((err) => {
@@ -342,22 +339,27 @@ const Dashboard = () => {
   }, [currentUser, filter]);
 
   const periodLabel = formatFilterLabel(filter);
-  const hasData = totalIncome > 0 || totalExpenses > 0;
+  const hasData = hasAnyAmount(totalIncome) || hasAnyAmount(totalExpenses);
 
   // Derive highlights from raw expense array.
-  const activeExpenses = allExpenses.filter(
-    (e) => e.active !== false && e.currency === "$"
-  );
+  // Largest expense: biggest "$" one, or the biggest in "៛" / "Ks" when there is no "$".
+  const activeExpenses = allExpenses.filter((e) => e.active !== false);
   const biggestExpense =
     activeExpenses.length > 0
       ? activeExpenses.reduce((max, e) =>
-          Number(e.amount) > Number(max.amount) ? e : max
+          compareTotals(
+            { [e.currency || "$"]: Number(e.amount) },
+            { [max.currency || "$"]: Number(max.amount) }
+          ) < 0
+            ? e
+            : max
         )
       : null;
 
+  // Savings rate is only meaningful within one currency; use "$".
   const savingsRate =
-    totalIncome > 0
-      ? ((totalIncome - totalExpenses) / totalIncome) * 100
+    totalIncome["$"] > 0
+      ? ((totalIncome["$"] - totalExpenses["$"]) / totalIncome["$"]) * 100
       : null;
 
   return (
@@ -404,6 +406,7 @@ const Dashboard = () => {
                     ? {
                         name: biggestExpense.name,
                         amount: Number(biggestExpense.amount),
+                        currency: biggestExpense.currency || "$",
                         date: biggestExpense.date,
                         category: biggestExpense.category,
                       }
