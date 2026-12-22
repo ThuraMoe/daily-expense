@@ -109,8 +109,8 @@ Read `.ai-rules/design/design-spec.md` before any UI subtask, and the matching f
   - [x] 9.1 Me page: profile, Income, Compare months, Theme (Light/Dark/Auto), Hide amounts when app opens, Add to home screen, Keyboard shortcuts, Sign out.
   - [x] 9.2 AI tips page: "Coming soon" placeholder in the new style.
 
-- [ ] 10.0 Login page restyle
-  - [ ] 10.1 Card-stack visual, headline, "Continue with Google" button.
+- [x] 10.0 Login page restyle
+  - [x] 10.1 Card-stack visual, headline, "Continue with Google" button.
 
 - [ ] 11.0 Add to home screen
   - [ ] 11.1 `public/manifest.webmanifest` with name, short name, colors, icons (192, 512).
