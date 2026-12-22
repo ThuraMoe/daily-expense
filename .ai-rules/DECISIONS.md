@@ -90,6 +90,8 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 - Rows added in this visit are remembered in memory only (not in Firebase) to show the "New" label.
 - "Hide amounts when app opens" is stored as `preferences/maskOnOpen`. When set, the eye button only changes the current visit. When never set, the old behavior stays (last state saved in `maskAmounts`).
 - Edit income and delete income use the same income panel (Delete is inside the edit panel).
+- Six categories were added on the owner's request (2026-12-22): Clothing, Education, Baby, Pet, Housing, My Vehicle (own car or motorbike: fuel, repair, parking). They sit before "Others". Not added: Digital (phone bills stay in Bill), Games (use Entertainment), Beauty/Cosmetics (use Personal Care).
+- Their PC shortcuts are Ctrl+Y, U, A, P, R, F. Ctrl+N/T/W cannot be taken from the browser and Ctrl+C/V/X/Z are kept for editing, so Ctrl+A and Ctrl+Y were used: while the add panel is open they pick a category instead of "select all" and "redo".
 
 ---
 

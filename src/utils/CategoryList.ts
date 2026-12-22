@@ -11,6 +11,12 @@ const categoryList = [
     "Family",
     "Friends",
     "Trip",
+    "Clothing",
+    "Education",
+    "Baby",
+    "Pet",
+    "Housing",
+    "My Vehicle",
     "Others",
 ];
 

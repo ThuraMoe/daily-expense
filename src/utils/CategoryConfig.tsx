@@ -1,5 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Baby,
+  Building2,
+  Fuel,
+  GraduationCap,
+  PawPrint,
+  Shirt,
   Cookie,
   Clapperboard,
   HeartPulse,
@@ -35,6 +41,12 @@ const CATEGORY_CONFIG: Record<string, CategoryMeta> = {
   "Family":        { color: "#6366f1", Icon: Home },
   "Friends":       { color: "#f43f5e", Icon: UsersRound },
   "Trip":          { color: "#06b6d4", Icon: Plane },
+  "Clothing":      { color: "#c026d3", Icon: Shirt },
+  "Education":     { color: "#0284c7", Icon: GraduationCap },
+  "Baby":          { color: "#f472b6", Icon: Baby },
+  "Pet":           { color: "#d97706", Icon: PawPrint },
+  "Housing":       { color: "#92400e", Icon: Building2 },
+  "My Vehicle":    { color: "#65a30d", Icon: Fuel },
   "Others":        { color: "#9ca3af", Icon: Tag },
 };
 
@@ -95,6 +107,12 @@ export const CATEGORY_SHORTCUTS: Record<string, string> = {
   m: "Family",
   j: "Friends",
   i: "Trip",
+  y: "Clothing",
+  u: "Education",
+  a: "Baby",
+  p: "Pet",
+  r: "Housing",
+  f: "My Vehicle",
   o: "Others",
 };
 

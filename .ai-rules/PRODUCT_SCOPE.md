@@ -97,7 +97,7 @@ Categories are fixed and defined in `src/utils/CategoryList.ts`. They are **not 
 
 A `src/pages/Category/CategoryList.tsx` screen exists in the codebase but does not currently persist anything to Firebase. Do not assume it does.
 
-The AI must not add, remove, or rename categories without explicit instruction. Always reference `src/utils/CategoryList.ts` as the single source of truth for category data.
+The AI must not add, remove, or rename categories without explicit instruction. Always reference `src/utils/CategoryList.ts` as the single source of truth for category data (19 categories since 2026-12-22; colors, icons and Ctrl shortcuts are in `src/utils/CategoryConfig.tsx`).
 
 ---
 
