@@ -29,6 +29,7 @@ import {
   sumByCurrency,
   type CurrencyTotals,
 } from "@/utils/money";
+import Tip from "@/components/Tip";
 
 /** Most months the user can compare at once. */
 const MAX_MONTHS = 12;
@@ -425,14 +426,15 @@ const Compare = () => {
               <span className={`flex min-h-[56px] items-center gap-2 border-t border-border text-[15px] font-bold md:text-base ${latest ? "text-link" : ""}`}>
                 <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: monthColor(i, months.length) }} />
                 <span className="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-1.5">
-                  <Link
-                    to={`/?month=${m}`}
-                    title={`Open ${formatMonth(m)} on Home`}
-                    className="truncate underline-offset-4 hover:underline"
-                  >
-                    <span className="md:hidden">{label(m)}</span>
-                    <span className="hidden md:inline">{formatMonth(m)}</span>
-                  </Link>
+                  <Tip label={`Open ${formatMonth(m)} on Home`}>
+                    <Link
+                      to={`/?month=${m}`}
+                      className="truncate underline-offset-4 hover:underline"
+                    >
+                      <span className="md:hidden">{label(m)}</span>
+                      <span className="hidden md:inline">{formatMonth(m)}</span>
+                    </Link>
+                  </Tip>
                   {m === thisMonth ? <span className="text-[12px] font-medium text-muted-foreground md:text-base">so far</span> : null}
                 </span>
               </span>

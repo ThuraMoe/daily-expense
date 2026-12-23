@@ -43,6 +43,7 @@ import {
   shiftMonth,
   todayKey,
 } from "@/utils/period";
+import Tip from "@/components/Tip";
 
 /** Donut colors for the top 3 categories and "Others". */
 const DONUT_COLORS = ["var(--chart-violet)", "var(--link)", "#c9a400", "var(--warn)"];
@@ -558,24 +559,26 @@ const Dashboard = () => {
                   </MaskedAmount>
                 </button>
                 <div className="hidden gap-2 md:flex">
-                  <button
-                    type="button"
-                    aria-label={`Edit ${e.name}`}
-                    title="Edit"
-                    onClick={() => openEditExpense(e)}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
-                  >
-                    <Pencil size={17} strokeWidth={1.8} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={off ? `Count ${e.name} in totals` : `Leave ${e.name} out of totals`}
-                    title={off ? "Count in totals" : "Leave out of totals"}
-                    onClick={() => toggleActive(e)}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
-                  >
-                    {off ? <Undo2 size={17} strokeWidth={1.8} /> : <Check size={17} strokeWidth={1.8} />}
-                  </button>
+                  <Tip label="Edit">
+                    <button
+                      type="button"
+                      aria-label={`Edit ${e.name}`}
+                      onClick={() => openEditExpense(e)}
+                      className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
+                    >
+                      <Pencil size={17} strokeWidth={1.8} />
+                    </button>
+                  </Tip>
+                  <Tip label={off ? "Count in totals" : "Leave out of totals"}>
+                    <button
+                      type="button"
+                      aria-label={off ? `Count ${e.name} in totals` : `Leave ${e.name} out of totals`}
+                      onClick={() => toggleActive(e)}
+                      className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
+                    >
+                      {off ? <Undo2 size={17} strokeWidth={1.8} /> : <Check size={17} strokeWidth={1.8} />}
+                    </button>
+                  </Tip>
                 </div>
               </li>
             );
@@ -681,16 +684,16 @@ const Dashboard = () => {
               <CurrencyCards front={front} onFrontChange={setFront} spent={spent} income={income} periodLabel={periodLabel} />
               <div className="flex gap-3">
                 {actions.map((a) => (
-                  <button
-                    key={a.label}
-                    type="button"
-                    aria-label={a.label}
-                    title={a.label}
-                    onClick={a.onClick}
-                    className="flex h-[58px] w-[58px] items-center justify-center rounded-[20px] bg-card text-foreground transition-colors hover:bg-card/70"
-                  >
-                    <a.icon size={22} strokeWidth={1.8} />
-                  </button>
+                  <Tip key={a.label} label={a.label}>
+                    <button
+                      type="button"
+                      aria-label={a.label}
+                      onClick={a.onClick}
+                      className="flex h-[58px] w-[58px] items-center justify-center rounded-[20px] bg-card text-foreground transition-colors hover:bg-card/70"
+                    >
+                      <a.icon size={22} strokeWidth={1.8} />
+                    </button>
+                  </Tip>
                 ))}
               </div>
               {!isCurrentMonth && stats}

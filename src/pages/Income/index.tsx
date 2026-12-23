@@ -11,6 +11,7 @@ import TopBar from "@/layout/TopBar";
 import MaskedAmount from "@/components/MaskedAmount";
 import { formatMoney, formatTotals, sumByCurrency, type CurrencyTotals } from "@/utils/money";
 import { formatDay, formatMonth, todayKey } from "@/utils/period";
+import Tip from "@/components/Tip";
 
 interface IncomeGroup {
   yearMonth: string;
@@ -211,15 +212,16 @@ const Income = () => {
                       </span>
                       <MaskedAmount className="text-[15px] font-bold text-good">{formatMoney(r.amount, r.currency)}</MaskedAmount>
                     </button>
-                    <button
-                      type="button"
-                      aria-label={`Edit ${r.source || "income"}`}
-                      title="Edit or delete"
-                      onClick={() => openEditIncome(r)}
-                      className="hidden h-[42px] w-[42px] flex-none items-center justify-center rounded-full border-[1.5px] border-foreground md:flex"
-                    >
-                      <Pencil size={17} strokeWidth={1.8} />
-                    </button>
+                    <Tip label="Edit or delete">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${r.source || "income"}`}
+                        onClick={() => openEditIncome(r)}
+                        className="hidden h-[42px] w-[42px] flex-none items-center justify-center rounded-full border-[1.5px] border-foreground md:flex"
+                      >
+                        <Pencil size={17} strokeWidth={1.8} />
+                      </button>
+                    </Tip>
                   </div>
                 ))}
               </section>

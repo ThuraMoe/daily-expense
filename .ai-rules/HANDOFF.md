@@ -94,6 +94,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 26 | 2026-12-23 | Home is the overview for any period: One month / Range picker; another month shows no today items (Spent days, Biggest day, biggest expenses); a range shows totals, Avg a month, Saved and a monthly chart. Compare month names open Home. Merged into `main` | Pick the next task |
 | 27 | 2026-12-23 | Phone: swipe the month control on Home and History to go to the next/previous period. Fixed the page getting wider than the phone with a long range on Home (button label, chart labels). Merged into `main` | Pick the next task |
 | 28 | 2026-12-23 | Fixed amounts showing while hidden: History "Avg per day" and its tooltip, delete confirm box. Merged into `main` | Pick the next task |
+| 29 | 2026-12-23 | Styled tooltips (Tip component, Radix Tooltip) in place of the browser's title box on PC. Also: History arrows now count every quick click. Merged into `main` | Pick the next task |
 
 ---
 

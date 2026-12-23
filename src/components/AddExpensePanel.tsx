@@ -24,6 +24,7 @@ import {
   sumByCurrency,
 } from "@/utils/money";
 import { formatDay, shiftDay, todayKey } from "@/utils/period";
+import Tip from "@/components/Tip";
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG);
 
@@ -392,32 +393,32 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
               const selected = category === cat;
               const { color, Icon } = getCategoryMeta(cat);
               return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setCategory(cat)}
-                  title={`Ctrl + ${getShortcutLetter(cat)}`}
-                  className={`flex h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full pl-2.5 pr-3.5 text-sm font-semibold transition-colors md:h-[34px] md:pl-2.5 md:pr-2 md:text-[13px] ${
-                    selected ? "bg-inverse text-inverse-foreground" : "bg-panel text-foreground"
-                  }`}
-                >
-                  <Icon
-                    size={18}
-                    strokeWidth={1.8}
-                    className="md:hidden"
-                    style={{ color: selected ? "currentColor" : color }}
-                  />
-                  {cat}
-                  <span
-                    className={`hidden rounded-md px-[5px] py-0.5 text-[10px] font-bold md:inline ${
-                      selected ? "bg-white/20 dark:bg-black/15" : "bg-[#e2e2e8] dark:bg-[#2a2a38]"
+                <Tip key={cat} label={`Ctrl + ${getShortcutLetter(cat)}`}>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setCategory(cat)}
+                    className={`flex h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full pl-2.5 pr-3.5 text-sm font-semibold transition-colors md:h-[34px] md:pl-2.5 md:pr-2 md:text-[13px] ${
+                      selected ? "bg-inverse text-inverse-foreground" : "bg-panel text-foreground"
                     }`}
                   >
-                    {selected ? `Ctrl ${getShortcutLetter(cat)}` : getShortcutLetter(cat)}
-                  </span>
-                </button>
+                    <Icon
+                      size={18}
+                      strokeWidth={1.8}
+                      className="md:hidden"
+                      style={{ color: selected ? "currentColor" : color }}
+                    />
+                    {cat}
+                    <span
+                      className={`hidden rounded-md px-[5px] py-0.5 text-[10px] font-bold md:inline ${
+                        selected ? "bg-white/20 dark:bg-black/15" : "bg-[#e2e2e8] dark:bg-[#2a2a38]"
+                      }`}
+                    >
+                      {selected ? `Ctrl ${getShortcutLetter(cat)}` : getShortcutLetter(cat)}
+                    </span>
+                  </button>
+                </Tip>
               );
             })}
           </div>

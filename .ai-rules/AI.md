@@ -178,3 +178,7 @@ If the AI is unsure whether a change is in scope, it must ask - not assume.
 - There are existing shared category and date helper utilities in `src/utils/`; use those before inventing alternate business logic.
 - The project includes both React Bootstrap styling and newer utility/component patterns. Consistency matters less than avoiding unnecessary churn.
 - Docker support is for local development convenience, not proof of a production container deployment pipeline.
+
+## Tooltips
+
+- Use `<Tip label="…">` from `src/components/Tip.tsx` for hover tips. Never `title=` (the browser box does not match the design and shows hidden amounts).
