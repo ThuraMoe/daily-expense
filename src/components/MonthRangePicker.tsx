@@ -13,6 +13,12 @@ export interface MonthRangePickerProps {
   onAdd: (months: string[]) => void;
   /** Shows only these months (replaces the chosen ones). */
   onReplace: (months: string[]) => void;
+  /**
+   * Pick mode (Home): the page shows one period, so there is nothing to add to.
+   * A month tap or a range picks the period (through onReplace); the chosen
+   * months are highlighted instead of ticked, and there is no "Add" button.
+   */
+  pickOnly?: boolean;
 }
 
 /**
@@ -52,7 +58,8 @@ function monthIndex(key: string): number {
  */
 export function monthsBetween(start: string, end: string): string[] {
   const out: string[] = [];
-  for (let i = monthIndex(start); i <= monthIndex(end); i++) out.push(monthKey(Math.floor(i / 12), (i % 12) + 1));
+  for (let i = monthIndex(start); i <= monthIndex(end); i++)
+    out.push(monthKey(Math.floor(i / 12), (i % 12) + 1));
   return out;
 }
 
@@ -68,7 +75,10 @@ function lastMonths(n: number): string[] {
   const t = getTodayParts();
   const end = monthKey(t.y, t.m);
   const startIdx = monthIndex(end) - (n - 1);
-  return monthsBetween(monthKey(Math.floor(startIdx / 12), (startIdx % 12) + 1), end);
+  return monthsBetween(
+    monthKey(Math.floor(startIdx / 12), (startIdx % 12) + 1),
+    end,
+  );
 }
 
 /**
@@ -81,17 +91,28 @@ function lastMonths(n: number): string[] {
  *   Quick picks (last 3, 6 or 12 months, this year) replace the months shown.
  * Months already shown have a check mark and are not added twice. A range can
  * be at most `max` months long, and "Add" is off when the total would go over `max`.
+ * With `pickOnly` (Home), a month or a range simply becomes the period shown.
  *
  * @param {MonthRangePickerProps} props
  */
-const MonthRangePicker = ({ chosen, max, onAdd, onReplace }: MonthRangePickerProps) => {
+const MonthRangePicker = ({
+  chosen,
+  max,
+  onAdd,
+  onReplace,
+  pickOnly = false,
+}: MonthRangePickerProps) => {
   const today = getTodayParts();
-  const [tab, setTab] = useState<"one" | "range">("one");
-  const [year, setYear] = useState(today.y);
+  const [tab, setTab] = useState<"one" | "range">(
+    pickOnly && chosen.length > 1 ? "range" : "one",
+  );
+  const [year, setYear] = useState(() =>
+    chosen.length ? Number(chosen[chosen.length - 1].slice(0, 4)) : today.y,
+  );
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
 
-  const atMax = chosen.length >= max;
+  const atMax = !pickOnly && chosen.length >= max;
   const range = start && end ? monthsBetween(start, end) : start ? [start] : [];
   const newCount = range.filter((m) => !chosen.includes(m)).length;
   const room = max - chosen.length;
@@ -112,12 +133,19 @@ const MonthRangePicker = ({ chosen, max, onAdd, onReplace }: MonthRangePickerPro
     { label: "Last 3 months", months: lastMonths(3) },
     { label: "Last 6 months", months: lastMonths(6) },
     { label: "Last 12 months", months: lastMonths(12) },
-    { label: "This year", months: monthsBetween(monthKey(today.y, 1), monthKey(today.y, today.m)) },
+    {
+      label: "This year",
+      months: monthsBetween(monthKey(today.y, 1), monthKey(today.y, today.m)),
+    },
   ];
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <div role="tablist" aria-label="How to pick" className="flex gap-1 rounded-[14px] bg-panel p-1">
+      <div
+        role="tablist"
+        aria-label="How to pick"
+        className="flex gap-1 rounded-[14px] bg-panel p-1"
+      >
         {(
           [
             ["one", "One month"],
@@ -131,7 +159,9 @@ const MonthRangePicker = ({ chosen, max, onAdd, onReplace }: MonthRangePickerPro
             aria-selected={tab === id}
             onClick={() => setTab(id)}
             className={`h-10 flex-1 rounded-[11px] text-[15px] font-bold transition-colors ${
-              tab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+              tab === id
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground"
             }`}
           >
             {label}
@@ -180,6 +210,25 @@ const MonthRangePicker = ({ chosen, max, onAdd, onReplace }: MonthRangePickerPro
           const isChosen = chosen.includes(m);
           const isCurrent = today.y === year && today.m === idx + 1;
 
+          if (tab === "one" && pickOnly) {
+            const on = chosen.length === 1 && isChosen;
+            return (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onReplace([m])}
+                className={`h-11 rounded-[14px] text-[15px] font-semibold transition-colors ${
+                  on
+                    ? "bg-inverse text-inverse-foreground"
+                    : `text-foreground hover:bg-panel ${isCurrent ? "border-[1.5px] border-foreground" : ""}`
+                }`}
+              >
+                {name}
+              </button>
+            );
+          }
+
           if (tab === "one") {
             return (
               <button
@@ -192,7 +241,14 @@ const MonthRangePicker = ({ chosen, max, onAdd, onReplace }: MonthRangePickerPro
                 } ${isChosen ? "text-muted-foreground" : atMax ? "opacity-40" : ""}`}
               >
                 {name}
-                {isChosen && <Check aria-hidden="true" size={13} strokeWidth={3} className="absolute right-1.5 top-1.5 text-link" />}
+                {isChosen && (
+                  <Check
+                    aria-hidden="true"
+                    size={13}
+                    strokeWidth={3}
+                    className="absolute right-1.5 top-1.5 text-link"
+                  />
+                )}
               </button>
             );
           }
@@ -201,7 +257,8 @@ const MonthRangePicker = ({ chosen, max, onAdd, onReplace }: MonthRangePickerPro
           const i = monthIndex(m);
           const isEnd = start && i === monthIndex(end || start);
           const isStart = start && i === monthIndex(start);
-          const inRange = start && end && i > monthIndex(start) && i < monthIndex(end);
+          const inRange =
+            start && end && i > monthIndex(start) && i < monthIndex(end);
           const tooFar = !!start && !end && i - monthIndex(start) >= max;
           return (
             <button
@@ -214,12 +271,12 @@ const MonthRangePicker = ({ chosen, max, onAdd, onReplace }: MonthRangePickerPro
                 isStart || isEnd
                   ? "bg-blue text-white"
                   : inRange
-                  ? "bg-[color-mix(in_srgb,var(--blue)_16%,transparent)] text-foreground"
-                  : `text-foreground hover:bg-panel ${isCurrent ? "border-[1.5px] border-foreground" : ""}`
+                    ? "bg-[color-mix(in_srgb,var(--blue)_16%,transparent)] text-foreground"
+                    : `text-foreground hover:bg-panel ${isCurrent ? "border-[1.5px] border-foreground" : ""}`
               }`}
             >
               {name}
-              {isChosen && (
+              {isChosen && !pickOnly && (
                 <Check
                   aria-hidden="true"
                   size={13}
@@ -232,41 +289,71 @@ const MonthRangePicker = ({ chosen, max, onAdd, onReplace }: MonthRangePickerPro
         })}
       </div>
 
-      {tab === "one" ? (
+      {tab === "one" && pickOnly ? null : tab === "one" ? (
         <p className="text-center text-[13px] text-muted-foreground">
-          {atMax ? `Up to ${max} months. Remove one to add another.` : "Tap a month to add it. ✓ = already shown."}
+          {atMax
+            ? `Up to ${max} months. Remove one to add another.`
+            : "Tap a month to add it. ✓ = already shown."}
         </p>
       ) : !start ? (
-        <p className="text-center text-[13px] text-muted-foreground">Tap the first month, then the last month.</p>
+        <p className="text-center text-[13px] text-muted-foreground">
+          Tap the first month, then the last month.
+        </p>
       ) : (
         <div className="flex flex-col gap-2">
           <p className="text-center text-[14px] font-semibold text-foreground">
             {formatMonth(range[0], "short")}
-            {range.length > 1 ? ` – ${formatMonth(range[range.length - 1], "short")}` : ""} · {range.length}{" "}
-            {range.length === 1 ? "month" : "months"}
+            {range.length > 1
+              ? ` – ${formatMonth(range[range.length - 1], "short")}`
+              : ""}{" "}
+            · {range.length} {range.length === 1 ? "month" : "months"}
           </p>
-          {!end && <p className="text-center text-[13px] text-muted-foreground">Now tap the last month.</p>}
-          {newCount > room && (
+          {!end && (
+            <p className="text-center text-[13px] text-muted-foreground">
+              Now tap the last month.
+            </p>
+          )}
+          {!pickOnly && newCount > room && (
             <p className="text-center text-[13px] font-semibold text-warn">
-              Up to {max} months. {room > 0 ? `Only ${room} more can be added.` : "No more can be added."}
+              Up to {max} months.{" "}
+              {room > 0
+                ? `Only ${room} more can be added.`
+                : "No more can be added."}
             </p>
           )}
           <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={!canAdd}
-              onClick={() => onAdd(range)}
-              className="h-11 flex-1 rounded-[14px] bg-blue text-[15px] font-bold text-white disabled:opacity-40"
-            >
-              {newCount > 0 ? `Add ${newCount} ${newCount === 1 ? "month" : "months"}` : "Add"}
-            </button>
-            <button
-              type="button"
-              onClick={() => onReplace(range)}
-              className="h-11 flex-1 rounded-[14px] bg-inverse text-[15px] font-bold text-inverse-foreground"
-            >
-              Show only these
-            </button>
+            {pickOnly ? (
+              <button
+                type="button"
+                onClick={() => onReplace(range)}
+                className="h-11 flex-1 rounded-[14px] bg-blue text-[15px] font-bold text-white"
+              >
+                Show{" "}
+                {range.length === 1
+                  ? "this month"
+                  : `these ${range.length} months`}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={!canAdd}
+                  onClick={() => onAdd(range)}
+                  className="h-11 flex-1 rounded-[14px] bg-blue text-[15px] font-bold text-white disabled:opacity-40"
+                >
+                  {newCount > 0
+                    ? `Add ${newCount} ${newCount === 1 ? "month" : "months"}`
+                    : "Add"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onReplace(range)}
+                  className="h-11 flex-1 rounded-[14px] bg-inverse text-[15px] font-bold text-inverse-foreground"
+                >
+                  Show only these
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

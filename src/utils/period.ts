@@ -178,6 +178,22 @@ export function formatMonth(month: string, style: "long" | "short" | "name" = "l
 }
 
 /**
+ * formatMonthRange
+ *
+ * Short label for a run of months: "Nov 2026" for one month, "Jul – Dec 2026"
+ * in one year, "Nov 2025 – Feb 2026" across years.
+ *
+ * @param {string} from - First month, YYYY-MM.
+ * @param {string} to - Last month, YYYY-MM.
+ * @returns {string} The label.
+ */
+export function formatMonthRange(from: string, to: string): string {
+  if (from === to) return formatMonth(from, "short");
+  if (from.slice(0, 4) === to.slice(0, 4)) return `${MONTHS_SHORT[Number(from.slice(5)) - 1]} – ${formatMonth(to, "short")}`;
+  return `${formatMonth(from, "short")} – ${formatMonth(to, "short")}`;
+}
+
+/**
  * shiftDay
  *
  * Moves a YYYY-MM-DD date by a number of days.
