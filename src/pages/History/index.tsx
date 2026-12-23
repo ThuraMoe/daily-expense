@@ -782,7 +782,8 @@ const History = () => {
           deleting && (
             <>
               <strong className="text-foreground">{deleting.name}</strong> ·{" "}
-              {formatMoney(Number(deleting.amount), deleting.currency || "$")} on {formatDay(deleting.date, "medium")}.
+              <MaskedAmount>{formatMoney(Number(deleting.amount), deleting.currency || "$")}</MaskedAmount> on{" "}
+              {formatDay(deleting.date, "medium")}.
               This cannot be undone.
             </>
           )
