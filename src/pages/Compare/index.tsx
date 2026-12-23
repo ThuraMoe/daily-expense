@@ -17,7 +17,7 @@ import { app } from "@/firebaseConfig";
 import TopBar from "@/layout/TopBar";
 import MaskedAmount from "@/components/MaskedAmount";
 import CategoryIcon from "@/components/CategoryIcon";
-import MonthPicker from "@/components/DateFilter/MonthPicker";
+import MonthRangePicker from "./MonthRangePicker";
 import { formatMonth, todayKey } from "@/utils/period";
 import {
   CURRENCIES,
@@ -241,8 +241,8 @@ const CurrencySwitch = ({ value, used, onChange }: { value: string; used: string
 /**
  * Compare
  *
- * Month-by-month comparison page. The user picks up to twelve months (chips with
- * "Add month") and one currency ($ / ៛ / Ks; currencies are never added
+ * Month-by-month comparison page. The user picks up to twelve months (chips, and
+ * "Add month" for one month or a range) and one currency ($ / ៛ / Ks; currencies are never added
  * together). A small table shows income, spent and money left per month, then
  * spending per category: cards with one labelled bar per month on phone, a
  * table with month headers on web (cards in a grid when more than six months). Arrows show the change from the month before.
@@ -292,11 +292,19 @@ const Compare = () => {
     };
   }, [currentUser, months]);
 
-  // Adds a month, keeping the list sorted oldest first and free of duplicates.
-  const addMonth = (month: string) => {
+  // Adds months, keeping the list sorted oldest first, free of duplicates and within the limit.
+  const addMonths = (list: string[]) => {
     setPickerOpen(false);
-    if (months.includes(month) || months.length >= MAX_MONTHS) return;
-    setMonths([...months, month].sort());
+    const next = [...new Set([...months, ...list])].sort();
+    if (next.length > MAX_MONTHS || next.length === months.length) return;
+    setMonths(next);
+  };
+
+  // Shows only the given months (a range or a quick pick).
+  const replaceMonths = (list: string[]) => {
+    setPickerOpen(false);
+    if (list.length === 0) return;
+    setMonths([...new Set(list)].sort().slice(-MAX_MONTHS));
   };
 
   // Removes a month, but always keeps at least one.
@@ -315,7 +323,6 @@ const Compare = () => {
   const used = usedCurrencies([...columns.map((c) => c.income), ...columns.map((c) => c.spent)]);
   const cur = used.includes(currency) ? currency : used[0] ?? currency;
   const hasData = used.length > 0;
-  const atMax = months.length >= MAX_MONTHS;
 
   // Short month labels ("Nov"), with the year when the months span more than one year.
   const oneYear = new Set(months.map((m) => m.slice(0, 4))).size === 1;
@@ -358,8 +365,6 @@ const Compare = () => {
         <Popover.Trigger asChild>
           <button
             type="button"
-            disabled={atMax}
-            title={atMax ? `Up to ${MAX_MONTHS} months` : undefined}
             className="order-first flex h-[46px] flex-none items-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] border-dashed border-foreground px-[18px] text-base font-semibold disabled:opacity-40 md:order-none"
           >
             <Plus size={16} strokeWidth={2.2} />
@@ -370,9 +375,10 @@ const Compare = () => {
           <Popover.Content
             align="start"
             sideOffset={8}
-            className="z-50 w-[300px] rounded-[26px] bg-card p-4 text-foreground shadow-panel"
+            collisionPadding={12}
+            className="z-50 w-[min(340px,calc(100vw-24px))] rounded-[26px] bg-card p-4 text-foreground shadow-panel"
           >
-            <MonthPicker selected="" onSelect={addMonth} />
+            <MonthRangePicker chosen={months} max={MAX_MONTHS} onAdd={addMonths} onReplace={replaceMonths} />
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
