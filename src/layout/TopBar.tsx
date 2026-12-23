@@ -4,6 +4,7 @@ import { useMask } from "@/context/MaskContext";
 import { useTheme } from "@/context/ThemeContext";
 import { usePanels } from "@/context/PanelContext";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import Tip from "@/components/Tip";
 
 interface TopBarProps {
   /** Page title (web h1, and phone h1 unless hidden). */
@@ -43,15 +44,16 @@ const IconTool = ({
   children: React.ReactNode;
   className: string;
 }) => (
-  <button
-    type="button"
-    aria-label={label}
-    title={label}
-    onClick={onClick}
-    className={`flex shrink-0 items-center justify-center bg-card text-foreground transition-colors hover:bg-card/70 ${className}`}
-  >
-    {children}
-  </button>
+  <Tip label={label}>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className={`flex shrink-0 items-center justify-center bg-card text-foreground transition-colors hover:bg-card/70 ${className}`}
+    >
+      {children}
+    </button>
+  </Tip>
 );
 
 /**

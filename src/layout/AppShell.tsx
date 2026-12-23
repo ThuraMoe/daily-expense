@@ -15,6 +15,7 @@ import { PanelProvider, usePanels } from "@/context/PanelContext";
 import PanelHost from "@/layout/PanelHost";
 import { formatDay } from "@/utils/period";
 import appIcon from "@/assets/app-icon.svg";
+import Tip from "@/components/Tip";
 
 interface NavItem {
   label: string;
@@ -74,32 +75,33 @@ const NavRail = () => {
     >
       <img src={appIcon} alt="Daily Expense" width={48} height={48} className="mb-10 h-12 w-12 flex-none" />
       {RAIL_ITEMS.map((item) => (
-        <NavLink
-          key={item.path}
-          to={item.path}
-          end={item.path === "/"}
-          aria-label={item.note ? `${item.label} (${item.note})` : item.label}
-          title={item.note ? `${item.label} — ${item.note}` : item.label}
-          className={({ isActive }) =>
-            `flex h-14 w-14 items-center justify-center rounded-[18px] transition-colors ${
-              isActive
-                ? "bg-inverse text-inverse-foreground"
-                : "text-foreground hover:bg-card"
-            }`
-          }
-        >
-          <item.icon size={24} strokeWidth={1.7} />
-        </NavLink>
+        <Tip key={item.path} label={item.note ? `${item.label} — ${item.note}` : item.label} side="right">
+          <NavLink
+            to={item.path}
+            end={item.path === "/"}
+            aria-label={item.note ? `${item.label} (${item.note})` : item.label}
+            className={({ isActive }) =>
+              `flex h-14 w-14 items-center justify-center rounded-[18px] transition-colors ${
+                isActive
+                  ? "bg-inverse text-inverse-foreground"
+                  : "text-foreground hover:bg-card"
+              }`
+            }
+          >
+            <item.icon size={24} strokeWidth={1.7} />
+          </NavLink>
+        </Tip>
       ))}
       <div className="flex-1" />
-      <NavLink
-        to="/settings"
-        aria-label="Your account"
-        title="Your account"
-        className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-avatar font-bold text-avatar-foreground"
-      >
-        {initial}
-      </NavLink>
+      <Tip label="Your account" side="right">
+        <NavLink
+          to="/settings"
+          aria-label="Your account"
+          className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-avatar font-bold text-avatar-foreground"
+        >
+          {initial}
+        </NavLink>
+      </Tip>
     </nav>
   );
 };

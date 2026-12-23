@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { endAt, getDatabase, onValue, orderByKey, query, ref, remove, startAt, update } from "firebase/database";
 import type { User } from "firebase/auth";
 import { useSearchParams } from "react-router-dom";
@@ -10,6 +10,7 @@ import { usePanels, type ExpenseRecord } from "@/context/PanelContext";
 import { app } from "@/firebaseConfig";
 import TopBar from "@/layout/TopBar";
 import MaskedAmount from "@/components/MaskedAmount";
+import { useMask } from "@/context/MaskContext";
 import CategoryIcon from "@/components/CategoryIcon";
 import DatePicker from "@/components/DatePicker";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -41,6 +42,7 @@ import {
 } from "@/utils/period";
 import type { DateFilter } from "@/components/DateFilter/types";
 import { useSwipe } from "@/hooks/useSwipe";
+import Tip from "@/components/Tip";
 
 type Mode = "day" | "month" | "year" | "range";
 
@@ -215,6 +217,7 @@ function bigCurrency(t: CurrencyTotals): string {
  * @returns {JSX.Element} The History page.
  */
 const History = () => {
+  const { masked } = useMask();
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const { openEditExpense, newExpenseIds } = usePanels();
   const [params, setParams] = useSearchParams();
@@ -232,8 +235,16 @@ const History = () => {
   const [popoverOpen, setPopoverOpen] = useState(false);
 
   const go = (p: Period) => setParams(periodParams(p, q), { replace: true });
+  // One step back or forward. Counts from the last step, not the last redraw,
+  // so two quick clicks (or swipes) move two steps.
+  const latest = useRef(period);
+  latest.current = period;
+  const step = (dir: number) => {
+    latest.current = shiftPeriod(latest.current, dir);
+    go(latest.current);
+  };
   // Phone: swipe the date control left (next) or right (previous), like its arrows.
-  const swipe = useSwipe((dir) => go(shiftPeriod(period, dir)));
+  const swipe = useSwipe((dir) => step(dir));
   const setQuery = (text: string) => setParams(periodParams(period, text), { replace: true });
 
   // Live data for the period.
@@ -432,7 +443,7 @@ const History = () => {
       <button
         type="button"
         aria-label="Previous"
-        onClick={() => go(shiftPeriod(period, -1))}
+        onClick={() => step(-1)}
         className="flex h-11 w-11 items-center justify-center"
       >
         <ChevronLeft size={22} />
@@ -475,7 +486,7 @@ const History = () => {
       <button
         type="button"
         aria-label="Next"
-        onClick={() => go(shiftPeriod(period, 1))}
+        onClick={() => step(1)}
         className="flex h-11 w-11 items-center justify-center"
       >
         <ChevronRight size={22} />
@@ -528,9 +539,24 @@ const History = () => {
         {
           label: "Avg per day",
           value: avg ? (
-            <MaskedAmount>
-              <span title={formatTotals(avg)}>{formatMoney(avg[big], big)}</span>
-            </MaskedAmount>
+            // Hover: the average in every currency, one per line (no tooltip while amounts are hidden).
+            <Tip
+              label={
+                masked ? null : (
+                  <span className="flex flex-col">
+                    {formatTotals(avg)
+                      .split(" · ")
+                      .map((t) => (
+                        <span key={t}>{t}</span>
+                      ))}
+                  </span>
+                )
+              }
+            >
+              <span>
+                <MaskedAmount>{formatMoney(avg[big], big)}</MaskedAmount>
+              </span>
+            </Tip>
           ) : (
             "–"
           ),
@@ -602,15 +628,16 @@ const History = () => {
     ) : null;
 
   const actionButton = (label: string, onClick: () => void, icon: React.ReactNode) => (
-    <button
-      type="button"
-      aria-label={label}
-      title={label.split(" ")[0] === "Delete" ? "Delete" : label.split(" ")[0] === "Edit" ? "Edit" : label}
-      onClick={onClick}
-      className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border-[1.5px] border-foreground"
-    >
-      {icon}
-    </button>
+    <Tip label={label.split(" ")[0] === "Delete" ? "Delete" : label.split(" ")[0] === "Edit" ? "Edit" : label}>
+      <button
+        type="button"
+        aria-label={label}
+        onClick={onClick}
+        className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border-[1.5px] border-foreground"
+      >
+        {icon}
+      </button>
+    </Tip>
   );
 
   const webRow = (e: ExpenseRecord) => {
