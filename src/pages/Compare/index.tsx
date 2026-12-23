@@ -17,7 +17,8 @@ import { app } from "@/firebaseConfig";
 import TopBar from "@/layout/TopBar";
 import MaskedAmount from "@/components/MaskedAmount";
 import CategoryIcon from "@/components/CategoryIcon";
-import MonthRangePicker from "./MonthRangePicker";
+import { Link } from "react-router-dom";
+import MonthRangePicker from "@/components/MonthRangePicker";
 import { formatMonth, todayKey } from "@/utils/period";
 import {
   CURRENCIES,
@@ -250,7 +251,7 @@ const CurrencySwitch = ({ value, used, onChange }: { value: string; used: string
  * headers and a Total column on web (cards in a grid when more than six months).
  * Arrows show the change from the month before. Categories with the most spending
  * over all the chosen months come first. No arrow is shown when the month before
- * had nothing to compare with.
+ * had nothing to compare with. A month name in the totals table opens that month on Home.
  *
  * @returns {JSX.Element} The compare page.
  */
@@ -424,8 +425,14 @@ const Compare = () => {
               <span className={`flex min-h-[56px] items-center gap-2 border-t border-border text-[15px] font-bold md:text-base ${latest ? "text-link" : ""}`}>
                 <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: monthColor(i, months.length) }} />
                 <span className="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-1.5">
-                  <span className="truncate md:hidden">{label(m)}</span>
-                  <span className="hidden truncate md:inline">{formatMonth(m)}</span>
+                  <Link
+                    to={`/?month=${m}`}
+                    title={`Open ${formatMonth(m)} on Home`}
+                    className="truncate underline-offset-4 hover:underline"
+                  >
+                    <span className="md:hidden">{label(m)}</span>
+                    <span className="hidden md:inline">{formatMonth(m)}</span>
+                  </Link>
                   {m === thisMonth ? <span className="text-[12px] font-medium text-muted-foreground md:text-base">so far</span> : null}
                 </span>
               </span>
