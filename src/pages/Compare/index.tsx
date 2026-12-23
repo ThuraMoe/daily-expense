@@ -243,11 +243,14 @@ const CurrencySwitch = ({ value, used, onChange }: { value: string; used: string
  *
  * Month-by-month comparison page. The user picks up to twelve months (chips, and
  * "Add month" for one month or a range) and one currency ($ / ៛ / Ks; currencies are never added
- * together). A small table shows income, spent and money left per month, then
- * spending per category: cards with one labelled bar per month on phone, a
- * table with month headers on web (cards in a grid when more than six months). Arrows show the change from the month before.
- * Categories with the most spending in the latest month come first. No arrow is
- * shown when the month before had nothing to compare with.
+ * together). A small table shows income, spent and money left per month, then the
+ * total of all the chosen months, the monthly average (finished months with data
+ * only) and the share of income saved. Then spending per category, each with its
+ * total: cards with one labelled bar per month on phone, a table with month
+ * headers and a Total column on web (cards in a grid when more than six months).
+ * Arrows show the change from the month before. Categories with the most spending
+ * over all the chosen months come first. No arrow is shown when the month before
+ * had nothing to compare with.
  *
  * @returns {JSX.Element} The compare page.
  */
@@ -324,20 +327,39 @@ const Compare = () => {
   const cur = used.includes(currency) ? currency : used[0] ?? currency;
   const hasData = used.length > 0;
 
+  // Totals over all the chosen months, in the chosen currency.
+  const sum = (list: number[]) => list.reduce((x, y) => x + y, 0);
+  const totalIncome = sum(columns.map((c) => c.income[cur] ?? 0));
+  const totalSpent = sum(columns.map((c) => c.spent[cur] ?? 0));
+  const totalLeft = totalIncome - totalSpent;
+  const includesThisMonth = months.includes(thisMonth);
+  // Monthly average: only finished months that have income or spending in this currency,
+  // so empty months and the month still running do not pull it down.
+  const avgIdx = months
+    .map((m, i) => i)
+    .filter(
+      (i) =>
+        months[i] < thisMonth &&
+        ((columns[i].income[cur] ?? 0) >= 0.005 || (columns[i].spent[cur] ?? 0) >= 0.005)
+    );
+  const avgIncome = avgIdx.length ? sum(avgIdx.map((i) => columns[i].income[cur] ?? 0)) / avgIdx.length : 0;
+  const avgSpent = avgIdx.length ? sum(avgIdx.map((i) => columns[i].spent[cur] ?? 0)) / avgIdx.length : 0;
+  // Share of the income that was not spent; none without income.
+  const savedPct = totalIncome >= 0.005 ? Math.round((totalLeft / totalIncome) * 100) : null;
+
   // Short month labels ("Nov"), with the year when the months span more than one year.
   const oneYear = new Set(months.map((m) => m.slice(0, 4))).size === 1;
   const label = (m: string) => (oneYear ? formatMonth(m, "short").split(" ")[0] : formatMonth(m, "short"));
 
-  // Categories spent in this currency, most in the latest month first (then most over all months).
+  // Categories spent in this currency, most over all the chosen months first.
   const allCats = new Set(columns.flatMap((c) => Object.keys(c.byCategory)));
   const catRows = [...allCats]
-    .map((cat) => ({ cat, values: columns.map((c) => c.byCategory[cat]?.[cur] ?? 0) }))
+    .map((cat) => {
+      const values = columns.map((c) => c.byCategory[cat]?.[cur] ?? 0);
+      return { cat, values, total: sum(values) };
+    })
     .filter((r) => r.values.some((v) => v >= 0.005))
-    .sort((a, b) => {
-      const last = b.values[b.values.length - 1] - a.values[a.values.length - 1];
-      if (Math.abs(last) >= 0.005) return last;
-      return b.values.reduce((x, y) => x + y, 0) - a.values.reduce((x, y) => x + y, 0);
-    });
+    .sort((a, b) => b.total - a.total || a.cat.localeCompare(b.cat));
   const maxValue = Math.max(0, ...catRows.flatMap((r) => r.values));
   const barWidth = (v: number) => `${maxValue ? Math.round((v / maxValue) * 100) : 0}%`;
 
@@ -387,7 +409,7 @@ const Compare = () => {
 
   const summary = (
     <section className="rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
-      <h2 className="sr-only">Totals per month</h2>
+      <h2 className="sr-only">Totals per month, total of all months, and monthly average</h2>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center">
         <span />
         <span className="pb-2 pl-3 text-right text-[13px] font-semibold text-muted-foreground md:pl-10 md:text-sm">Income</span>
@@ -420,6 +442,57 @@ const Compare = () => {
             </div>
           );
         })}
+        {months.length > 1 && (
+          <>
+            <span className="flex min-h-[60px] flex-col justify-center border-t-2 border-foreground/80 text-[15px] font-bold md:flex-row md:items-center md:justify-start md:gap-1.5 md:text-base">
+              Total
+              <span className="text-[12px] font-medium text-muted-foreground md:text-sm">
+                {months.length} months{includesThisMonth ? `, ${label(thisMonth)} so far` : ""}
+              </span>
+            </span>
+            <span className="flex min-h-[60px] items-center justify-end border-t-2 border-foreground/80 pl-3 text-[15px] font-bold md:pl-10 md:text-base">
+              <Money value={totalIncome} currency={cur} />
+            </span>
+            <span className="flex min-h-[60px] items-center justify-end border-t-2 border-foreground/80 pl-3 text-[15px] font-bold md:pl-10 md:text-base">
+              <Money value={totalSpent} currency={cur} />
+            </span>
+            <span className="flex min-h-[60px] items-center justify-end border-t-2 border-foreground/80 pl-3 text-[15px] font-bold md:pl-10 md:text-lg">
+              <Money value={totalLeft} currency={cur} className={totalLeft < 0 ? "text-warn" : ""} />
+            </span>
+          </>
+        )}
+        {avgIdx.length > 0 && (
+          <>
+            <span className="flex min-h-[52px] flex-col justify-center border-t border-border text-[15px] font-semibold md:flex-row md:items-center md:justify-start md:gap-1.5 md:text-base">
+              <span className="md:hidden">Average</span>
+              <span className="hidden md:inline">Monthly average</span>
+              <span className="text-[12px] font-medium text-muted-foreground md:text-sm">
+                of {avgIdx.length} {avgIdx.length === 1 ? "month" : "months"}
+              </span>
+            </span>
+            <span className="flex min-h-[52px] items-center justify-end border-t border-border pl-3 text-[15px] font-semibold md:pl-10 md:text-base">
+              <Money value={avgIncome} currency={cur} />
+            </span>
+            <span className="flex min-h-[52px] items-center justify-end border-t border-border pl-3 text-[15px] font-semibold md:pl-10 md:text-base">
+              <Money value={avgSpent} currency={cur} />
+            </span>
+            <span className="flex min-h-[52px] items-center justify-end border-t border-border pl-3 text-[15px] font-semibold md:pl-10 md:text-base">
+              <Money value={avgIncome - avgSpent} currency={cur} className={avgIncome - avgSpent < 0 ? "text-warn" : ""} />
+            </span>
+          </>
+        )}
+        {savedPct !== null && (
+          <>
+            <span className="col-span-3 flex min-h-[52px] items-center border-t border-border text-[15px] font-semibold md:text-base">
+              Saved of income{months.length > 1 ? " (total)" : ""}
+            </span>
+            <span
+              className={`flex min-h-[52px] items-center justify-end border-t border-border pl-3 text-[15px] font-bold md:pl-10 md:text-lg ${savedPct < 0 ? "text-warn" : "text-good"}`}
+            >
+              {savedPct < 0 ? `−${-savedPct}%` : `${savedPct}%`}
+            </span>
+          </>
+        )}
       </div>
     </section>
   );
@@ -440,7 +513,13 @@ const Compare = () => {
         <article key={row.cat} className="rounded-[24px] bg-card px-4 py-3.5 md:rounded-[28px] md:px-5 md:py-4">
           <div className="mb-2 flex items-center gap-2.5">
             <CategoryIcon category={row.cat} size={34} />
-            <h3 className="truncate text-base font-bold">{row.cat}</h3>
+            <h3 className="min-w-0 flex-1 truncate text-base font-bold">{row.cat}</h3>
+            {months.length > 1 && (
+              <span className="flex flex-none flex-col items-end leading-tight">
+                <span className="text-[11px] font-semibold text-muted-foreground">Total</span>
+                <Money value={row.total} currency={cur} className="text-base font-bold" />
+              </span>
+            )}
           </div>
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5">
             {row.values.map((v, i) => (
@@ -474,7 +553,9 @@ const Compare = () => {
       <div className="relative z-20">{categoryTitle}</div>
       <div
         className="grid items-center"
-        style={{ gridTemplateColumns: `minmax(150px, 220px) repeat(${months.length}, minmax(0, 1fr))` }}
+        style={{
+          gridTemplateColumns: `minmax(150px, 220px) repeat(${months.length}, minmax(0, 1fr))${months.length > 1 ? " minmax(96px, auto)" : ""}`,
+        }}
       >
         <span className="sticky -top-8 z-10 -mt-8 h-[80px] border-b border-border bg-card pt-8" />
         {months.map((m, i) => (
@@ -486,6 +567,11 @@ const Compare = () => {
             {formatMonth(m, "short")}
           </span>
         ))}
+        {months.length > 1 && (
+          <span className="sticky -top-8 z-10 -mt-8 flex h-[80px] items-center justify-end border-b border-border bg-card pl-6 pt-8 text-[15px] font-bold">
+            Total
+          </span>
+        )}
         {catRows.map((row, r) => (
           <div key={row.cat} className="contents">
             <span className={`flex h-[64px] items-center gap-2.5 text-base font-semibold ${r > 0 ? "border-t border-border" : ""}`}>
@@ -503,6 +589,11 @@ const Compare = () => {
                 </div>
               </div>
             ))}
+            {months.length > 1 && (
+              <span className={`flex h-[64px] items-center justify-end pl-6 ${r > 0 ? "border-t border-border" : ""}`}>
+                <Money value={row.total} currency={cur} className="text-[16px] font-bold" />
+              </span>
+            )}
           </div>
         ))}
       </div>
