@@ -98,7 +98,7 @@ The look follows a reference dashboard the owner chose: light grey panels, white
 35. Rows not counted in totals are faded and labelled "Not counted".
 
 ### 4.6 Other pages
-36. **Compare:** month chips (up to 6) + "Add month". One card per month with income, spent, a progress bar and money left; the latest month uses the blue card. Category rows with one bar per month and the change from the month before (↑ red, ↓ green).
+36. **Compare:** month chips (up to 12; was 6 until 2026-12-23) + "Add month". One card per month with income, spent, a progress bar and money left; the latest month uses the blue card. Category rows with one bar per month and the change from the month before (↑ red, ↓ green).
 37. **Income:** month total card, list by month, "Add income" button on the page itself. The add income panel follows the add expense panel pattern (stays open, shows what was added).
 38. **Me / Settings:** profile (name, "Signed in with Google"), Income, Compare months, Theme (Light / Dark / Auto), Hide amounts when the app opens, Add to home screen, Keyboard shortcuts (PC), Sign out.
 39. **Login:** card-stack visual, headline, one "Continue with Google" button.

@@ -30,10 +30,16 @@ import {
 } from "@/utils/money";
 
 /** Most months the user can compare at once. */
-const MAX_MONTHS = 6;
+const MAX_MONTHS = 12;
+
+/** Above this many months, web shows category cards instead of the table (columns get too narrow). */
+const TABLE_MAX_MONTHS = 6;
 
 /** Colors for earlier months, oldest first; the latest month is always blue. */
-const MONTH_COLORS = ["#c9a400", "#7a00d9", "#0f7a3d", "#e0457b", "#0891b2"];
+const MONTH_COLORS = [
+  "#c9a400", "#7a00d9", "#0f7a3d", "#e0457b", "#0891b2", "#ea580c",
+  "#4f46e5", "#65a30d", "#be185d", "#0d9488", "#a16207",
+];
 
 interface ExpenseRecord {
   amount: number | string;
@@ -235,11 +241,11 @@ const CurrencySwitch = ({ value, used, onChange }: { value: string; used: string
 /**
  * Compare
  *
- * Month-by-month comparison page. The user picks up to six months (chips with
+ * Month-by-month comparison page. The user picks up to twelve months (chips with
  * "Add month") and one currency ($ / ៛ / Ks; currencies are never added
  * together). A small table shows income, spent and money left per month, then
  * spending per category: cards with one labelled bar per month on phone, a
- * table with month headers on web. Arrows show the change from the month before.
+ * table with month headers on web (cards in a grid when more than six months). Arrows show the change from the month before.
  * Categories with the most spending in the latest month come first. No arrow is
  * shown when the month before had nothing to compare with.
  *
@@ -329,14 +335,14 @@ const Compare = () => {
   const barWidth = (v: number) => `${maxValue ? Math.round((v / maxValue) * 100) : 0}%`;
 
   const chips = (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="scrollbar-none -mx-4 flex items-center gap-2 overflow-x-auto px-4 sm:-mx-[18px] sm:px-[18px] md:mx-0 md:flex-wrap md:gap-2.5 md:overflow-visible md:px-0">
       {months.map((m, i) => (
         <span
           key={m}
-          className="flex h-[46px] items-center gap-2 rounded-full bg-card pl-4 pr-2 text-base font-semibold"
+          className="flex h-[46px] flex-none items-center gap-2 whitespace-nowrap rounded-full bg-card pl-4 pr-2 text-base font-semibold"
         >
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length) }} />
-          {formatMonth(m)}
+          {formatMonth(m, "short")}
           <button
             type="button"
             aria-label={`Remove ${formatMonth(m)}`}
@@ -354,7 +360,7 @@ const Compare = () => {
             type="button"
             disabled={atMax}
             title={atMax ? `Up to ${MAX_MONTHS} months` : undefined}
-            className="flex h-[46px] items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-foreground px-[18px] text-base font-semibold disabled:opacity-40"
+            className="order-first flex h-[46px] flex-none items-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] border-dashed border-foreground px-[18px] text-base font-semibold disabled:opacity-40 md:order-none"
           >
             <Plus size={16} strokeWidth={2.2} />
             Add month
@@ -419,12 +425,13 @@ const Compare = () => {
     </div>
   );
 
-  // Phone: one card per category, one labelled bar per month.
+  // Phone (and web with more than six months): one card per category, one labelled bar per month.
+  const useTable = months.length <= TABLE_MAX_MONTHS;
   const categoryCardsPhone = (
-    <section className="flex flex-col gap-3 md:hidden">
-      <div className="px-1">{categoryTitle}</div>
+    <section className={`flex flex-col gap-3 ${useTable ? "md:hidden" : "md:grid md:grid-cols-2 md:gap-4 xl:grid-cols-3"}`}>
+      <div className="px-1 md:col-span-full">{categoryTitle}</div>
       {catRows.map((row) => (
-        <article key={row.cat} className="rounded-[24px] bg-card px-4 py-3.5">
+        <article key={row.cat} className="rounded-[24px] bg-card px-4 py-3.5 md:rounded-[28px] md:px-5 md:py-4">
           <div className="mb-2 flex items-center gap-2.5">
             <CategoryIcon category={row.cat} size={34} />
             <h3 className="truncate text-base font-bold">{row.cat}</h3>
@@ -528,7 +535,7 @@ const Compare = () => {
             ) : (
               <>
                 {categoryCardsPhone}
-                {categoryTableWeb}
+                {useTable && categoryTableWeb}
               </>
             )}
           </>

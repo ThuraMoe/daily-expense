@@ -84,14 +84,16 @@ const TopBar = ({
 
   if (isDesktop)
     return (
-      <div className="flex flex-wrap items-center gap-2.5 md:flex lg:gap-3">
-        {webLeft ?? (
-          <h1 className="mr-2 text-[32px] font-bold leading-tight tracking-[-0.5px] lg:text-[34px]">
-            {title}
-          </h1>
-        )}
-        {controls}
-        <div className="flex-1" />
+      <div className="flex items-start gap-2.5 lg:gap-3">
+        {/* Title and controls wrap on the left; the buttons on the right stay on the first line. */}
+        <div className="flex min-h-[56px] min-w-0 flex-1 flex-wrap items-center gap-2.5 lg:gap-3">
+          {webLeft ?? (
+            <h1 className="mr-2 text-[32px] font-bold leading-tight tracking-[-0.5px] lg:text-[34px]">
+              {title}
+            </h1>
+          )}
+          {controls}
+        </div>
         <IconTool
           label={maskLabel}
           onClick={toggleMask}
