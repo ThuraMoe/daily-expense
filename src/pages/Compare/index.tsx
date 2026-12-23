@@ -451,31 +451,36 @@ const Compare = () => {
   );
 
   // Web: a table with the month names on top (the header stays visible while scrolling).
+  // The page scrolls inside <main>, which has 32px padding at the top, so a header stuck at
+  // top-0 would leave a 32px gap above it where rows show through. Instead the header
+  // sticks at -32px and has 32px of card-colored padding on top that fills that gap
+  // (the matching -32px margin keeps it in the same place when not stuck).
   const categoryTableWeb = (
     <section className="hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
-      {categoryTitle}
+      {/* Drawn above the header's top padding, which reaches up behind the title. */}
+      <div className="relative z-20">{categoryTitle}</div>
       <div
         className="grid items-center"
         style={{ gridTemplateColumns: `minmax(150px, 220px) repeat(${months.length}, minmax(0, 1fr))` }}
       >
-        <span className="sticky top-0 z-10 h-[48px] bg-card" />
+        <span className="sticky -top-8 z-10 -mt-8 h-[80px] border-b border-border bg-card pt-8" />
         {months.map((m, i) => (
           <span
             key={m}
-            className={`sticky top-0 z-10 flex h-[48px] items-center justify-end gap-2 bg-card pl-4 text-[15px] font-bold ${i === months.length - 1 ? "text-link" : ""}`}
+            className={`sticky -top-8 z-10 -mt-8 flex h-[80px] items-center justify-end gap-2 border-b border-border bg-card pl-4 pt-8 text-[15px] font-bold ${i === months.length - 1 ? "text-link" : ""}`}
           >
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length) }} />
             {formatMonth(m, "short")}
           </span>
         ))}
-        {catRows.map((row) => (
+        {catRows.map((row, r) => (
           <div key={row.cat} className="contents">
-            <span className="flex h-[64px] items-center gap-2.5 border-t border-border text-base font-semibold">
+            <span className={`flex h-[64px] items-center gap-2.5 text-base font-semibold ${r > 0 ? "border-t border-border" : ""}`}>
               <CategoryIcon category={row.cat} size={34} />
               <span className="truncate">{row.cat}</span>
             </span>
             {row.values.map((v, i) => (
-              <div key={months[i]} className="flex h-[64px] flex-col justify-center gap-1.5 border-t border-border pl-4 lg:pl-6">
+              <div key={months[i]} className={`flex h-[64px] flex-col justify-center gap-1.5 pl-4 lg:pl-6 ${r > 0 ? "border-t border-border" : ""}`}>
                 <div className="flex items-baseline justify-end gap-2">
                   {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} />}
                   <Money value={v} currency={cur} className="text-[15px] font-bold" />
