@@ -132,12 +132,16 @@ const LineChart = ({ points, height = 200, defaultIndex, labelEvery = 1 }: LineC
         {/* Invisible hover bands, one per point */}
         {coords.map((c, i) => {
           const half = coords.length > 1 ? W / (coords.length - 1) / 2 : W / 2;
+          // Kept inside the chart: with few points (a range of months) the end bands
+          // would reach past the edges and make the page wider than a phone screen.
+          const x0 = Math.max(0, c.x - half);
+          const x1 = Math.min(W, c.x + half);
           return (
             <rect
               key={i}
-              x={c.x - half}
+              x={x0}
               y={0}
-              width={half * 2}
+              width={Math.max(0, x1 - x0)}
               height={height}
               fill="transparent"
               onMouseEnter={() => setHover(i)}
@@ -175,17 +179,22 @@ const LineChart = ({ points, height = 200, defaultIndex, labelEvery = 1 }: LineC
         </span>
       </span>
       {/* X labels */}
-      <div className="mt-2 flex justify-between text-[13px] text-muted-foreground">
-        {points.map((p, i) => (
-          <span key={i} className="w-0 flex-none text-center" style={{ overflow: "visible" }}>
-            <span className="inline-block -translate-x-1/2 whitespace-nowrap">
-              {i === points.length - 1 ||
-              (i % labelEvery === 0 && points.length - 1 - i >= Math.max(2, labelEvery / 2))
-                ? p.label
-                : ""}
+      {/* The first label starts at the left edge and the last ends at the right edge,
+          so long labels never reach past the chart; the others are centred. Every
+          labelEvery-th label is shown; with gaps, one too close to the last is skipped. */}
+      <div className="mt-2 flex h-[18px] justify-between text-[13px] leading-[18px] text-muted-foreground">
+        {points.map((p, i) => {
+          const last = i === points.length - 1;
+          const anchor = i === 0 && !last ? "left-0" : last && points.length > 1 ? "right-0" : "left-0 -translate-x-1/2";
+          const near = labelEvery > 1 ? Math.max(2, labelEvery / 2) : 1;
+          return (
+            <span key={i} className="relative w-0 flex-none">
+              <span className={`absolute top-0 whitespace-nowrap ${anchor}`}>
+                {last || (i % labelEvery === 0 && points.length - 1 - i >= near) ? p.label : ""}
+              </span>
             </span>
-          </span>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

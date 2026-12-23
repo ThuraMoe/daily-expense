@@ -40,6 +40,7 @@ import {
   formatMonth,
   formatMonthRange,
   previousMonthSameDays,
+  shiftMonth,
   todayKey,
 } from "@/utils/period";
 
@@ -96,7 +97,8 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
  *   and the biggest expenses of that month. Nothing about today is shown.
  * - A range: totals for all its months, stats Avg a month / Saved / Months, a
  *   chart with one point per month, and the biggest expenses of the range.
- * "?month=YYYY-MM" in the URL opens that month (used by Compare).
+ * "?month=YYYY-MM" in the URL opens that month (used by Compare). On phone, a swipe
+ * on the month button moves to the next or previous month (or range).
  *
  * Firebase: range query on /daily-expenses (orderByKey, from-01..to-99), today's
  * day node, /income (orderByKey, from..to), and the previous month's same days.
@@ -135,6 +137,11 @@ const Dashboard = () => {
   const isCurrentMonth = !isRange && month === currentMonth();
   const rangeMonths = useMemo(() => monthsBetween(period.from, period.to), [period.from, period.to]);
   const periodName = formatMonthRange(period.from, period.to);
+  // Swipe on the month button (phone): one month, or a range moves by its own length.
+  const shiftPeriod = (dir: 1 | -1) => {
+    const step = dir * rangeMonths.length;
+    setPeriod({ from: shiftMonth(period.from, step), to: shiftMonth(period.to, step) });
+  };
   const [y, m] = month.split("-").map(Number);
   const monthDays = daysInMonth(y, m);
   const uptoDay = isCurrentMonth ? Number(today.slice(8)) : monthDays;
@@ -265,13 +272,13 @@ const Dashboard = () => {
   // or one point per month for a range (months after this one are left out).
   const linePoints: LinePoint[] = useMemo(() => {
     if (isRange) {
-      const sameYear = period.from.slice(0, 4) === period.to.slice(0, 4);
+      // Month names only under the chart (the tooltip has the year), so twelve fit on a phone.
       return rangeMonths
         .filter((mk) => mk <= currentMonth())
         .map((mk) => {
           const v = perMonth[mk] ?? 0;
           const name = formatMonth(mk, "short");
-          return { label: sameYear ? name.split(" ")[0] : name, value: v, tip: `${formatMoney(v, front)} · ${name}` };
+          return { label: name.split(" ")[0], value: v, tip: `${formatMoney(v, front)} · ${name}` };
         });
     }
     const count = month > currentMonth() ? 0 : uptoDay;
@@ -280,7 +287,7 @@ const Dashboard = () => {
       const v = perDay[key] ?? 0;
       return { label: String(i + 1), value: v, tip: `${formatMoney(v, front)} · ${formatDay(key, "short")}` };
     });
-  }, [isRange, rangeMonths, period.from, period.to, perMonth, perDay, front, month, uptoDay]);
+  }, [isRange, rangeMonths, perMonth, perDay, front, month, uptoDay]);
 
   // Another month: days with any counted spending, and the day with the most (front currency).
   const spentDays = new Set(expenses.filter((e) => e.active !== false).map((e) => e.date)).size;
@@ -471,7 +478,7 @@ const Dashboard = () => {
         points={linePoints}
         height={200}
         defaultIndex={linePoints.length - 1}
-        labelEvery={!isRange && linePoints.length > 12 ? 5 : 1}
+        labelEvery={isRange ? (linePoints.length > 7 ? 2 : 1) : linePoints.length > 12 ? 5 : 1}
       />
     </Card>
   );
@@ -636,7 +643,7 @@ const Dashboard = () => {
             >
               {initial}
             </Link>
-            <PeriodButton value={period} onChange={setPeriod} className="h-11 rounded-2xl" />
+            <PeriodButton value={period} onChange={setPeriod} onShift={shiftPeriod} className="h-11 rounded-2xl" />
           </>
         }
       />

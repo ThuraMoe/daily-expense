@@ -40,6 +40,7 @@ import {
   todayKey,
 } from "@/utils/period";
 import type { DateFilter } from "@/components/DateFilter/types";
+import { useSwipe } from "@/hooks/useSwipe";
 
 type Mode = "day" | "month" | "year" | "range";
 
@@ -231,6 +232,8 @@ const History = () => {
   const [popoverOpen, setPopoverOpen] = useState(false);
 
   const go = (p: Period) => setParams(periodParams(p, q), { replace: true });
+  // Phone: swipe the date control left (next) or right (previous), like its arrows.
+  const swipe = useSwipe((dir) => go(shiftPeriod(period, dir)));
   const setQuery = (text: string) => setParams(periodParams(period, text), { replace: true });
 
   // Live data for the period.
@@ -422,7 +425,10 @@ const History = () => {
     );
 
   const dateControl = (
-    <div className="flex h-[52px] items-center justify-between gap-1 rounded-[18px] bg-card px-1 md:h-[56px] md:rounded-[20px] md:px-1.5">
+    <div
+      {...swipe.bind}
+      className="flex h-[52px] touch-pan-y select-none items-center justify-between gap-1 overflow-hidden rounded-[18px] bg-card px-1 md:h-[56px] md:rounded-[20px] md:px-1.5"
+    >
       <button
         type="button"
         aria-label="Previous"
@@ -435,6 +441,7 @@ const History = () => {
         <button
           type="button"
           onClick={() => setDayPickerOpen(true)}
+          style={swipe.contentStyle}
           className={labelButtonClass}
           aria-label={`${periodLabel(period)}. Change date`}
         >
@@ -444,7 +451,12 @@ const History = () => {
       ) : (
         <Popover.Root open={popoverOpen} onOpenChange={setPopoverOpen}>
           <Popover.Trigger asChild>
-            <button type="button" className={labelButtonClass} aria-label={`${periodLabel(period)}. Change`}>
+            <button
+              type="button"
+              style={swipe.contentStyle}
+              className={labelButtonClass}
+              aria-label={`${periodLabel(period)}. Change`}
+            >
               <CalendarDays size={18} strokeWidth={1.8} />
               {periodLabel(period)}
             </button>

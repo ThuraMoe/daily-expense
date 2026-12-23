@@ -92,6 +92,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 24 | 2026-12-23 | Owner requests on `new-ui`: Compare page redesign (currency switch, totals table, category cards on phone, table with sticky month header on web), up to 12 months, one month or range in Add month, top bar buttons kept at the top right, light/dark button on every page. Merged into `main` | Pick the next task |
 | 25 | 2026-12-23 | Compare totals: Total row, monthly average, share of income saved, category totals sorted by total. Merged into `main` | Pick the next task |
 | 26 | 2026-12-23 | Home is the overview for any period: One month / Range picker; another month shows no today items (Spent days, Biggest day, biggest expenses); a range shows totals, Avg a month, Saved and a monthly chart. Compare month names open Home. Merged into `main` | Pick the next task |
+| 27 | 2026-12-23 | Phone: swipe the month control on Home and History to go to the next/previous period. Fixed the page getting wider than the phone with a long range on Home (button label, chart labels). On `new-ui` only | Owner checks on staging; merge into `main` when asked |
 
 ---
 
