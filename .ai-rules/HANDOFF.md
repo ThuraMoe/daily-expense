@@ -24,7 +24,7 @@ When starting a new session, the AI must read this file first to understand the 
 
 ## Current State
 
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-23
 **Active task:** none (TASK-023 UI Redesign is done and merged into `main`)
 
 **What was done last session:**
@@ -89,6 +89,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 21 | 2026-12-22 | Built TASK-023 on `new-ui` (parts 1–12 except the owner check): new theme, shell, add panel, dashboard, History, Compare, Income, Me, login, home-screen install. Tested in a browser with fake data | Owner checks on phone and PC; decide on Nivo removal |
 | 22 | 2026-12-22 | Owner requests on `new-ui`: Nivo removed, picker fix, every button tested, phone theme button, new app icon, sliding card stack, six categories, star mask, "No internet" screen, unused files deleted | Owner checks on phone and PC, then merge `new-ui` into `main` |
 | 23 | 2026-12-22 | Owner checked the redesign; added `vercel.json` for page reloads; merged `new-ui` into `main`. TASK-023 done | Pick the next task |
+| 24 | 2026-12-23 | Owner requests on `new-ui`: Compare page redesign (currency switch, totals table, category cards on phone, table with sticky month header on web), up to 12 months, one month or range in Add month, top bar buttons kept at the top right, light/dark button on every page. Merged into `main` | Pick the next task |
 
 ---
 

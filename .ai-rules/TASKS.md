@@ -266,7 +266,7 @@ The AI must not reuse old code unless the human explicitly says so.
 **Agreed with human (2026-12-21):**
 - New page at `/compare` with a "Compare" item in the sidebar (`src/pages/Compare/index.tsx`)
 - Default months: last month and this month
-- Up to 6 months at once, sorted oldest first
+- Up to 12 months at once, sorted oldest first (raised from 6 on 2026-12-23)
 - Each column shows the change from the column to its left: red arrow when worse, green when better
 - Only `$` amounts and active expenses are counted, the same as the Dashboard
 
