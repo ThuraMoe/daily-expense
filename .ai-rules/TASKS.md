@@ -357,7 +357,7 @@ The AI must not reuse old code unless the human explicitly says so.
 ## Phase 9 - UI Redesign
 
 ### TASK-023 - UI Redesign (new look, one-button add flow, separate currency totals)
-**Status:** `IN_PROGRESS` (all code done on `new-ui` on 2026-12-22; waiting for the owner's check on phone and PC, then merge to `main`)
+**Status:** `DONE` (owner checked on phone and PC; merged into `main` on 2026-12-22)
 **Description:** Replace the look and layout of every page and the way expenses are added, following the approved design. Includes fixing the current bugs first and absorbs TASK-018 (empty and loading states).
 **PRD:** `.ai-rules/tasks/prd-ui-redesign.md`
 **Task list:** `.ai-rules/tasks/tasks-prd-ui-redesign.md` (work through it with `/process-task-list`)
