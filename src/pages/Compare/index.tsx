@@ -517,7 +517,7 @@ const Compare = () => {
 
   return (
     <>
-      <TopBar title="Compare months" hideAddButton hideThemeButton controls={chips} />
+      <TopBar title="Compare months" hideAddButton controls={chips} />
 
       {error && <div className="rounded-2xl bg-warn/10 px-4 py-3 text-sm font-medium text-warn">{error}</div>}
 

@@ -675,7 +675,6 @@ const History = () => {
     <>
       <TopBar
         title="History"
-        hideThemeButton
         addDate={period.mode === "day" ? period.start : undefined}
         controls={
           <>

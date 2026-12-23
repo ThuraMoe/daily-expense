@@ -20,8 +20,6 @@ interface TopBarProps {
   addDate?: string;
   /** Hide the Add expense button on web (pages that have their own add button). */
   hideAddButton?: boolean;
-  /** Leave out the theme button on web (busy top bars; theme is also in Settings). */
-  hideThemeButton?: boolean;
 }
 
 /**
@@ -73,7 +71,6 @@ const TopBar = ({
   hideTitleOnPhone,
   addDate,
   hideAddButton,
-  hideThemeButton,
 }: TopBarProps) => {
   const { masked, toggleMask } = useMask();
   const { theme, toggleTheme } = useTheme();
@@ -84,28 +81,36 @@ const TopBar = ({
 
   if (isDesktop)
     return (
-      <div className="flex items-start gap-2.5 lg:gap-3">
-        {/* Title and controls wrap on the left; the buttons on the right stay on the first line. */}
-        <div className="flex min-h-[56px] min-w-0 flex-1 flex-wrap items-center gap-2.5 lg:gap-3">
+      // Below 1024px: title and buttons on the first row, controls on their own row under them.
+      // From 1024px: title, controls (wrapping inside their space) and buttons in one row.
+      // The buttons always stay at the top right. Controls render once (order only moves them).
+      <div className="flex flex-wrap items-start gap-2.5 lg:flex-nowrap lg:gap-3">
+        <div
+          className={`order-1 flex min-h-[56px] min-w-0 flex-1 items-center ${webLeft ? "" : "lg:flex-none"}`}
+        >
           {webLeft ?? (
             <h1 className="mr-2 text-[32px] font-bold leading-tight tracking-[-0.5px] lg:text-[34px]">
               {title}
             </h1>
           )}
-          {controls}
         </div>
-        <IconTool
-          label={maskLabel}
-          onClick={toggleMask}
-          className="h-[56px] w-[56px] rounded-[20px]"
-        >
-          {masked ? (
-            <EyeOff size={22} strokeWidth={1.8} />
-          ) : (
-            <Eye size={22} strokeWidth={1.8} />
-          )}
-        </IconTool>
-        {!hideThemeButton && (
+        {controls && (
+          <div className="order-3 flex w-full min-w-0 flex-wrap items-center gap-2.5 lg:order-2 lg:min-h-[56px] lg:w-auto lg:flex-1 lg:gap-3">
+            {controls}
+          </div>
+        )}
+        <div className="order-2 ml-auto flex flex-none items-center gap-2.5 lg:order-3 lg:gap-3">
+          <IconTool
+            label={maskLabel}
+            onClick={toggleMask}
+            className="h-[56px] w-[56px] rounded-[20px]"
+          >
+            {masked ? (
+              <EyeOff size={22} strokeWidth={1.8} />
+            ) : (
+              <Eye size={22} strokeWidth={1.8} />
+            )}
+          </IconTool>
           <IconTool
             label={theme === "dark" ? "Light mode" : "Dark mode"}
             onClick={toggleTheme}
@@ -117,16 +122,16 @@ const TopBar = ({
               <Moon size={22} strokeWidth={1.8} />
             )}
           </IconTool>
-        )}
-        {!hideAddButton && (
-          <button
-            type="button"
-            onClick={() => openAddExpense(addDate)}
-            className="h-[56px] rounded-[20px] bg-blue px-7 text-[17px] font-bold text-white transition-opacity hover:opacity-90"
-          >
-            Add expense
-          </button>
-        )}
+          {!hideAddButton && (
+            <button
+              type="button"
+              onClick={() => openAddExpense(addDate)}
+              className="h-[56px] rounded-[20px] bg-blue px-7 text-[17px] font-bold text-white transition-opacity hover:opacity-90"
+            >
+              Add expense
+            </button>
+          )}
+        </div>
       </div>
     );
 

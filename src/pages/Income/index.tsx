@@ -138,7 +138,6 @@ const Income = () => {
       <TopBar
         title="Income"
         hideAddButton
-        hideThemeButton
         controls={<div className="hidden md:contents">{addButton}</div>}
         phoneLeading={
           <Link

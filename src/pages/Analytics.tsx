@@ -13,7 +13,7 @@ import TopBar from "@/layout/TopBar";
  */
 const Analytics = () => (
   <>
-    <TopBar title="AI tips" hideAddButton hideThemeButton />
+    <TopBar title="AI tips" hideAddButton />
     <div className="flex flex-col items-center gap-3 rounded-[32px] bg-card px-6 py-16 text-center md:max-w-[640px]">
       <span className="flex h-16 w-16 items-center justify-center rounded-[20px] bg-highlight text-link">
         <Sparkles size={30} strokeWidth={1.7} />

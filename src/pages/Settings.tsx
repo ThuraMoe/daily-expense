@@ -136,7 +136,7 @@ const Settings = () => {
 
   return (
     <>
-      <TopBar title="Me" hideAddButton hideThemeButton />
+      <TopBar title="Me" hideAddButton />
 
       <div className="flex flex-col gap-3.5 md:max-w-[640px]">
         <div className="flex items-center gap-3.5 rounded-[26px] bg-card p-4">
