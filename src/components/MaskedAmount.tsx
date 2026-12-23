@@ -1,4 +1,4 @@
-import { Children, Fragment, type ReactNode } from "react";
+import { Children, Fragment, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Asterisk } from "lucide-react";
 
 import { useMask } from "@/context/MaskContext";
@@ -54,11 +54,33 @@ export function maskText(text: string): ReactNode {
 }
 
 /**
+ * maskChildren
+ *
+ * Masks the numbers in text children, also inside nested elements (an amount
+ * wrapped in a <span> for a tooltip is hidden too). The title of a nested element
+ * is dropped, so hovering never shows the amount.
+ *
+ * @param {ReactNode} children - What MaskedAmount wraps.
+ * @returns {ReactNode} The same, with numbers swapped for stars.
+ */
+function maskChildren(children: ReactNode): ReactNode {
+  return Children.map(children, (child, i) => {
+    if (typeof child === "string" || typeof child === "number") return <Fragment key={i}>{maskText(String(child))}</Fragment>;
+    if (isValidElement(child)) {
+      const el = child as ReactElement<{ children?: ReactNode; title?: string }>;
+      if (el.props.children === undefined) return el;
+      return cloneElement(el, { title: undefined }, maskChildren(el.props.children));
+    }
+    return child;
+  });
+}
+
+/**
  * MaskedAmount
  *
  * Wraps a currency amount. When the global mask toggle is on, the numbers are shown
- * as stars ("$****", "Ks****") and the currency sign and any words stay. Reads the
- * masked state from MaskContext.
+ * as stars ("$****", "Ks****") and the currency sign and any words stay, also in
+ * nested elements. Reads the masked state from MaskContext.
  *
  * @param {MaskedAmountProps} props
  */
@@ -67,13 +89,7 @@ const MaskedAmount = ({ children, className = "" }: MaskedAmountProps) => {
   if (!masked) return <span className={className || undefined}>{children}</span>;
   return (
     <span className={`select-none whitespace-nowrap ${className}`.trim()}>
-      {Children.map(children, (child, i) =>
-        typeof child === "string" || typeof child === "number" ? (
-          <Fragment key={i}>{maskText(String(child))}</Fragment>
-        ) : (
-          child
-        ),
-      )}
+      {maskChildren(children)}
     </span>
   );
 };
