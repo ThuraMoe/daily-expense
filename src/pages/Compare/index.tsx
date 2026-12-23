@@ -20,7 +20,7 @@ import CategoryIcon from "@/components/CategoryIcon";
 import MonthPicker from "@/components/DateFilter/MonthPicker";
 import { formatMonth, todayKey } from "@/utils/period";
 import {
-  compareTotals,
+  CURRENCIES,
   emptyTotals,
   formatMoney,
   orderedCurrencies,
@@ -166,52 +166,82 @@ function monthColor(index: number, count: number): string {
 /**
  * Delta
  *
- * Change from the month before for one currency: "↑ $12" in warn color when
- * spending went up, "↓ $12" in green when it went down. Nothing when unchanged.
+ * Change from the month before: "↑ $12" in warn color when spending went up,
+ * "↓ $12" in green when it went down. Nothing when unchanged.
  *
  * @param {number} diff - This month minus the month before.
  * @param {string} currency - Currency of the amounts.
+ * @param {string} className - Extra classes (for width and alignment).
  */
-const Delta = ({ diff, currency }: { diff: number; currency: string }) => {
-  if (Math.abs(diff) < 0.005) return <span className="w-[64px] flex-none" />;
+const Delta = ({ diff, currency, className = "" }: { diff: number; currency: string; className?: string }) => {
+  if (Math.abs(diff) < 0.005) return <span className={className} />;
   const up = diff > 0;
   return (
-    <MaskedAmount className={`w-[64px] flex-none whitespace-nowrap text-[13px] font-bold ${up ? "text-warn" : "text-good"}`}>
+    <MaskedAmount className={`whitespace-nowrap text-[13px] font-bold ${up ? "text-warn" : "text-good"} ${className}`}>
       {up ? "↑" : "↓"} {formatMoney(Math.abs(diff), currency)}
     </MaskedAmount>
   );
 };
 
 /**
- * TotalsLines
+ * Money
  *
- * Shows totals one currency per line (only currencies with an amount), or "–".
+ * One amount in one currency, "–" when there is none, and a minus sign when
+ * below zero (money left after spending more than the income).
  *
- * @param {CurrencyTotals} totals - Amount per currency.
- * @param {string} className - Classes for each line.
+ * @param {number} value - The amount.
+ * @param {string} currency - Its currency.
+ * @param {string} className - Extra classes.
  */
-const TotalsLines = ({ totals, className = "" }: { totals: CurrencyTotals; className?: string }) => {
-  const used = orderedCurrencies(totals).filter((c) => Math.abs(totals[c]) >= 0.005);
-  if (used.length === 0) return <span className={className}>–</span>;
+const Money = ({ value, currency, className = "" }: { value: number; currency: string; className?: string }) => {
+  if (Math.abs(value) < 0.005) return <span className={`text-muted-foreground ${className}`}>–</span>;
   return (
-    <span className="flex flex-col items-end">
-      {used.map((c) => (
-        <MaskedAmount key={c} className={`whitespace-nowrap ${className}`}>
-          {totals[c] < 0 ? `−${formatMoney(-totals[c], c)}` : formatMoney(totals[c], c)}
-        </MaskedAmount>
-      ))}
-    </span>
+    <MaskedAmount className={`whitespace-nowrap ${className}`}>
+      {value < 0 ? `−${formatMoney(-value, currency)}` : formatMoney(value, currency)}
+    </MaskedAmount>
   );
 };
+
+/**
+ * CurrencySwitch
+ *
+ * The $ / ៛ / Ks switch above the page. The page shows one currency at a time;
+ * currencies with no income or spending in the chosen months are greyed out.
+ *
+ * @param {string} value - The chosen currency.
+ * @param {string[]} used - Currencies that have data.
+ * @param {(c: string) => void} onChange - Called with the new currency.
+ */
+const CurrencySwitch = ({ value, used, onChange }: { value: string; used: string[]; onChange: (c: string) => void }) => (
+  <div role="radiogroup" aria-label="Currency" className="flex gap-1 self-start rounded-[16px] bg-card p-1">
+    {CURRENCIES.map((c) => (
+      <button
+        key={c}
+        type="button"
+        role="radio"
+        aria-checked={value === c}
+        onClick={() => onChange(c)}
+        disabled={!used.includes(c)}
+        className={`h-[42px] min-w-[56px] rounded-[12px] px-3 text-[17px] font-bold transition-colors disabled:opacity-35 ${
+          value === c ? "bg-inverse text-inverse-foreground" : "text-foreground"
+        }`}
+      >
+        {c}
+      </button>
+    ))}
+  </div>
+);
 
 /**
  * Compare
  *
  * Month-by-month comparison page. The user picks up to six months (chips with
- * "Add month") and sees one card per month (income, spent, a spent-of-income
- * bar and money left; the latest month in blue), then spending per category
- * with one bar per month and an arrow for the change from the month before.
- * Currencies are never added together: each currency gets its own line.
+ * "Add month") and one currency ($ / ៛ / Ks; currencies are never added
+ * together). A small table shows income, spent and money left per month, then
+ * spending per category: cards with one labelled bar per month on phone, a
+ * table with month headers on web. Arrows show the change from the month before.
+ * Categories with the most spending in the latest month come first. No arrow is
+ * shown when the month before had nothing to compare with.
  *
  * @returns {JSX.Element} The compare page.
  */
@@ -223,6 +253,7 @@ const Compare = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [currency, setCurrency] = useState<string>("$");
 
   useEffect(() => {
     if (!currentUser) return;
@@ -274,35 +305,28 @@ const Compare = () => {
   const lefts = columns.map((c) => subtractTotals(c.income, c.spent));
   const thisMonth = todayKey().slice(0, 7);
 
-  // Categories with spending in any selected month, biggest total first
-  // ("$" first, then "៛", then "Ks"; currencies are never added together).
-  const categoryTotals: Record<string, CurrencyTotals> = {};
-  for (const col of columns) {
-    for (const [cat, totals] of Object.entries(col.byCategory)) {
-      const sum = (categoryTotals[cat] ??= emptyTotals());
-      for (const [c, n] of Object.entries(totals)) sum[c] = (sum[c] ?? 0) + n;
-    }
-  }
-  const categories = Object.keys(categoryTotals).sort((a, b) =>
-    compareTotals(categoryTotals[a], categoryTotals[b])
-  );
-
-  // One line per (category, currency) pair; bars are scaled per currency.
-  const catLines = categories.flatMap((cat) =>
-    usedCurrencies(columns.map((c) => c.byCategory[cat] ?? emptyTotals())).map((currency, i) => ({
-      cat,
-      currency,
-      first: i === 0,
-      values: columns.map((c) => c.byCategory[cat]?.[currency] ?? 0),
-    }))
-  );
-  const maxByCurrency: Record<string, number> = {};
-  for (const line of catLines) {
-    maxByCurrency[line.currency] = Math.max(maxByCurrency[line.currency] ?? 0, ...line.values);
-  }
-
-  const hasData = usedCurrencies([...columns.map((c) => c.income), ...columns.map((c) => c.spent)]).length > 0;
+  // Currencies with any income or spending; if the chosen one has none, show the first that does.
+  const used = usedCurrencies([...columns.map((c) => c.income), ...columns.map((c) => c.spent)]);
+  const cur = used.includes(currency) ? currency : used[0] ?? currency;
+  const hasData = used.length > 0;
   const atMax = months.length >= MAX_MONTHS;
+
+  // Short month labels ("Nov"), with the year when the months span more than one year.
+  const oneYear = new Set(months.map((m) => m.slice(0, 4))).size === 1;
+  const label = (m: string) => (oneYear ? formatMonth(m, "short").split(" ")[0] : formatMonth(m, "short"));
+
+  // Categories spent in this currency, most in the latest month first (then most over all months).
+  const allCats = new Set(columns.flatMap((c) => Object.keys(c.byCategory)));
+  const catRows = [...allCats]
+    .map((cat) => ({ cat, values: columns.map((c) => c.byCategory[cat]?.[cur] ?? 0) }))
+    .filter((r) => r.values.some((v) => v >= 0.005))
+    .sort((a, b) => {
+      const last = b.values[b.values.length - 1] - a.values[a.values.length - 1];
+      if (Math.abs(last) >= 0.005) return last;
+      return b.values.reduce((x, y) => x + y, 0) - a.values.reduce((x, y) => x + y, 0);
+    });
+  const maxValue = Math.max(0, ...catRows.flatMap((r) => r.values));
+  const barWidth = (v: number) => `${maxValue ? Math.round((v / maxValue) * 100) : 0}%`;
 
   const chips = (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -349,113 +373,127 @@ const Compare = () => {
     </div>
   );
 
-  const monthCards = (
-    <div
-      className="scrollbar-none -mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-[18px] sm:scroll-px-[18px] sm:px-[18px] md:mx-0 md:grid md:gap-4 md:overflow-visible md:px-0"
-      style={{ gridTemplateColumns: `repeat(${Math.min(months.length, 3)}, minmax(0, 1fr))` }}
-    >
-      {months.map((m, i) => {
-        const col = columns[i];
-        const latest = i === months.length - 1;
-        // The bar shows spent as a share of income, in the first currency that has income.
-        const barCurrency = orderedCurrencies(col.income).find((c) => col.income[c] > 0);
-        const pct = barCurrency ? Math.min(100, Math.round((col.spent[barCurrency] / col.income[barCurrency]) * 100)) : 0;
-        return (
-          <div
-            key={m}
-            className={`flex w-[78%] max-w-[320px] flex-none snap-start flex-col gap-3 rounded-[28px] px-[22px] py-5 md:w-auto md:max-w-none md:rounded-[30px] md:px-[26px] md:py-[22px] ${
-              latest ? "bg-money text-white" : "bg-card text-foreground"
-            }`}
-          >
-            <span className="text-lg font-bold">
-              {formatMonth(m)}
-              {m === thisMonth ? " (so far)" : ""}
-            </span>
-            <div className="flex items-start justify-between gap-3 text-[15px]">
-              <span className="opacity-80">Income</span>
-              <TotalsLines totals={col.income} className="font-bold" />
+  const summary = (
+    <section className="rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
+      <h2 className="sr-only">Totals per month</h2>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center">
+        <span />
+        <span className="pb-2 pl-3 text-right text-[13px] font-semibold text-muted-foreground md:pl-10 md:text-sm">Income</span>
+        <span className="pb-2 pl-3 text-right text-[13px] font-semibold text-muted-foreground md:pl-10 md:text-sm">Spent</span>
+        <span className="pb-2 pl-3 text-right text-[13px] font-semibold text-muted-foreground md:pl-10 md:text-sm">Left</span>
+        {months.map((m, i) => {
+          const latest = i === months.length - 1;
+          const spent = columns[i].spent[cur] ?? 0;
+          const left = lefts[i][cur] ?? 0;
+          return (
+            <div key={m} className="contents">
+              <span className={`flex min-h-[56px] items-center gap-2 border-t border-border text-[15px] font-bold md:text-base ${latest ? "text-link" : ""}`}>
+                <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: monthColor(i, months.length) }} />
+                <span className="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-1.5">
+                  <span className="truncate md:hidden">{label(m)}</span>
+                  <span className="hidden truncate md:inline">{formatMonth(m)}</span>
+                  {m === thisMonth ? <span className="text-[12px] font-medium text-muted-foreground md:text-base">so far</span> : null}
+                </span>
+              </span>
+              <span className="flex min-h-[56px] items-center justify-end border-t border-border pl-3 text-[15px] font-semibold md:pl-10 md:text-base">
+                <Money value={columns[i].income[cur] ?? 0} currency={cur} />
+              </span>
+              <span className="flex min-h-[56px] flex-col items-end justify-center border-t border-border pl-3 text-[15px] font-semibold md:pl-10 md:text-base">
+                <Money value={spent} currency={cur} />
+                {i > 0 && (columns[i - 1].spent[cur] ?? 0) >= 0.005 && <Delta diff={spent - (columns[i - 1].spent[cur] ?? 0)} currency={cur} className="text-[12px] md:text-[13px]" />}
+              </span>
+              <span className="flex min-h-[56px] items-center justify-end border-t border-border pl-3 text-[15px] font-bold md:pl-10 md:text-lg">
+                <Money value={left} currency={cur} className={left < 0 ? "text-warn" : ""} />
+              </span>
             </div>
-            <div className="flex items-start justify-between gap-3 text-[15px]">
-              <span className="opacity-80">Spent</span>
-              <TotalsLines totals={col.spent} className="font-bold" />
-            </div>
-            <div
-              className={`h-2 rounded-full ${latest ? "bg-white/25" : "bg-panel"}`}
-              role="img"
-              aria-label={barCurrency ? `Spent ${pct}% of ${barCurrency} income` : "No income"}
-            >
-              <div
-                className={`h-full rounded-full ${latest ? "bg-white" : "bg-inverse"}`}
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="whitespace-nowrap pt-2 text-[15px] opacity-80">Money left</span>
-              <TotalsLines totals={lefts[i]} className="text-[26px] font-bold leading-tight md:text-[28px]" />
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  const categoryTitle = (
+    <div className="mb-1 flex flex-col gap-0.5 md:flex-row md:items-baseline md:justify-between">
+      <h2 className="text-[21px] font-bold md:text-2xl">By category</h2>
+      <span className="text-sm text-muted-foreground">Arrow shows change from the month before</span>
     </div>
   );
 
-  const categoryCard = (
-    <section className="rounded-[28px] bg-card px-4 py-5 md:rounded-[32px] md:px-[30px] md:py-[22px]">
-      <div className="mb-2 flex flex-col gap-0.5 md:flex-row md:items-baseline md:justify-between">
-        <h2 className="text-[21px] font-bold md:text-2xl">By category</h2>
-        <span className="text-sm text-muted-foreground">Arrow shows change from the month before</span>
-      </div>
-      {catLines.length === 0 ? (
-        <p className="py-8 text-center text-[15px] text-muted-foreground">No spending in these months.</p>
-      ) : (
-        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-          <div
-            className="grid items-center"
-            style={{
-              gridTemplateColumns: `minmax(150px, 200px) repeat(${months.length}, minmax(170px, 1fr))`,
-            }}
-          >
-            {catLines.map((line) => (
-              <div key={`${line.cat}-${line.currency}`} className="contents">
-                <span
-                  className={`sticky left-0 z-10 flex h-[58px] items-center gap-2.5 bg-card text-base font-semibold ${
-                    line.first ? "border-t border-border" : ""
-                  }`}
-                >
-                  {line.first ? (
-                    <>
-                      <CategoryIcon category={line.cat} size={34} />
-                      <span className="truncate">{line.cat}</span>
-                    </>
-                  ) : (
-                    <span className="pl-[44px] text-sm text-muted-foreground">in {line.currency}</span>
-                  )}
+  // Phone: one card per category, one labelled bar per month.
+  const categoryCardsPhone = (
+    <section className="flex flex-col gap-3 md:hidden">
+      <div className="px-1">{categoryTitle}</div>
+      {catRows.map((row) => (
+        <article key={row.cat} className="rounded-[24px] bg-card px-4 py-3.5">
+          <div className="mb-2 flex items-center gap-2.5">
+            <CategoryIcon category={row.cat} size={34} />
+            <h3 className="truncate text-base font-bold">{row.cat}</h3>
+          </div>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5">
+            {row.values.map((v, i) => (
+              <div key={months[i]} className="contents">
+                <span className={`w-[44px] text-[13px] font-semibold ${i === months.length - 1 ? "text-link" : "text-muted-foreground"} ${oneYear ? "" : "w-[68px]"}`}>
+                  {label(months[i])}
                 </span>
-                {line.values.map((v, i) => (
-                  <div
-                    key={months[i]}
-                    className={`flex h-[58px] items-center gap-2.5 pl-4 md:pl-5 ${line.first ? "border-t border-border" : ""}`}
-                  >
-                    <div className="h-2.5 min-w-[40px] flex-1 rounded-full bg-panel">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${maxByCurrency[line.currency] ? Math.round((v / maxByCurrency[line.currency]) * 100) : 0}%`,
-                          background: monthColor(i, months.length),
-                        }}
-                      />
-                    </div>
-                    <MaskedAmount className="w-[84px] flex-none text-right text-[15px] font-bold">
-                      {v > 0 ? formatMoney(v, line.currency) : "–"}
-                    </MaskedAmount>
-                    {i > 0 ? <Delta diff={v - line.values[i - 1]} currency={line.currency} /> : <span className="w-[64px] flex-none" />}
-                  </div>
-                ))}
+                <div className="h-2.5 rounded-full bg-panel">
+                  <div className="h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length) }} />
+                </div>
+                <span className="flex min-w-[96px] items-baseline justify-end gap-1.5 text-[15px] font-bold">
+                  {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} className="text-[11px]" />}
+                  <Money value={v} currency={cur} />
+                </span>
               </div>
             ))}
           </div>
-        </div>
-      )}
+        </article>
+      ))}
+    </section>
+  );
+
+  // Web: a table with the month names on top (the header stays visible while scrolling).
+  const categoryTableWeb = (
+    <section className="hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
+      {categoryTitle}
+      <div
+        className="grid items-center"
+        style={{ gridTemplateColumns: `minmax(150px, 220px) repeat(${months.length}, minmax(0, 1fr))` }}
+      >
+        <span className="sticky top-0 z-10 h-[48px] bg-card" />
+        {months.map((m, i) => (
+          <span
+            key={m}
+            className={`sticky top-0 z-10 flex h-[48px] items-center justify-end gap-2 bg-card pl-4 text-[15px] font-bold ${i === months.length - 1 ? "text-link" : ""}`}
+          >
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length) }} />
+            {formatMonth(m, "short")}
+          </span>
+        ))}
+        {catRows.map((row) => (
+          <div key={row.cat} className="contents">
+            <span className="flex h-[64px] items-center gap-2.5 border-t border-border text-base font-semibold">
+              <CategoryIcon category={row.cat} size={34} />
+              <span className="truncate">{row.cat}</span>
+            </span>
+            {row.values.map((v, i) => (
+              <div key={months[i]} className="flex h-[64px] flex-col justify-center gap-1.5 border-t border-border pl-4 lg:pl-6">
+                <div className="flex items-baseline justify-end gap-2">
+                  {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} />}
+                  <Money value={v} currency={cur} className="text-[15px] font-bold" />
+                </div>
+                <div className="h-2 rounded-full bg-panel">
+                  <div className="ml-auto h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length) }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
+  const noCategories = (
+    <section className="rounded-[28px] bg-card py-10 text-center text-[15px] text-muted-foreground md:rounded-[32px]">
+      No spending in {cur} in these months.
     </section>
   );
 
@@ -478,8 +516,16 @@ const Compare = () => {
       ) : (
         !error && (
           <>
-            {monthCards}
-            {categoryCard}
+            <CurrencySwitch value={cur} used={used} onChange={setCurrency} />
+            {summary}
+            {catRows.length === 0 ? (
+              noCategories
+            ) : (
+              <>
+                {categoryCardsPhone}
+                {categoryTableWeb}
+              </>
+            )}
           </>
         )
       )}
