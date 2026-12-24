@@ -95,10 +95,12 @@ When starting a new session, the AI must read this file first to understand the 
 | 27 | 2026-12-23 | Phone: swipe the month control on Home and History to go to the next/previous period. Fixed the page getting wider than the phone with a long range on Home (button label, chart labels). Merged into `main` | Pick the next task |
 | 28 | 2026-12-23 | Fixed amounts showing while hidden: History "Avg per day" and its tooltip, delete confirm box. Merged into `main` | Pick the next task |
 | 29 | 2026-12-23 | Styled tooltips (Tip component, Radix Tooltip) in place of the browser's title box on PC. Also: History arrows now count every quick click. Merged into `main` | Pick the next task |
+| 30 | 2026-12-24 | Fixed side menu on PC: icons were not centred and the open page had no highlight (the tooltip wrapper dropped the links' style). On `new-ui` only | Merge into `main` when asked |
 
 ---
 
 > Warning: If this file has not been updated since the last session, ask the human what happened before assuming the previous plan is still valid.
+
 
 
 
