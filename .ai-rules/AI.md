@@ -5,9 +5,9 @@
 `daily-expense` is a single-page personal expense tracking application. It lets authenticated users log expenses, categorize them, and review dashboard and analytics views over their own data.
 
 - Frontend stack: React 19, Vite 6, mixed TypeScript/JavaScript codebase (some files are `.tsx`/`.ts`, others still follow older JS-style patterns), React Router 7
-- UI stack: Tailwind CSS 4 (primary - all new components), React Bootstrap (legacy - being phased out gradually), Radix UI popover and tooltip (the old shadcn/ui sidebar parts were deleted on 2026-12-22), Lucide icons, Font Awesome
+- UI stack: Tailwind CSS 4 (all UI), Radix UI popover and tooltip, Lucide icons. React Bootstrap, Nivo, Day.js and Font Awesome are gone (the old `src/legacy` pages were deleted on 2026-12-25)
 - Data and auth: Firebase Authentication, Firebase Realtime Database, Firebase Analytics
-- Charts and dates: Nivo charts, Day.js
+- Charts: small hand-made SVG charts in `src/components/charts/`; dates: helpers in `src/utils/period.ts`
 - Local runtime: Node.js, npm, Docker / Docker Compose
 
 ## Key Integrations
@@ -29,7 +29,7 @@ This repo is a frontend-only app. There is no Laravel, Express, or separate back
 - App shell and navigation live in `src/layout/`.
 - Utility helpers and constants live in `src/utils/` and `src/lib/`.
 - Static assets live in `src/assets/`.
-- CSS modules and shared styles live in `src/styles/`, `src/App.css`, and `src/index.css`.
+- Shared styles and theme colors live in `src/index.css`.
 
 ## Data Structure (Firebase Realtime Database)
 
@@ -38,7 +38,9 @@ The database is scoped per authenticated user. Current paths visible in code:
 - `/expenses/users/{uid}/daily-expenses/{YYYY-MM-DD}/{expenseId}` - individual expense records grouped by day
 - `/expenses/users/{uid}/income/{YYYY-MM}/{incomeId}` - income records grouped by month
 - `/expenses/users/{uid}/preferences/maskAmounts` and `.../maskOnOpen` - "Hide amounts" now, and hide on every open (booleans)
-- `/expenses/users/{uid}/preferences/limits` - spending limits: `show` (the "Show on Home" switch) and `months/{YYYY-MM}/{usd|khr|mmk}/{day|month}` = `{ v, once? }` (see DECISIONS, "Spending limits per month"; Firebase keys cannot hold "$", so currencies use codes)
+- `/expenses/users/{uid}/preferences/limits` - spending limits: `show` (the "Show on Home" switch) and `months/{YYYY-MM}/{currency code in lower case, e.g. usd}/{day|month}` = `{ v, once? }` (see DECISIONS, "Spending limits per month")
+- `/expenses/users/{uid}/preferences/currencies` - the user's currencies, 1 to 3 codes in lower case and in order, e.g. `["usd", "khr", "mmk"]` (see DECISIONS, "Choose currencies")
+- An expense's or income's `currency` is an ISO code (`"USD"`, `"THB"` …). Records from before 2026-12-25 hold `"$"`, `"៛"` or `"Ks"`; always read it through `currencyCode()` in `src/utils/money.ts`, never compare the raw value
 
 Each expense record currently contains:
 
@@ -72,9 +74,7 @@ Do not invent or assume database paths beyond what is visible in existing code. 
 - Existing route, utility, and style naming is mixed; preserve nearby conventions when editing.
 - Path alias `@` maps to `src` and should be preferred where the file already uses it.
 - Keep components focused and local to the page unless the code is clearly reusable.
-- All new components must be written with Tailwind CSS only - do not use React Bootstrap for any new code.
-- Existing Bootstrap components are being phased out gradually - only migrate a Bootstrap component to Tailwind if it is within the scope of the current task.
-- Do not rewrite Bootstrap components to Tailwind speculatively or as a "while I'm at it" improvement.
+- All components are written with Tailwind CSS only. Do not add React Bootstrap or another UI kit.
 - Favor small, explicit state and effect logic over broad refactors.
 - Every React component must have a JSDoc comment directly above it describing what it renders and its purpose.
 - Every function and method must have a JSDoc comment describing what it does, its parameters, and its return value.
@@ -166,8 +166,7 @@ Owner-agreed exception (2026-12-24): a bug report phrased as a question ("why is
 - Do not change Firebase project IDs, database URLs, or auth configuration without asking.
 - Do not switch authentication flow away from Firebase Google popup without asking.
 - Do not introduce a backend, ORM, or server API layer as part of routine frontend changes.
-- Do not use React Bootstrap for any new components - use Tailwind CSS instead.
-- Do not rewrite React Bootstrap or shadcn/ui usage wholesale outside the scope of the current task.
+- Do not add React Bootstrap or another UI kit - use Tailwind CSS.
 - Do not rename large groups of files to enforce naming purity.
 - Do not change the dev port without updating both Vite config and `docker-compose.yml`.
 
@@ -181,7 +180,6 @@ Owner-agreed exception (2026-12-24): a bug report phrased as a question ("why is
 - The repo is partially modernized: it uses TypeScript/Vite configuration, but several app files still follow older JS-style patterns. That mixed state is intentional enough that bulk normalization is risky.
 - Firebase is the source of truth for both auth and app data, so many features are coupled directly to frontend state and Firebase reads/writes.
 - There are existing shared category and date helper utilities in `src/utils/`; use those before inventing alternate business logic.
-- The project includes both React Bootstrap styling and newer utility/component patterns. Consistency matters less than avoiding unnecessary churn.
 - Docker support is for local development convenience, not proof of a production container deployment pipeline.
 
 ## Tooltips
@@ -190,7 +188,7 @@ Owner-agreed exception (2026-12-24): a bug report phrased as a question ("why is
 
 ## Type check
 
-- Run `npm run typecheck` before each commit; it must show no errors. `src/legacy` is left out (old reference code).
+- Run `npm run typecheck` before each commit; it must show no errors.
 
 ## Short messages (toasts)
 

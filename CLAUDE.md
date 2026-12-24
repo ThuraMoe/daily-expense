@@ -53,7 +53,7 @@ PRDs and task lists are saved to `.ai-rules/tasks/`.
 
 - Stack: React 19, Vite 6, TypeScript, Tailwind CSS 4, Firebase Auth + Realtime Database, React Router 7
 - Dev server: `npm run dev` on port `43177`
-- All new UI: Tailwind CSS only — no React Bootstrap
+- All UI: Tailwind CSS only — no React Bootstrap or other UI kit
 - No automated tests, no backend, no service layer
 - See `.ai-rules/AI.md` for full coding conventions
 - UI redesign (TASK-023): design reference in `.ai-rules/design/` (start with `design-spec.md`); PRD and task list in `.ai-rules/tasks/`

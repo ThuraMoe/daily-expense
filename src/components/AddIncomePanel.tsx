@@ -8,7 +8,8 @@ import { usePanels, type IncomeRecord } from "@/context/PanelContext";
 import { app } from "@/firebaseConfig";
 import DatePicker from "@/components/DatePicker";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { CURRENCIES, formatMoney, formatTotals, getLastCurrency, saveLastCurrency, sumByCurrency } from "@/utils/money";
+import CurrencySwitch from "@/components/CurrencySwitch";
+import { currencyCode, formatMoney, formatTotals, getLastCurrency, saveLastCurrency, sumByCurrency } from "@/utils/money";
 import { formatDay, shiftDay, todayKey } from "@/utils/period";
 
 /** Quick picks for the source field. */
@@ -26,7 +27,7 @@ interface AddIncomePanelProps {
  *
  * Add/edit income panel in the same pattern as the add expense panel: full-screen
  * sheet on phone, right-side panel on web. Date row (‹ date ›) with a date picker,
- * amount with a $ / ៛ / Ks switch (remembers the last currency), source with quick
+ * amount with a switch of the user's currencies (remembers the last one), source with quick
  * picks, a hidden "+ Note", and "Add income" (Enter). After each add the panel
  * stays open and lists what was added; × on a row deletes it. Edit mode can also
  * delete the record; a month change moves the record to the new month.
@@ -42,7 +43,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
 
   const [date, setDate] = useState(isEdit ? income.date : todayKey());
   const [amount, setAmount] = useState(isEdit ? String(income.amount) : "");
-  const [currency, setCurrency] = useState(isEdit ? income.currency || "$" : getLastCurrency());
+  const [currency, setCurrency] = useState(isEdit ? currencyCode(income.currency) : getLastCurrency());
   const [source, setSource] = useState(isEdit ? income.source : "");
   const [note, setNote] = useState(isEdit ? income.note ?? "" : "");
   const [showNote, setShowNote] = useState(isEdit && !!income.note);
@@ -208,22 +209,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
                 amountError ? "border-warn" : "border-good"
               }`}
             >
-              <div role="radiogroup" aria-label="Currency" className="flex gap-0.5 rounded-[13px] bg-panel p-[3px]">
-                {CURRENCIES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={currency === c}
-                    onClick={() => setCurrency(c)}
-                    className={`h-[38px] w-10 rounded-[10px] text-[15px] font-bold ${
-                      currency === c ? "bg-inverse text-inverse-foreground" : "text-foreground"
-                    }`}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
+              <CurrencySwitch value={currency} onChange={setCurrency} />
               <input
                 ref={amountRef}
                 aria-label="Amount"

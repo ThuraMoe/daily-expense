@@ -39,6 +39,8 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 ## React Bootstrap is being replaced with Tailwind CSS (gradual migration)
 
+**Done (2026-12-25):** every page is Tailwind now; the old `src/legacy` pages (React Bootstrap, Nivo) were deleted on the owner's request. The rules below are history.
+
 **Decision:** The project is migrating from React Bootstrap to Tailwind CSS 4. The migration is gradual - new components are written in Tailwind only, and existing Bootstrap components are converted when they are touched as part of a task.
 
 **Why:** Tailwind gives more control over styling, reduces bundle size from Bootstrap, and aligns better with the shadcn/ui components already in use.
@@ -179,6 +181,21 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 **Why:** Personal project, solo developer, moving fast. The cost of maintaining tests outweighs the benefit at this stage.
 
 **Do not:** Generate test files, install testing libraries, or scaffold test configs unless explicitly asked.
+
+## Choose currencies (owner decision, 2026-12-25, TASK-026)
+
+**Decision:** The user picks their currencies on Me → Currencies from every currency the browser knows (about 160, searchable, popular ones first), **up to 3 at a time**, in order (the first is shown first on Home and is the default in Add expense). A new user is asked once ("Which currencies do you use?") with the device region's currency already picked. Someone who already had expenses keeps $, ៛, Ks without being asked.
+
+**Why:** Most people use one currency, travellers two, and three covers cases like the owner's ($, ៛, Ks). More than three makes the card stack, the Add expense switch and the totals hard to read.
+
+**How:**
+- Records store an ISO code (`USD`, `THB` …). Old records with `$`, `៛`, `Ks` are read as `USD`, `KHR`, `MMK` by `currencyCode()`; nothing is rewritten.
+- Signs and decimals come from the browser (`Intl`), except `$`, `៛`, `Ks`, which stay as the app always showed them (៛ and Ks show decimals only when the amount has them). A sign several currencies share (`$`, `¥`, `£`) stays bare for the best-known one; others get their longer sign (`A$`) or code (`SGD`).
+- Removing a currency deletes nothing. Wherever a period has money in a removed currency, it still shows (its own card on Home, a tile in History, an option in Compare, the switch when editing such an expense).
+- With one currency: one full-width card, no dots, no swipe hint, and Add expense shows the sign only (no switch).
+- No exchange rates: currencies are never added together.
+
+---
 
 ---
 

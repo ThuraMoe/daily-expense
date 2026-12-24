@@ -22,9 +22,12 @@ import YearPicker from "@/components/DateFilter/YearPicker";
 import RangePicker from "@/components/DateFilter/RangePicker";
 import SwipeRow from "./SwipeRow";
 import { getCategoryMeta } from "@/utils/CategoryConfig";
+import { useCurrencies } from "@/context/CurrencyContext";
 import {
-  CURRENCIES,
   compareTotals,
+  currencyCode,
+  currencyName,
+  shownCurrencies,
   divideTotals,
   formatMoney,
   formatTotals,
@@ -194,15 +197,23 @@ function toDateFilter(p: Period): DateFilter {
 /**
  * bigCurrency
  *
- * The currency shown large on the blue card: "$", or the first used one when "$" is zero.
+ * The currency shown large on the blue card: the user's first currency, or the first
+ * one with spending when that is zero.
  *
  * @param {CurrencyTotals} t - Totals.
- * @returns {string} A currency symbol.
+ * @returns {string} A currency code.
  */
 function bigCurrency(t: CurrencyTotals): string {
-  if (t["$"] > 0) return "$";
-  return CURRENCIES.find((c) => t[c] > 0) ?? "$";
+  const list = shownCurrencies(t);
+  return list.find((c) => (t[c] ?? 0) > 0) ?? list[0];
 }
+
+/** Web summary grid by the number of small tiles (other currencies + Top category + Avg per day). */
+const SUMMARY_GRID: Record<number, { grid: string; span: string }> = {
+  2: { grid: "md:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr]", span: "md:col-span-2" },
+  3: { grid: "md:grid-cols-3 xl:grid-cols-[1.3fr_1fr_1fr_1fr]", span: "md:col-span-3" },
+  4: { grid: "md:grid-cols-4 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]", span: "md:col-span-4" },
+};
 
 /**
  * History
@@ -225,6 +236,7 @@ function bigCurrency(t: CurrencyTotals): string {
 const History = () => {
   const { masked } = useMask();
   const { limitFor } = useLimits();
+  const { currencies } = useCurrencies();
   const toast = useToast();
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const { openEditExpense, newExpenseIds } = usePanels();
@@ -303,8 +315,9 @@ const History = () => {
     );
   }, [expenses, q]);
 
-  const totals = useMemo(() => sumByCurrency(searched), [searched]);
-  const byCategory = useMemo(() => sumByCategoryAndCurrency(searched), [searched]);
+  // `currencies` is a dependency: totals always hold every chosen currency.
+  const totals = useMemo(() => sumByCurrency(searched), [searched, currencies]);
+  const byCategory = useMemo(() => sumByCategoryAndCurrency(searched), [searched, currencies]);
   const categories = useMemo(
     () =>
       Object.entries(byCategory)
@@ -326,7 +339,9 @@ const History = () => {
   const days = daysForAverage(toDateFilter(period));
   const avg = days ? divideTotals(totals, days) : null;
   const big = bigCurrency(totals);
-  const otherCurrencies = CURRENCIES.filter((c) => c !== big && totals[c] > 0);
+  const otherCurrencies = shownCurrencies(totals).filter((c) => c !== big && (totals[c] ?? 0) > 0);
+  // Web: a tile for every other currency (chosen, or with spending), even at 0.
+  const otherTiles = shownCurrencies(totals).filter((c) => c !== big);
   const countedItems = searched.filter((e) => e.active !== false).length;
 
   // Groups: by day, or by month in Year view. Newest first.
@@ -548,7 +563,7 @@ const History = () => {
   // one, for each currency that has one (all counted expenses, whatever the search).
   const limitKind = period.mode === "day" ? "day" : period.mode === "month" ? "month" : null;
   const limitRows = limitKind
-    ? CURRENCIES.flatMap((c) => {
+    ? shownCurrencies(totals).flatMap((c) => {
         const l = limitFor(c, period.start.slice(0, 7))[limitKind];
         return l ? [{ c, l }] : [];
       })
@@ -570,15 +585,19 @@ const History = () => {
   );
 
   const summaryWeb = (
-    <div className="hidden gap-3.5 md:grid md:grid-cols-4 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
-      <div className="flex flex-col rounded-[26px] bg-money md:col-span-4 xl:col-span-1 px-[22px] py-[18px] text-white">
+    <div className={`hidden gap-3.5 md:grid ${(SUMMARY_GRID[otherTiles.length + 2] ?? SUMMARY_GRID[4]).grid}`}>
+      <div
+        className={`flex flex-col rounded-[26px] bg-money xl:col-span-1 px-[22px] py-[18px] text-white ${(SUMMARY_GRID[otherTiles.length + 2] ?? SUMMARY_GRID[4]).span}`}
+      >
         <span className="text-sm opacity-90">{spentLabel}</span>
-        <MaskedAmount className="text-[34px] font-bold">{formatMoney(totals[big], big)}</MaskedAmount>
+        <MaskedAmount className="text-[34px] font-bold">{formatMoney(totals[big] ?? 0, big)}</MaskedAmount>
         {limitBars && <div className="mt-auto pt-3">{limitBars}</div>}
       </div>
       {[
-        { label: "Riel", value: <MaskedAmount>{formatMoney(totals["៛"], "៛")}</MaskedAmount> },
-        { label: "Kyat", value: <MaskedAmount>{formatMoney(totals["Ks"], "Ks")}</MaskedAmount> },
+        ...otherTiles.slice(0, 2).map((c) => ({
+          label: currencyName(c),
+          value: <MaskedAmount>{formatMoney(totals[c] ?? 0, c)}</MaskedAmount>,
+        })),
         { label: "Top category", value: topCategory },
         {
           label: "Avg per day",
@@ -598,7 +617,7 @@ const History = () => {
               }
             >
               <span>
-                <MaskedAmount>{formatMoney(avg[big], big)}</MaskedAmount>
+                <MaskedAmount>{formatMoney(avg[big] ?? 0, big)}</MaskedAmount>
               </span>
             </Tip>
           ) : (
@@ -619,7 +638,7 @@ const History = () => {
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="text-[13px] opacity-90">{spentLabel}</span>
-          <MaskedAmount className="truncate text-[30px] font-bold">{formatMoney(totals[big], big)}</MaskedAmount>
+          <MaskedAmount className="truncate text-[30px] font-bold">{formatMoney(totals[big] ?? 0, big)}</MaskedAmount>
         </div>
         <div className="flex flex-col items-end gap-1 text-[13px] font-semibold">
           {otherCurrencies.map((c) => (
@@ -723,7 +742,7 @@ const History = () => {
           </span>
           {tag(e)}
           <MaskedAmount className="w-[96px] flex-none text-right text-[17px] font-bold lg:w-[120px]">
-            {formatMoney(Number(e.amount), e.currency || "$")}
+            {formatMoney(Number(e.amount), currencyCode(e.currency))}
           </MaskedAmount>
         </div>
         {actionButton(`Edit ${e.name}`, () => openEditExpense(e), <Pencil size={17} strokeWidth={1.8} />)}
@@ -759,7 +778,7 @@ const History = () => {
               )}
             </span>
             {tag(e)}
-            <MaskedAmount className="text-[15px] font-bold">{formatMoney(Number(e.amount), e.currency || "$")}</MaskedAmount>
+            <MaskedAmount className="text-[15px] font-bold">{formatMoney(Number(e.amount), currencyCode(e.currency))}</MaskedAmount>
           </div>
         </SwipeRow>
       </div>
@@ -876,7 +895,7 @@ const History = () => {
           deleting && (
             <>
               <strong className="text-foreground">{deleting.name}</strong> ·{" "}
-              <MaskedAmount>{formatMoney(Number(deleting.amount), deleting.currency || "$")}</MaskedAmount> on{" "}
+              <MaskedAmount>{formatMoney(Number(deleting.amount), currencyCode(deleting.currency))}</MaskedAmount> on{" "}
               {formatDay(deleting.date, "medium")}.
               This cannot be undone.
             </>

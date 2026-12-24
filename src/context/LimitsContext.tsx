@@ -4,6 +4,7 @@ import { getDatabase, onValue, ref, set, update } from "firebase/database";
 import { app } from "@/firebaseConfig";
 import { useAuth } from "@/context/AuthContext";
 import { todayKey } from "@/utils/period";
+import { LEGACY_CURRENCIES, currencyCode } from "@/utils/money";
 
 /** "day" = a daily limit, "month" = a monthly limit. */
 export type LimitKind = "day" | "month";
@@ -55,8 +56,8 @@ interface LimitsValue {
   setShow: (show: boolean) => void;
 }
 
-// Firebase keys cannot hold "$", so each currency is saved under a plain code.
-const KEY: Record<string, string> = { $: "usd", "៛": "khr", Ks: "mmk" };
+// Each currency is saved under its code in lower case ("usd", "thb" …).
+const keyOf = (currency: string) => currencyCode(currency).toLowerCase();
 
 // Limits from before they were set per month (one value for every month) were all
 // made in December 2026, the month the feature started; they become that month's.
@@ -154,7 +155,7 @@ export const LimitsProvider = ({ children }: { children: ReactNode }) => {
         setShowState(v.show === true);
         // Move limits saved before months existed into December 2026 (once).
         const legacy: Record<string, unknown> = {};
-        for (const code of Object.values(KEY)) {
+        for (const code of LEGACY_CURRENCIES.map(keyOf)) {
           const c = v[code] as { day?: unknown; month?: unknown } | undefined;
           if (!c) continue;
           legacy[code] = null;
@@ -174,7 +175,7 @@ export const LimitsProvider = ({ children }: { children: ReactNode }) => {
   }, [currentUser]);
 
   const resolve = (currency: string, kind: LimitKind, month: string) =>
-    KEY[currency] ? resolveEntry(entries, KEY[currency], kind, month) : { from: null, own: false };
+    resolveEntry(entries, keyOf(currency), kind, month);
 
   const limitFor = (currency: string, month: string): CurrencyLimit => {
     if (!show) return {};
@@ -184,8 +185,8 @@ export const LimitsProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const setLimit = (currency: string, kind: LimitKind, month: string, value: number | null) => {
-    const code = KEY[currency];
-    if (!base || !code) return;
+    const code = keyOf(currency);
+    if (!base) return;
     const entry: LimitEntry | null =
       value === null || !Number.isFinite(value) || value < 0
         ? null

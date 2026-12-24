@@ -16,7 +16,7 @@ import {
   getShortcutLetter,
 } from "@/utils/CategoryConfig";
 import {
-  CURRENCIES,
+  currencyCode,
   formatMoney,
   formatTotals,
   getLastCurrency,
@@ -25,6 +25,7 @@ import {
 } from "@/utils/money";
 import { formatDay, shiftDay, todayKey } from "@/utils/period";
 import Tip from "@/components/Tip";
+import CurrencySwitch from "@/components/CurrencySwitch";
 import { useSwipe } from "@/hooks/useSwipe";
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG);
@@ -39,45 +40,12 @@ interface AddExpensePanelProps {
 }
 
 /**
- * CurrencySwitch
- *
- * Segmented $ / ៛ / Ks switch; the selected currency is shown in inverse colors.
- *
- * @param {string} value - Selected currency.
- * @param {(c: string) => void} onChange - Called with the new currency.
- */
-const CurrencySwitch = ({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (c: string) => void;
-}) => (
-  <div role="radiogroup" aria-label="Currency" className="flex gap-0.5 rounded-[13px] bg-panel p-[3px]">
-    {CURRENCIES.map((c) => (
-      <button
-        key={c}
-        type="button"
-        role="radio"
-        aria-checked={value === c}
-        onClick={() => onChange(c)}
-        className={`w-10 rounded-[10px] text-[15px] font-bold transition-colors h-[38px] ${
-          value === c ? "bg-inverse text-inverse-foreground" : "text-foreground"
-        }`}
-      >
-        {c}
-      </button>
-    ))}
-  </div>
-);
-
-/**
  * AddExpensePanel
  *
  * The one add/edit expense panel. Phone: full-screen sheet. Web: panel on the
  * right with the page still visible. Has a date row (‹ date ›, swipe it on phone)
- * with a date picker (any date change puts the cursor back in Amount), a large amount box with a $ / ៛ / Ks switch (remembers the last
- * currency; typing two digits after the point moves the cursor to Name), an optional name (empty = category name), a hidden "+ Note",
+ * with a date picker (any date change puts the cursor back in Amount), a large amount box with a switch of the user's currencies
+ * (just the sign when there is one; remembers the last currency; typing two digits after the point moves the cursor to Name), an optional name (empty = category name), a hidden "+ Note",
  * 13 category chips with Ctrl+letter shortcuts, and "Add to <date>" (Enter).
  * Below the form it lists every expense already on the chosen date (live, and it
  * follows the date arrows and picker); ones added in this panel are marked "Just
@@ -98,7 +66,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
 
   const [date, setDate] = useState(isEdit ? expense.date : initialDate ?? todayKey());
   const [amount, setAmount] = useState(isEdit ? String(expense.amount) : "");
-  const [currency, setCurrency] = useState(isEdit ? expense.currency || "$" : getLastCurrency());
+  const [currency, setCurrency] = useState(isEdit ? currencyCode(expense.currency) : getLastCurrency());
   const [name, setName] = useState(isEdit && expense.name !== expense.category ? expense.name : "");
   const [note, setNote] = useState(isEdit ? expense.note ?? "" : "");
   const [showNote, setShowNote] = useState(isEdit && !!expense.note);
@@ -521,7 +489,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                           {isLatest ? "Just added" : off ? `${item.category} · not counted` : item.category}
                         </span>
                       </div>
-                      <span className="text-base font-bold">{formatMoney(Number(item.amount), item.currency || "$")}</span>
+                      <span className="text-base font-bold">{formatMoney(Number(item.amount), currencyCode(item.currency))}</span>
                       {isAdded ? (
                         <button
                           type="button"
