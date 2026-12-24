@@ -32,7 +32,8 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - **Monthly income vs expense view** - user can see each month's total income, total expense, and breakdown per category
 - **Month-by-month comparison** - user can compare two or more months side by side, showing per-category totals, total income, total expense, and money left
 - **Dark mode** - user can toggle between light and dark via a button in the app
-- **Bootstrap -> Tailwind migration** - gradual, component by component
+- **Bootstrap -> Tailwind migration** - done; the old pages were deleted on 2026-12-25
+- **Choose currencies (owner decision, 2026-12-25)** - any currency, up to 3 at a time, on Me → Currencies; a new user is asked once. No exchange rates: currencies are never added together
 - **UI redesign (TASK-023)** - new look in light, dark and auto; one Add expense button with a panel that stays open for a chosen date; History, Compare, Income and Me pages restyled; totals per currency. See `.ai-rules/tasks/prd-ui-redesign.md`
 - **Home-screen icon** - the web app can be installed on a phone or PC home screen (manifest + service worker)
 - **"No internet" screen** - without internet the app still opens and clearly says it needs the internet; it closes by itself when the connection is back
@@ -75,7 +76,7 @@ These are explicitly out of scope. The AI must not build or suggest any of these
 - Forecasting or predictions
 
 **UI**
-- Speculative Bootstrap -> Tailwind rewrites outside current task scope
+- Exchange rates or adding different currencies together
 
 **Infrastructure**
 - Data export

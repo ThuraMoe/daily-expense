@@ -20,8 +20,11 @@ import CategoryIcon from "@/components/CategoryIcon";
 import { Link } from "react-router-dom";
 import MonthRangePicker from "@/components/MonthRangePicker";
 import { formatMonth, todayKey } from "@/utils/period";
+import { useCurrencies } from "@/context/CurrencyContext";
 import {
-  CURRENCIES,
+  currencyName,
+  currencySymbol,
+  shownCurrencies,
   emptyTotals,
   formatMoney,
   orderedCurrencies,
@@ -213,16 +216,28 @@ const Money = ({ value, currency, className = "" }: { value: number; currency: s
 /**
  * CurrencySwitch
  *
- * The $ / ៛ / Ks switch above the page. The page shows one currency at a time;
- * currencies with no income or spending in the chosen months are greyed out.
+ * The currency switch above the page (the user's currencies, plus any other with data
+ * in the chosen months). The page shows one currency at a time; currencies with no
+ * income or spending in the chosen months are greyed out. Not shown with only one.
  *
  * @param {string} value - The chosen currency.
+ * @param {string[]} options - Currencies to offer.
  * @param {string[]} used - Currencies that have data.
  * @param {(c: string) => void} onChange - Called with the new currency.
  */
-const CurrencySwitch = ({ value, used, onChange }: { value: string; used: string[]; onChange: (c: string) => void }) => (
+const CurrencySwitch = ({
+  value,
+  options,
+  used,
+  onChange,
+}: {
+  value: string;
+  options: string[];
+  used: string[];
+  onChange: (c: string) => void;
+}) => (
   <div role="radiogroup" aria-label="Currency" className="flex gap-1 self-start rounded-[16px] bg-card p-1">
-    {CURRENCIES.map((c) => (
+    {options.map((c) => (
       <button
         key={c}
         type="button"
@@ -230,11 +245,12 @@ const CurrencySwitch = ({ value, used, onChange }: { value: string; used: string
         aria-checked={value === c}
         onClick={() => onChange(c)}
         disabled={!used.includes(c)}
+        aria-label={currencyName(c)}
         className={`h-[42px] min-w-[56px] rounded-[12px] px-3 text-[17px] font-bold transition-colors disabled:opacity-35 ${
           value === c ? "bg-inverse text-inverse-foreground" : "text-foreground"
         }`}
       >
-        {c}
+        {currencySymbol(c)}
       </button>
     ))}
   </div>
@@ -244,7 +260,7 @@ const CurrencySwitch = ({ value, used, onChange }: { value: string; used: string
  * Compare
  *
  * Month-by-month comparison page. The user picks up to twelve months (chips, and
- * "Add month" for one month or a range) and one currency ($ / ៛ / Ks; currencies are never added
+ * "Add month" for one month or a range) and one of the user's currencies (currencies are never added
  * together). A small table shows income, spent and money left per month, then the
  * total of all the chosen months, the monthly average (finished months with data
  * only) and the share of income saved. Then spending per category, each with its
@@ -264,7 +280,8 @@ const Compare = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [currency, setCurrency] = useState<string>("$");
+  const { currencies } = useCurrencies();
+  const [currency, setCurrency] = useState<string>(() => currencies[0]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -328,6 +345,7 @@ const Compare = () => {
   const used = usedCurrencies([...columns.map((c) => c.income), ...columns.map((c) => c.spent)]);
   const cur = used.includes(currency) ? currency : used[0] ?? currency;
   const hasData = used.length > 0;
+  const options = shownCurrencies(...columns.map((c) => c.income), ...columns.map((c) => c.spent));
 
   // Totals over all the chosen months, in the chosen currency.
   const sum = (list: number[]) => list.reduce((x, y) => x + y, 0);
@@ -611,7 +629,7 @@ const Compare = () => {
 
   const noCategories = (
     <section className="rounded-[28px] bg-card py-10 text-center text-[15px] text-muted-foreground md:rounded-[32px]">
-      No spending in {cur} in these months.
+      No spending in {currencySymbol(cur)} in these months.
     </section>
   );
 
@@ -634,7 +652,7 @@ const Compare = () => {
       ) : (
         !error && (
           <>
-            <CurrencySwitch value={cur} used={used} onChange={setCurrency} />
+            {options.length > 1 && <CurrencySwitch value={cur} options={options} used={used} onChange={setCurrency} />}
             {summary}
             {catRows.length === 0 ? (
               noCategories

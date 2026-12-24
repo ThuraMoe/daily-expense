@@ -3,7 +3,8 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { useLimits, type LimitKind } from "@/context/LimitsContext";
 import { useSwipe } from "@/hooks/useSwipe";
-import { CURRENCIES, formatMoney } from "@/utils/money";
+import { useCurrencies } from "@/context/CurrencyContext";
+import { currencyName, currencySymbol, formatMoney } from "@/utils/money";
 import { formatMonth, shiftMonth, todayKey } from "@/utils/period";
 
 interface LimitsSheetProps {
@@ -33,6 +34,7 @@ type Drafts = Record<string, Record<LimitKind, string>>;
  */
 const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
   const { show, resolve, setLimit, setShow } = useLimits();
+  const { currencies } = useCurrencies();
   const thisMonth = todayKey().slice(0, 7);
   const [month, setMonth] = useState(initialMonth ?? thisMonth);
   const [drafts, setDrafts] = useState<Drafts>({});
@@ -42,7 +44,7 @@ const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
   /** The month's own values, as box text ("" when the month has none). */
   const ownDrafts = (m: string): Drafts => {
     const next: Drafts = {};
-    for (const c of CURRENCIES) {
+    for (const c of currencies) {
       const own = (kind: LimitKind) => {
         const r = resolve(c, kind, m);
         return r.own ? String(r.value ?? 0) : "";
@@ -84,7 +86,7 @@ const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
   };
 
   const saveAll = () => {
-    for (const c of CURRENCIES) {
+    for (const c of currencies) {
       save(c, "day");
       save(c, "month");
     }
@@ -117,7 +119,7 @@ const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
   // Months the grey (carried) amounts come from, for the note under the boxes.
   const carriedFrom = [
     ...new Set(
-      CURRENCIES.flatMap((c) =>
+      currencies.flatMap((c) =>
         (["day", "month"] as const).flatMap((k) => {
           const r = resolve(c, k, month);
           return !r.own && r.value && r.from && !(drafts[c]?.[k] ?? "") ? [formatMonth(r.from, "short")] : [];
@@ -135,7 +137,7 @@ const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
     const placeholder = inherited && inherited.value ? formatMoney(inherited.value, c).replace(/\.00$/, "") : "No limit";
     return (
       <input
-        aria-label={`${kind === "day" ? "Daily" : "Monthly"} limit in ${c} for ${formatMonth(month)}`}
+        aria-label={`${kind === "day" ? "Daily" : "Monthly"} limit in ${currencySymbol(c)} for ${formatMonth(month)}`}
         inputMode="decimal"
         autoComplete="off"
         placeholder={placeholder}
@@ -209,13 +211,15 @@ const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
           </button>
         </div>
 
-        <div className="grid grid-cols-[44px_1fr_1fr] items-center gap-x-2.5 gap-y-2.5">
+        <div className="grid grid-cols-[minmax(32px,auto)_1fr_1fr] items-center gap-x-2.5 gap-y-2.5">
           <span />
           <span className="pr-1 text-right text-[13px] font-bold text-muted-foreground">A day</span>
           <span className="pr-1 text-right text-[13px] font-bold text-muted-foreground">A month</span>
-          {CURRENCIES.map((c) => (
+          {currencies.map((c) => (
             <div key={c} className="contents">
-              <span className="text-lg font-bold">{c}</span>
+              <span className="truncate text-lg font-bold" title={currencyName(c)}>
+                {currencySymbol(c)}
+              </span>
               {box(c, "day")}
               {box(c, "month")}
             </div>

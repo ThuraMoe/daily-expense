@@ -3,16 +3,13 @@ import { useRef, useState, type PointerEvent } from "react";
 import CardLimitBar from "@/components/LimitBar";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
-import { CURRENCIES, formatMoney, type CurrencyTotals } from "@/utils/money";
+import { currencyName, currencySymbol, formatMoney, type CurrencyTotals } from "@/utils/money";
 
-/** Full currency names shown on the front card. */
-const CURRENCY_NAMES: Record<string, string> = {
-  $: "US Dollar",
-  "៛": "Riel",
-  Ks: "Kyat",
-};
-
-/** Where each card sits in the stack: front, just behind, at the back (heights without a limit bar). */
+/**
+ * Where each card sits in the stack: front, just behind, at the back (heights without a
+ * limit bar). Cards beyond the third (a removed currency that still has money) wait
+ * hidden at the back.
+ */
 const WEB_SLOTS = [
   { left: 0, top: 0, height: 252 },
   { left: 75, top: 11, height: 230 },
@@ -33,6 +30,8 @@ const SWIPE_DISTANCE = 50;
 const BEHIND_BG = ["bg-money-behind-1", "bg-money-behind-2"];
 
 interface CurrencyCardsProps {
+  /** The cards, in deck order (the user's currencies, plus any other with money in the period). */
+  currencies: string[];
   /** Currency on the front card. */
   front: string;
   /** Called when the user brings another currency forward. */
@@ -59,7 +58,7 @@ interface CurrencyCardsProps {
  * @returns {string} e.g. "86,000".
  */
 function formatBare(amount: number, currency: string): string {
-  return formatMoney(amount, currency).replace(currency, "").trim();
+  return formatMoney(amount, currency).replace(currencySymbol(currency), "").trim();
 }
 
 /**
@@ -89,9 +88,9 @@ const CardFace = ({
   const left = income - spent;
   return (
     <>
-      <div className="flex justify-between text-[15px] font-semibold">
-        <span>{CURRENCY_NAMES[currency]}</span>
-        <span>{periodLabel}</span>
+      <div className="flex justify-between gap-3 text-[15px] font-semibold">
+        <span className="truncate">{currencyName(currency)}</span>
+        <span className="flex-none">{periodLabel}</span>
       </div>
       <div className="flex min-w-0 flex-col">
         <span className="text-[13px] font-semibold opacity-75">Spent</span>
@@ -129,28 +128,42 @@ const CardFace = ({
 /**
  * CurrencyCards
  *
- * The money card stack: one card per currency ($, ៛, Ks), the front card with the
- * other two stacked behind it to the right. Click (or tap) a card behind to bring
- * it forward; on phone, swipe left or right too. Cards slide to their new place.
- * Phone also shows page dots under the stack. A currency with a monthly limit shows
+ * The money card stack: one card per currency (the user's, up to 3), the front card
+ * with the others stacked behind it to the right. Click (or tap) a card behind to
+ * bring it forward; on phone, swipe left or right too. Cards slide to their new place.
+ * Phone also shows page dots under the stack. With one currency there is one card,
+ * full width, and no dots or swipe. A currency with a monthly limit shows
  * a thin limit bar on its card; tapping it opens the limits window.
  *
  * @param {CurrencyCardsProps} props
  */
-const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel, monthLimits, onLimitClick }: CurrencyCardsProps) => {
+const CurrencyCards = ({
+  currencies,
+  front,
+  onFrontChange,
+  spent,
+  income,
+  periodLabel,
+  monthLimits,
+  onLimitClick,
+}: CurrencyCardsProps) => {
   const isDesktop = useIsDesktop();
+  const n = currencies.length;
   // The whole stack grows while the front card shows a limit bar.
   const extra = monthLimits?.[front] ? LIMIT_EXTRA[isDesktop ? "web" : "phone"] : 0;
   const slots = (isDesktop ? WEB_SLOTS : PHONE_SLOTS).map((sl) => ({ ...sl, height: sl.height + extra }));
-  const frontIndex = Math.max(0, CURRENCIES.indexOf(front as (typeof CURRENCIES)[number]));
+  const frontIndex = Math.max(0, currencies.indexOf(front));
   // The cards behind, in deck order: next one first. The old front card goes to the back.
-  const behind = [1, 2].map((k) => CURRENCIES[(frontIndex + k) % CURRENCIES.length]);
+  const behind = Array.from({ length: n - 1 }, (_, k) => currencies[(frontIndex + k + 1) % n]);
+  // Each card leaves room on the right for the edges of the cards behind it.
+  const shown = Math.min(n, 3) - 1;
+  const width = isDesktop ? `min(440px, calc(100% - ${shown * 75}px))` : `calc(100% - ${shown * 24}px)`;
 
   // Swipe (phone): the front card follows the finger, then the deck moves on release.
   const [dragX, setDragX] = useState(0);
   const drag = useRef<{ x: number; y: number; lock?: "h" | "v" } | null>(null);
   const onPointerDown = (e: PointerEvent) => {
-    if (isDesktop) return;
+    if (isDesktop || n < 2) return;
     drag.current = { x: e.clientX, y: e.clientY };
   };
   const onPointerMove = (e: PointerEvent) => {
@@ -166,7 +179,7 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel, month
     drag.current = null;
     if (d?.lock === "h") {
       if (dragX <= -SWIPE_DISTANCE) onFrontChange(behind[0]);
-      else if (dragX >= SWIPE_DISTANCE) onFrontChange(behind[1]);
+      else if (dragX >= SWIPE_DISTANCE) onFrontChange(behind[behind.length - 1]);
     }
     setDragX(0);
   };
@@ -182,21 +195,24 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel, month
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       >
-        {CURRENCIES.map((c) => {
-          const slot = c === front ? 0 : behind.indexOf(c) + 1; // 0 = front, 1 = just behind, 2 = back
+        {currencies.map((c) => {
+          const order = c === front ? 0 : behind.indexOf(c) + 1; // 0 = front, 1 = just behind, 2 = back …
+          const slot = Math.min(order, 2);
           const isFront = slot === 0;
           const follow = isFront && dragging;
           return (
             <div
               key={c}
-              className={`group absolute w-[calc(100%-48px)] rounded-[28px] text-white ease-[cubic-bezier(0.22,1,0.36,1)] md:w-[min(440px,calc(100%-150px))] md:rounded-[30px] ${
+              className={`group absolute rounded-[28px] text-white ease-[cubic-bezier(0.22,1,0.36,1)] md:rounded-[30px] ${
                 follow ? "transition-none" : "transition-[left,top,height,transform,box-shadow] duration-500"
               } ${isFront ? "shadow-money" : "md:hover:-translate-y-0.5"}`}
               style={{
+                width,
                 left: slots[slot].left,
                 top: slots[slot].top,
                 height: slots[slot].height,
-                zIndex: 3 - slot,
+                zIndex: 10 - order,
+                visibility: order > 2 ? "hidden" : undefined,
                 transform: follow ? `translateX(${dragX}px) rotate(${dragX / 40}deg)` : undefined,
               }}
             >
@@ -215,8 +231,8 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel, month
               >
                 <CardFace
                   currency={c}
-                  spent={spent[c]}
-                  income={income[c]}
+                  spent={spent[c] ?? 0}
+                  income={income[c] ?? 0}
                   periodLabel={periodLabel}
                   compact={!isDesktop}
                   monthLimit={monthLimits?.[c]}
@@ -229,11 +245,11 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel, month
                 <button
                   type="button"
                   onClick={() => onFrontChange(c)}
-                  aria-label={`Show ${CURRENCY_NAMES[c]}`}
+                  aria-label={`Show ${currencyName(c)}`}
                   className="absolute inset-0 flex flex-col items-end justify-center gap-1 rounded-[inherit] pr-1.5 animate-in fade-in duration-300 md:px-[22px]"
                 >
-                  <span className="text-[15px] font-bold md:text-[22px]">{c}</span>
-                  <MaskedAmount className="hidden text-[13px] opacity-85 md:block">{formatBare(spent[c], c)}</MaskedAmount>
+                  <span className="text-[15px] font-bold md:text-[22px]">{currencySymbol(c)}</span>
+                  <MaskedAmount className="hidden text-[13px] opacity-85 md:block">{formatBare(spent[c] ?? 0, c)}</MaskedAmount>
                 </button>
               )}
             </div>
@@ -242,14 +258,15 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel, month
       </div>
 
       {/* Phone page dots */}
+      {n > 1 && (
       <div className="relative mt-3 flex justify-center gap-1.5 md:hidden" role="tablist" aria-label="Currency cards">
-        {CURRENCIES.map((c) => (
+        {currencies.map((c) => (
           <button
             key={c}
             type="button"
             role="tab"
             aria-selected={c === front}
-            aria-label={CURRENCY_NAMES[c]}
+            aria-label={currencyName(c)}
             onClick={() => onFrontChange(c)}
             className="flex h-6 items-center px-0.5"
           >
@@ -261,6 +278,7 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel, month
           </button>
         ))}
       </div>
+      )}
     </>
   );
 };

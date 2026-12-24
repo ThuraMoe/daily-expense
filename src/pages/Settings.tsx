@@ -10,9 +10,11 @@ import { auth } from "@/firebaseConfig";
 import TopBar from "@/layout/TopBar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import LimitsSheet from "@/components/LimitsSheet";
+import CurrenciesSheet from "@/components/CurrenciesSheet";
+import { useCurrencies } from "@/context/CurrencyContext";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useLimits } from "@/context/LimitsContext";
-import { CURRENCIES, formatMoney } from "@/utils/money";
+import { currencySymbol, formatMoney } from "@/utils/money";
 import { todayKey } from "@/utils/period";
 import { CATEGORY_SHORTCUTS } from "@/utils/CategoryConfig";
 import { canInstall, isInstalled, onInstallChange, promptInstall } from "@/utils/install";
@@ -132,12 +134,14 @@ const Settings = () => {
   }, [shortcutsOpen]);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [limitsOpen, setLimitsOpen] = useState(false);
+  const [currenciesOpen, setCurrenciesOpen] = useState(false);
+  const { currencies } = useCurrencies();
   const { show: limitsShown, hasAny, resolve } = useLimits();
 
   // Row summary for this month: the first currency with a limit, e.g. "$20 a day · $600 a month".
   const thisMonth = todayKey().slice(0, 7);
   const monthLimits = (c: string) => ({ day: resolve(c, "day", thisMonth).value, month: resolve(c, "month", thisMonth).value });
-  const limitCur = CURRENCIES.find((c) => monthLimits(c).day || monthLimits(c).month);
+  const limitCur = currencies.find((c) => monthLimits(c).day || monthLimits(c).month);
   const limitSummary = !hasAny ? (
     "Off"
   ) : !limitsShown ? (
@@ -188,6 +192,12 @@ const Settings = () => {
         </div>
 
         <Section title="Money">
+          <Row
+            label="Currencies"
+            value={currencies.map(currencySymbol).join(" · ")}
+            arrow
+            onClick={() => setCurrenciesOpen(true)}
+          />
           <Row label="Income" to="/income" arrow />
           <Row label="Spending limits" value={limitSummary} arrow onClick={() => setLimitsOpen(true)} />
           <Row label="Compare months" to="/compare" arrow />
@@ -292,6 +302,7 @@ const Settings = () => {
       )}
 
       <LimitsSheet open={limitsOpen} onClose={() => setLimitsOpen(false)} />
+      <CurrenciesSheet open={currenciesOpen} onClose={() => setCurrenciesOpen(false)} />
 
       <ConfirmDialog
         open={installHelp}

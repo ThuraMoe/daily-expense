@@ -26,8 +26,11 @@ import DatePicker from "@/components/DatePicker";
 import LineChart, { type LinePoint } from "@/components/charts/LineChart";
 import Donut, { type DonutSlice } from "@/components/charts/Donut";
 import CurrencyCards from "./CurrencyCards";
+import { useCurrencies } from "@/context/CurrencyContext";
 import {
-  CURRENCIES,
+  currencyCode,
+  currencySymbol,
+  shownCurrencies,
   formatMoney,
   formatTotals,
   sumByCategoryAndCurrency,
@@ -119,6 +122,7 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
 const Dashboard = () => {
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const { limitFor } = useLimits();
+  const { currencies } = useCurrencies();
   const toast = useToast();
   const [limitsOpen, setLimitsOpen] = useState(false);
   const { openAddExpense, openAddIncome, openEditExpense } = usePanels();
@@ -135,7 +139,8 @@ const Dashboard = () => {
     if (searchParams.has("month")) setSearchParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [front, setFront] = useState("$");
+  // The card the user brought forward (null = the first card).
+  const [frontPick, setFront] = useState<string | null>(null);
   const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
   const [todayItems, setTodayItems] = useState<ExpenseRecord[]>([]);
   const [income, setIncome] = useState<CurrencyTotals>(() => sumByCurrency([]));
@@ -246,9 +251,13 @@ const Dashboard = () => {
     };
   }, [currentUser, prev.start, prev.end, isRange]);
 
-  const spent = useMemo(() => sumByCurrency(expenses), [expenses]);
-  const byCategory = useMemo(() => sumByCategoryAndCurrency(expenses), [expenses]);
-  const todayTotals = useMemo(() => sumByCurrency(todayItems), [todayItems]);
+  // `currencies` is a dependency: totals always hold every chosen currency.
+  const spent = useMemo(() => sumByCurrency(expenses), [expenses, currencies]);
+  const byCategory = useMemo(() => sumByCategoryAndCurrency(expenses), [expenses, currencies]);
+  const todayTotals = useMemo(() => sumByCurrency(todayItems), [todayItems, currencies]);
+  // One card per chosen currency, plus a removed one that has money in this period.
+  const cards = shownCurrencies(spent, income);
+  const front = frontPick && cards.includes(frontPick) ? frontPick : cards[0];
 
   const monthShort = formatMonth(month, "short").split(" ")[0];
   const periodLabel = isCurrentMonth ? `${monthShort} 1 – ${uptoDay}` : periodName;
@@ -256,7 +265,7 @@ const Dashboard = () => {
   const prevLabel = isCurrentMonth ? `${prevShort} 1 – ${prev.endDay}` : formatMonth(prev.month, "name");
 
   const avgDays = daysForAverage({ mode: "monthly", month });
-  const avgPerDay = avgDays ? spent[front] / avgDays : null;
+  const avgPerDay = avgDays ? (spent[front] ?? 0) / avgDays : null;
   const daysLeft = isCurrentMonth ? monthDays - uptoDay : month > currentMonth() ? monthDays : 0;
 
   // Comparison with the previous month in the front currency.
@@ -274,7 +283,7 @@ const Dashboard = () => {
     const day: Record<string, number> = {};
     const mon: Record<string, number> = {};
     for (const e of expenses) {
-      if (e.active === false || (e.currency || "$") !== front) continue;
+      if (e.active === false || currencyCode(e.currency) !== front) continue;
       day[e.date] = (day[e.date] ?? 0) + Number(e.amount);
       const mk = e.date.slice(0, 7);
       mon[mk] = (mon[mk] ?? 0) + Number(e.amount);
@@ -318,7 +327,7 @@ const Dashboard = () => {
   const biggest = useMemo(
     () =>
       expenses
-        .filter((e) => e.active !== false && (e.currency || "$") === front && Number(e.amount) > 0)
+        .filter((e) => e.active !== false && currencyCode(e.currency) === front && Number(e.amount) > 0)
         .sort((a, b) => Number(b.amount) - Number(a.amount))
         .slice(0, 5),
     [expenses, front]
@@ -414,8 +423,12 @@ const Dashboard = () => {
         {isRange ? periodName : month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month, "name") : formatMonth(month)} spending
       </h2>
       <span className="flex flex-wrap items-baseline gap-x-3 text-[15px] text-muted-foreground">
-        <span className="md:hidden">Swipe cards for each currency</span>
-        <span className="hidden md:inline">Click a card behind to switch currency</span>
+        {cards.length > 1 && (
+          <>
+            <span className="md:hidden">Swipe cards for each currency</span>
+            <span className="hidden md:inline">Click a card behind to switch currency</span>
+          </>
+        )}
         {!isCurrentMonth && (
           <button
             type="button"
@@ -435,7 +448,7 @@ const Dashboard = () => {
   // Monthly limit of each currency, for the bar on its money card.
   const monthLimits = isRange
     ? {}
-    : Object.fromEntries(CURRENCIES.flatMap((c) => (limitFor(c, month).month ? [[c, limitFor(c, month).month]] : [])));
+    : Object.fromEntries(cards.flatMap((c) => (limitFor(c, month).month ? [[c, limitFor(c, month).month]] : [])));
   const dayLimit = isCurrentMonth ? limit.day : undefined;
   // Safe daily pace: what is left of the monthly limit (before today's spending),
   // spread over the days left including today.
@@ -574,7 +587,7 @@ const Dashboard = () => {
       <h2 className="text-[21px] font-bold md:text-[28px]">By category</h2>
       {slices.length === 0 ? (
         <p className="py-6 text-center text-[15px] text-muted-foreground">
-          No {front} spending in {formatMonth(month, "name")}.
+          No {currencySymbol(front)} spending in {formatMonth(month, "name")}.
         </p>
       ) : (
         <div className="flex flex-col-reverse items-center gap-5 sm:flex-row sm:justify-between sm:gap-4">
@@ -597,7 +610,7 @@ const Dashboard = () => {
       )}
       {donutTotal > 0 && (
         <span className="text-sm text-muted-foreground">
-          Total <MaskedAmount>{formatMoney(donutTotal, front)}</MaskedAmount> in {front}
+          Total <MaskedAmount>{formatMoney(donutTotal, front)}</MaskedAmount> in {currencySymbol(front)}
         </span>
       )}
     </Card>
@@ -640,7 +653,7 @@ const Dashboard = () => {
                     {off && <span className="text-xs font-bold text-muted-foreground">Not counted</span>}
                   </span>
                   <MaskedAmount className="text-right text-base font-bold md:w-[110px] md:text-[19px]">
-                    {formatMoney(Number(e.amount), e.currency || "$")}
+                    {formatMoney(Number(e.amount), currencyCode(e.currency))}
                   </MaskedAmount>
                 </button>
                 <div className="hidden gap-2 md:flex">
@@ -684,7 +697,7 @@ const Dashboard = () => {
       </div>
       {biggest.length === 0 ? (
         <p className="py-6 text-center text-[15px] text-muted-foreground">
-          No spending in {front} in {periodName}.
+          No spending in {currencySymbol(front)} in {periodName}.
         </p>
       ) : (
         <ul>
@@ -704,7 +717,7 @@ const Dashboard = () => {
                   </span>
                 </span>
                 <MaskedAmount className="text-right text-base font-bold md:text-[19px]">
-                  {formatMoney(Number(e.amount), e.currency || "$")}
+                  {formatMoney(Number(e.amount), currencyCode(e.currency))}
                 </MaskedAmount>
               </button>
             </li>
@@ -757,6 +770,7 @@ const Dashboard = () => {
           <div className="flex flex-col gap-3.5 md:hidden">
             {heading}
             <CurrencyCards
+              currencies={cards}
               front={front}
               onFrontChange={setFront}
               spent={spent}
@@ -776,6 +790,7 @@ const Dashboard = () => {
             <div className="flex min-w-0 flex-col gap-5">
               {heading}
               <CurrencyCards
+                currencies={cards}
                 front={front}
                 onFrontChange={setFront}
                 spent={spent}
