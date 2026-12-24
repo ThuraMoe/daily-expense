@@ -5,7 +5,7 @@
 `daily-expense` is a single-page personal expense tracking application. It lets authenticated users log expenses, categorize them, and review dashboard and analytics views over their own data.
 
 - Frontend stack: React 19, Vite 6, mixed TypeScript/JavaScript codebase (some files are `.tsx`/`.ts`, others still follow older JS-style patterns), React Router 7
-- UI stack: Tailwind CSS 4 (primary - all new components), React Bootstrap (legacy - being phased out gradually), Radix UI popover (the old shadcn/ui sidebar parts were deleted on 2026-12-22), Lucide icons, Font Awesome
+- UI stack: Tailwind CSS 4 (primary - all new components), React Bootstrap (legacy - being phased out gradually), Radix UI popover and tooltip (the old shadcn/ui sidebar parts were deleted on 2026-12-22), Lucide icons, Font Awesome
 - Data and auth: Firebase Authentication, Firebase Realtime Database, Firebase Analytics
 - Charts and dates: Nivo charts, Day.js
 - Local runtime: Node.js, npm, Docker / Docker Compose
@@ -36,6 +36,9 @@ This repo is a frontend-only app. There is no Laravel, Express, or separate back
 The database is scoped per authenticated user. Current paths visible in code:
 
 - `/expenses/users/{uid}/daily-expenses/{YYYY-MM-DD}/{expenseId}` - individual expense records grouped by day
+- `/expenses/users/{uid}/income/{YYYY-MM}/{incomeId}` - income records grouped by month
+- `/expenses/users/{uid}/preferences/maskAmounts` and `.../maskOnOpen` - "Hide amounts" now, and hide on every open (booleans)
+- `/expenses/users/{uid}/preferences/limits` - spending limits: `show` (the "Show on Home" switch) and `months/{YYYY-MM}/{usd|khr|mmk}/{day|month}` = `{ v, once? }` (see DECISIONS, "Spending limits per month"; Firebase keys cannot hold "$", so currencies use codes)
 
 Each expense record currently contains:
 
@@ -143,6 +146,8 @@ The AI must never:
 - Make "while I'm at it" improvements without asking first
 
 If the AI is unsure whether a change is in scope, it must ask - not assume.
+
+Owner-agreed exception (2026-12-24): a bug report phrased as a question ("why is X …?", usually with a screenshot) may be fixed straight away, without a plan first. After the fix the AI must say plainly why it happened and what was changed. Anything beyond that bug (a related cleanup, a second bug found on the way, a new look or wording) is still proposed first, or at least named clearly in the reply if it was needed to make the fix work. Never run a formatter (such as Prettier) over whole files; the project does not use one.
 
 ## Workflow Rules
 

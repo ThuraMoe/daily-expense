@@ -36,7 +36,7 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - **UI redesign (TASK-023)** - new look in light, dark and auto; one Add expense button with a panel that stays open for a chosen date; History, Compare, Income and Me pages restyled; totals per currency. See `.ai-rules/tasks/prd-ui-redesign.md`
 - **Home-screen icon** - the web app can be installed on a phone or PC home screen (manifest + service worker)
 - **"No internet" screen** - without internet the app still opens and clearly says it needs the internet; it closes by itself when the connection is back
-- **Spending limits (owner decision, 2026-12-24)** - optional daily and monthly limit per currency, set on Me. With "Show on Home" on, Home shows Today and This month against them plus a "Safe daily pace", and History shows the day or month against them. It only shows the numbers: nothing is blocked, and there are no reminders, budget categories or forecasts
+- **Spending limits (owner decision, 2026-12-24)** - optional daily and monthly limit per currency, set per month on Me (a limit set for this month or later carries on until a later month sets its own; a limit set for a finished month counts for that month only). With "Show on Home" on, the money card shows a thin monthly limit bar, the Today tile shows today against the daily limit, and Days left shows a "Safe daily pace"; History shows the day or month against them inside its summary card. It only shows the numbers: nothing is blocked, and there are no reminders, budget categories or forecasts
 
 ---
 
