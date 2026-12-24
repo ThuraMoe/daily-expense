@@ -369,7 +369,7 @@ The AI must not reuse old code unless the human explicitly says so.
 ## Phase 10 - Spending limits
 
 ### TASK-024 - Daily and monthly spending limits
-**Status:** `IN_PROGRESS` (built on `new-ui`; waiting for the owner's check and merge)
+**Status:** `DONE` (merged into `main` on 2026-12-24)
 **Description:** Optional daily and monthly spending limit per currency. Shows progress only; not a budget system.
 **Steps:**
 - [x] Save limits and a "Show on Home" switch in `preferences/limits` (switch off keeps the numbers)
@@ -378,7 +378,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Home (another month): that month against the monthly limit; nothing for a range
 - [x] History: Day view against the daily limit, Month view against the monthly limit
 - [x] Colours: blue under 80%, orange from 80%, red when over; amounts follow "Hide amounts"
-- [ ] Owner checks on phone and PC
+- [ ] Owner checks on phone and PC (on production)
 
 ---
 
