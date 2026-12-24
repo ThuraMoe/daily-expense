@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getDatabase, push, ref, remove, set, update } from "firebase/database";
+import { getDatabase, onValue, push, ref, remove, set, update } from "firebase/database";
 import type { User } from "firebase/auth";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -78,8 +78,11 @@ const CurrencySwitch = ({
  * picker, a large amount box with a $ / ៛ / Ks switch (remembers the last
  * currency), an optional name (empty = category name), a hidden "+ Note",
  * 13 category chips with Ctrl+letter shortcuts, and "Add to <date>" (Enter).
- * After each add the panel stays open and lists what was added for that date;
- * × on a row deletes it. Done / × close the panel and show History for that date.
+ * Below the form it lists every expense already on the chosen date (live, and it
+ * follows the date arrows and picker); ones added in this panel are marked "Just
+ * added" and have × to delete them at once (older ones are deleted in History).
+ * After each add the panel stays open. Done opens that date in History when it
+ * has expenses; × / Escape do so only after something was added.
  * Edit mode keeps the record's "active" value; a date change moves the record.
  *
  * Firebase path: /expenses/users/{uid}/daily-expenses/{YYYY-MM-DD}/{expenseId}
@@ -105,6 +108,8 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
   const [pickerOpen, setPickerOpen] = useState(false);
   // Expenses added while this panel has been open, newest first.
   const [added, setAdded] = useState<ExpenseRecord[]>([]);
+  // Every expense already saved on the chosen date (live; add mode only).
+  const [dayItems, setDayItems] = useState<ExpenseRecord[]>([]);
 
   const amountRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -118,6 +123,24 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
       document.body.style.overflow = prev;
     };
   }, []);
+
+  // Live list of the chosen date's expenses, so the panel shows what is already
+  // there (and follows the date arrows and the date picker).
+  useEffect(() => {
+    setDayItems([]);
+    if (isEdit || !currentUser) return;
+    return onValue(
+      ref(getDatabase(app), `expenses/users/${currentUser.uid}/daily-expenses/${date}`),
+      (snap) => {
+        const items: ExpenseRecord[] = [];
+        snap.forEach((child) => {
+          items.push({ ...(child.val() as Omit<ExpenseRecord, "id">), id: child.key as string, date });
+        });
+        setDayItems(items);
+      },
+      (err) => console.error("Failed to load the day's expenses:", err)
+    );
+  }, [isEdit, currentUser, date]);
 
   // Closes the panel; after adding, shows that date's full list in History.
   const handleClose = () => {
@@ -250,7 +273,13 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
     }
   };
 
-  const addedForDate = added.filter((a) => a.date === date);
+  // The chosen date's list, newest first: saved items plus any just added that the
+  // live list has not caught up with yet.
+  const addedIds = new Set(added.map((a) => a.id));
+  const dayList = [...dayItems, ...added.filter((a) => a.date === date && !dayItems.some((d) => d.id === a.id))].sort(
+    (a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0)
+  );
+  const latestAddedId = added.find((a) => a.date === date)?.id;
   const shortDate = formatDay(date, "short");
 
   return (
@@ -438,44 +467,51 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
               )}
           </button>
 
-          {/* Added to <date> */}
-          {!isEdit && addedForDate.length > 0 && (
+          {/* Everything on the chosen date (just added ones first, with × to undo) */}
+          {!isEdit && dayList.length > 0 && (
             <>
-              <div className="mt-1.5 flex items-baseline justify-between">
-                <span className="text-lg font-bold md:text-[15px]">Added to {shortDate}</span>
-                <span className="text-[15px] text-muted-foreground">
-                  {addedForDate.length} {addedForDate.length === 1 ? "item" : "items"} ·{" "}
-                  {formatTotals(sumByCurrency(addedForDate))}
+              <div className="mt-1.5 flex items-baseline justify-between gap-3">
+                <span className="text-lg font-bold md:text-[15px]">On {shortDate}</span>
+                <span className="truncate text-[15px] text-muted-foreground">
+                  {dayList.length} {dayList.length === 1 ? "item" : "items"} · {formatTotals(sumByCurrency(dayList))}
                 </span>
               </div>
-              <ul className="flex flex-col gap-1.5" aria-live="polite">
-                {addedForDate.map((item, i) => (
-                  <li
-                    key={item.id}
-                    className={`flex h-14 items-center gap-3 rounded-[18px] px-2.5 ${
-                      i === 0 ? "bg-highlight" : "bg-soft"
-                    }`}
-                  >
-                    <CategoryIcon category={item.category} size={38} />
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-base font-bold">{item.name}</span>
-                      <span
-                        className={`text-xs font-semibold ${i === 0 ? "text-link" : "text-muted-foreground"}`}
-                      >
-                        {i === 0 ? "Just added" : item.category}
-                      </span>
-                    </div>
-                    <span className="text-base font-bold">{formatMoney(item.amount, item.currency)}</span>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${item.name}`}
-                      onClick={() => handleRemoveAdded(item)}
-                      className="flex h-9 w-9 flex-none items-center justify-center rounded-full border-[1.5px] border-[#c9cad6] text-muted-foreground dark:border-[#3a3a4a]"
+              <ul className="flex flex-col gap-1.5" aria-live="polite" aria-label={`Expenses on ${shortDate}`}>
+                {dayList.map((item) => {
+                  const isLatest = item.id === latestAddedId;
+                  const isAdded = addedIds.has(item.id);
+                  const off = item.active === false;
+                  return (
+                    <li
+                      key={item.id}
+                      className={`flex h-14 items-center gap-3 rounded-[18px] px-2.5 ${isLatest ? "bg-highlight" : "bg-soft"} ${
+                        off ? "opacity-45" : ""
+                      }`}
                     >
-                      <X size={14} strokeWidth={2.2} />
-                    </button>
-                  </li>
-                ))}
+                      <CategoryIcon category={item.category} size={38} />
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-base font-bold">{item.name}</span>
+                        <span className={`truncate text-xs font-semibold ${isLatest ? "text-link" : "text-muted-foreground"}`}>
+                          {isLatest ? "Just added" : off ? `${item.category} · left out` : item.category}
+                        </span>
+                      </div>
+                      <span className="text-base font-bold">{formatMoney(Number(item.amount), item.currency || "$")}</span>
+                      {isAdded ? (
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => handleRemoveAdded(item)}
+                          className="flex h-9 w-9 flex-none items-center justify-center rounded-full border-[1.5px] border-[#c9cad6] text-muted-foreground dark:border-[#3a3a4a]"
+                        >
+                          <X size={14} strokeWidth={2.2} />
+                        </button>
+                      ) : (
+                        // Same width as the × so amounts line up; saved items are deleted in History.
+                        <span className="w-9 flex-none" aria-hidden="true" />
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}
@@ -487,10 +523,14 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
         {!isEdit && (
           <button
             type="button"
-            onClick={handleClose}
+            onClick={() => {
+              // With items on this date, Done opens that day in History.
+              closePanel();
+              if (dayList.length > 0) navigate(`/history?mode=day&date=${date}`);
+            }}
             className="mt-3 h-14 flex-none rounded-[20px] border-[1.5px] border-foreground text-[17px] font-bold"
           >
-            {added.length > 0 ? `Done · see all of ${shortDate}` : "Done"}
+            {dayList.length > 0 ? `Done · see all of ${shortDate}` : "Done"}
           </button>
         )}
       </div>

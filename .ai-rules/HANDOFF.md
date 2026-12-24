@@ -99,6 +99,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 31 | 2026-12-24 | Fixed all type errors (`npm run typecheck` is clean). Firebase Analytics stays. Merged into `main` | Pick the next task |
 | 32 | 2026-12-24 | PC Add expense: currency switch moved before the amount, so Tab goes Amount → Name. Merged into `main` | Next: plan spending limits (waiting for owner answers) |
 | 33 | 2026-12-24 | Spending limits (TASK-024): daily and monthly limit per currency on Me, shown on Home (Today, This month, Safe daily pace) and in History Day / Month views while "Show on Home" is on. Product scope updated. On `new-ui` only | Owner checks on staging; merge into `main` when asked |
+| 34 | 2026-12-24 | Add expense lists every expense already on the chosen date (follows the date arrows and picker); just-added ones keep ×. On `new-ui` only | Owner checks on staging; merge into `main` when asked |
 
 ---
 
