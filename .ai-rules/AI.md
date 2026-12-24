@@ -181,4 +181,4 @@ If the AI is unsure whether a change is in scope, it must ask - not assume.
 
 ## Tooltips
 
-- Use `<Tip label="…">` from `src/components/Tip.tsx` for hover tips. Never `title=` (the browser box does not match the design and shows hidden amounts).
+- Use `<Tip label="…">` from `src/components/Tip.tsx` for hover tips. Never `title=` (the browser box does not match the design and shows hidden amounts). The wrapped element needs a plain string `className`, not a function.

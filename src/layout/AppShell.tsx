@@ -80,13 +80,9 @@ const NavRail = () => {
             to={item.path}
             end={item.path === "/"}
             aria-label={item.note ? `${item.label} (${item.note})` : item.label}
-            className={({ isActive }) =>
-              `flex h-14 w-14 items-center justify-center rounded-[18px] transition-colors ${
-                isActive
-                  ? "bg-inverse text-inverse-foreground"
-                  : "text-foreground hover:bg-card"
-              }`
-            }
+            // A plain string (not a function): Tip's trigger merges className as text.
+            // NavLink marks the open page with aria-current="page".
+            className="flex h-14 w-14 items-center justify-center rounded-[18px] text-foreground transition-colors hover:bg-card aria-[current=page]:bg-inverse aria-[current=page]:text-inverse-foreground"
           >
             <item.icon size={24} strokeWidth={1.7} />
           </NavLink>
