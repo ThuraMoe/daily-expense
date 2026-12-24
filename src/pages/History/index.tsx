@@ -13,7 +13,7 @@ import MaskedAmount from "@/components/MaskedAmount";
 import { useMask } from "@/context/MaskContext";
 import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
-import LimitBar from "@/components/LimitBar";
+import CardLimitBar from "@/components/LimitBar";
 import CategoryIcon from "@/components/CategoryIcon";
 import DatePicker from "@/components/DatePicker";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -214,8 +214,9 @@ function bigCurrency(t: CurrencyTotals): string {
  * buttons; phone rows open the editor on tap and show the same actions on a
  * left swipe. Rows marked "Not counted" are faded; "Don't count" shows a message with Undo; rows added this session say "New".
  * The period and search text live in the URL so links can open a given day.
- * Spending limits (while "Show on Home" is on): Day view shows each currency against
- * its daily limit, Month view against its monthly limit (the limits of that month).
+ * Spending limits (while "Show on Home" is on): thin bars inside the blue summary
+ * card. Day view shows each currency against its daily limit, Month view against
+ * its monthly limit (the limits of that month).
  *
  * Firebase: one live key-range query on /expenses/users/{uid}/daily-expenses.
  *
@@ -543,11 +544,37 @@ const History = () => {
 
   const topCategory = categories[0]?.[0] ?? "–";
 
+  // Spending limits: day view against the daily limit, month view against the monthly
+  // one, for each currency that has one (all counted expenses, whatever the search).
+  const limitKind = period.mode === "day" ? "day" : period.mode === "month" ? "month" : null;
+  const limitRows = limitKind
+    ? CURRENCIES.flatMap((c) => {
+        const l = limitFor(c, period.start.slice(0, 7))[limitKind];
+        return l ? [{ c, l }] : [];
+      })
+    : [];
+  const periodSpent = sumByCurrency(expenses);
+  // The limit bars, inside the blue summary card.
+  const limitBars = limitRows.length > 0 && (
+    <div className="flex flex-col gap-2.5">
+      {limitRows.map(({ c, l }) => (
+        <CardLimitBar
+          key={c}
+          label={limitKind === "day" ? "Daily limit" : "Monthly limit"}
+          spent={periodSpent[c] ?? 0}
+          limit={l}
+          currency={c}
+        />
+      ))}
+    </div>
+  );
+
   const summaryWeb = (
     <div className="hidden gap-3.5 md:grid md:grid-cols-4 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
       <div className="flex flex-col rounded-[26px] bg-money md:col-span-4 xl:col-span-1 px-[22px] py-[18px] text-white">
         <span className="text-sm opacity-90">{spentLabel}</span>
         <MaskedAmount className="text-[34px] font-bold">{formatMoney(totals[big], big)}</MaskedAmount>
+        {limitBars && <div className="mt-auto pt-3">{limitBars}</div>}
       </div>
       {[
         { label: "Riel", value: <MaskedAmount>{formatMoney(totals["៛"], "៛")}</MaskedAmount> },
@@ -588,45 +615,24 @@ const History = () => {
   );
 
   const summaryPhone = (
-    <div className="flex items-center justify-between gap-3 rounded-[24px] bg-money px-[18px] py-3.5 text-white md:hidden">
-      <div className="flex min-w-0 flex-col">
-        <span className="text-[13px] opacity-90">{spentLabel}</span>
-        <MaskedAmount className="truncate text-[30px] font-bold">{formatMoney(totals[big], big)}</MaskedAmount>
+    <div className="flex flex-col gap-3 rounded-[24px] bg-money px-[18px] py-3.5 text-white md:hidden">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-[13px] opacity-90">{spentLabel}</span>
+          <MaskedAmount className="truncate text-[30px] font-bold">{formatMoney(totals[big], big)}</MaskedAmount>
+        </div>
+        <div className="flex flex-col items-end gap-1 text-[13px] font-semibold">
+          {otherCurrencies.map((c) => (
+            <MaskedAmount key={c} className="rounded-full bg-white/15 px-2.5 py-0.5">
+              {formatMoney(totals[c], c)}
+            </MaskedAmount>
+          ))}
+          <span className="opacity-90">
+            {countedItems} {countedItems === 1 ? "item" : "items"}
+          </span>
+        </div>
       </div>
-      <div className="flex flex-col items-end gap-1 text-[13px] font-semibold">
-        {otherCurrencies.map((c) => (
-          <MaskedAmount key={c} className="rounded-full bg-white/15 px-2.5 py-0.5">
-            {formatMoney(totals[c], c)}
-          </MaskedAmount>
-        ))}
-        <span className="opacity-90">
-          {countedItems} {countedItems === 1 ? "item" : "items"}
-        </span>
-      </div>
-    </div>
-  );
-
-  // Spending limits: day view against the daily limit, month view against the monthly
-  // one, for each currency that has one (all counted expenses, whatever the search).
-  const limitKind = period.mode === "day" ? "day" : period.mode === "month" ? "month" : null;
-  const limitRows = limitKind
-    ? CURRENCIES.flatMap((c) => {
-        const l = limitFor(c, period.start.slice(0, 7))[limitKind];
-        return l ? [{ c, l }] : [];
-      })
-    : [];
-  const periodSpent = sumByCurrency(expenses);
-  const limitsCard = limitRows.length > 0 && (
-    <div className="grid gap-3.5 rounded-[24px] bg-card px-[18px] py-4 md:grid-cols-3 md:rounded-[26px] md:px-[22px]">
-      {limitRows.map(({ c, l }) => (
-        <LimitBar
-          key={c}
-          label={limitKind === "day" ? `Daily limit · ${c}` : `Monthly limit · ${c}`}
-          spent={periodSpent[c] ?? 0}
-          limit={l}
-          currency={c}
-        />
-      ))}
+      {limitBars}
     </div>
   );
 
@@ -799,7 +805,6 @@ const History = () => {
         <>
           {summaryWeb}
           {summaryPhone}
-          {limitsCard}
           {chips}
 
           <section className="rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
