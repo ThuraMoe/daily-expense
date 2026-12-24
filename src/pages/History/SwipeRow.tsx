@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Check, Trash2, Undo2 } from "lucide-react";
+import { CircleMinus, CirclePlus, Trash2 } from "lucide-react";
 
 interface SwipeRowProps {
   children: React.ReactNode;
@@ -12,12 +12,12 @@ interface SwipeRowProps {
   name: string;
 }
 
-const OPEN_X = -136;
+const OPEN_X = -168; // two 76px buttons, the gap and a little room
 
 /**
  * SwipeRow
  *
- * Phone list row: tap to edit; swipe left to show "Count in totals" and "Delete"
+ * Phone list row: tap to edit; swipe left to show "Don't count" (or "Count") and "Delete"
  * buttons behind the row. Swiping right (or tapping the row) closes it again.
  *
  * @param {SwipeRowProps} props
@@ -71,15 +71,15 @@ const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name }: SwipeRowPr
         <button
           type="button"
           tabIndex={x === 0 ? -1 : 0}
-          aria-label={off ? `Count ${name} in totals` : `Leave ${name} out of totals`}
+          aria-label={off ? `Count ${name} in totals` : `Don't count ${name} in totals`}
           onClick={() => {
             close();
             onToggle();
           }}
-          className="flex h-11 w-[60px] flex-col items-center justify-center rounded-2xl bg-panel text-[11px] font-semibold"
+          className="flex h-[52px] w-[76px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-highlight text-xs font-bold text-link"
         >
-          {off ? <Undo2 size={16} /> : <Check size={16} />}
-          {off ? "Count" : "Leave out"}
+          {off ? <CirclePlus size={18} /> : <CircleMinus size={18} />}
+          {off ? "Count" : "Don't count"}
         </button>
         <button
           type="button"
@@ -89,9 +89,9 @@ const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name }: SwipeRowPr
             close();
             onDelete();
           }}
-          className="flex h-11 w-[60px] flex-col items-center justify-center rounded-2xl bg-warn text-[11px] font-semibold text-white dark:text-[#0b0b12]"
+          className="flex h-[52px] w-[76px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-warn text-xs font-bold text-white dark:text-[#0b0b12]"
         >
-          <Trash2 size={16} />
+          <Trash2 size={18} />
           Delete
         </button>
       </div>

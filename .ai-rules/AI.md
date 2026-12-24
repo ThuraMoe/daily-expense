@@ -186,3 +186,8 @@ If the AI is unsure whether a change is in scope, it must ask - not assume.
 ## Type check
 
 - Run `npm run typecheck` before each commit; it must show no errors. `src/legacy` is left out (old reference code).
+
+## Short messages (toasts)
+
+- Use `useToast().show({ message, action })` from `@/components/Toast` for a short message with an optional "Undo"; do not build another toast.
+- Wording for the active flag: "Don't count" / "Count" for the action, "Not counted" for the state. Never "Leave out".

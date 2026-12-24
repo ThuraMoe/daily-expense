@@ -231,7 +231,7 @@ const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
             : `A number here counts from ${shortMonth} on, until a later month has its own.`}
         </p>
         <p className="-mt-2 text-[13px] text-muted-foreground">
-          Empty = follow the month before. 0 = no limit. Nothing is blocked; expenses left out of totals do not count.
+          Empty = follow the month before. 0 = no limit. Nothing is blocked; expenses marked "Not counted" are not included.
         </p>
       </div>
     </div>

@@ -3,7 +3,7 @@ import { endAt, getDatabase, onValue, orderByKey, query, ref, remove, startAt, u
 import type { User } from "firebase/auth";
 import { useSearchParams } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Pencil, Search, Trash2, Undo2, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, CircleMinus, CirclePlus, Pencil, Search, Trash2, X } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
 import { usePanels, type ExpenseRecord } from "@/context/PanelContext";
@@ -12,6 +12,7 @@ import TopBar from "@/layout/TopBar";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useMask } from "@/context/MaskContext";
 import { useLimits } from "@/context/LimitsContext";
+import { useToast } from "@/components/Toast";
 import LimitBar from "@/components/LimitBar";
 import CategoryIcon from "@/components/CategoryIcon";
 import DatePicker from "@/components/DatePicker";
@@ -211,7 +212,7 @@ function bigCurrency(t: CurrencyTotals): string {
  * category, average per day), category chips, and the list grouped by day
  * (by month in Year view). Web rows have Edit / Count in totals / Delete
  * buttons; phone rows open the editor on tap and show the same actions on a
- * left swipe. Rows left out of totals are faded; rows added this session say "New".
+ * left swipe. Rows marked "Not counted" are faded; "Don't count" shows a message with Undo; rows added this session say "New".
  * The period and search text live in the URL so links can open a given day.
  * Spending limits (while "Show on Home" is on): Day view shows each currency against
  * its daily limit, Month view against its monthly limit (the limits of that month).
@@ -223,6 +224,7 @@ function bigCurrency(t: CurrencyTotals): string {
 const History = () => {
   const { masked } = useMask();
   const { limitFor } = useLimits();
+  const toast = useToast();
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const { openEditExpense, newExpenseIds } = usePanels();
   const [params, setParams] = useSearchParams();
@@ -351,12 +353,22 @@ const History = () => {
    *
    * @param {ExpenseRecord} e - The expense.
    */
-  const toggleActive = async (e: ExpenseRecord) => {
+  const toggleActive = async (e: ExpenseRecord, undo = false) => {
     if (!currentUser) return;
+    const counted = e.active === false; // the new state
     try {
       await update(ref(getDatabase(app), `expenses/users/${currentUser.uid}/daily-expenses/${e.date}/${e.id}`), {
-        active: e.active === false,
+        active: counted,
       });
+      if (!undo)
+        toast.show({
+          message: (
+            <>
+              <b>{e.name}</b> {counted ? "counts in totals again" : "won't count in totals"}
+            </>
+          ),
+          action: { label: "Undo", onClick: () => void toggleActive({ ...e, active: counted }, true) },
+        });
     } catch (err) {
       console.error("Failed to toggle expense:", err);
       setError("Failed to update. Please try again.");
@@ -657,7 +669,17 @@ const History = () => {
     ) : null;
 
   const actionButton = (label: string, onClick: () => void, icon: React.ReactNode) => (
-    <Tip label={label.split(" ")[0] === "Delete" ? "Delete" : label.split(" ")[0] === "Edit" ? "Edit" : label}>
+    <Tip
+      label={
+        label.startsWith("Delete ")
+          ? "Delete"
+          : label.startsWith("Edit ")
+          ? "Edit"
+          : label.startsWith("Count ")
+          ? "Count in totals"
+          : "Don't count in totals"
+      }
+    >
       <button
         type="button"
         aria-label={label}
@@ -672,27 +694,37 @@ const History = () => {
   const webRow = (e: ExpenseRecord) => {
     const off = e.active === false;
     return (
-      <div className="hidden h-16 items-center gap-4 border-t border-border lg:flex">
-        <div className={`flex min-w-0 flex-1 items-center gap-4 ${off ? "opacity-45" : ""}`}>
+      <div className="hidden h-16 items-center gap-2.5 border-t border-border md:pointer-fine:flex lg:flex lg:gap-4">
+        <div className={`flex min-w-0 flex-1 items-center gap-3 lg:gap-4 ${off ? "opacity-45" : ""}`}>
           <CategoryIcon category={e.category} size={42} />
-          <span className="w-[150px] flex-none truncate text-sm text-muted-foreground">
+          <span className="hidden w-[150px] flex-none truncate text-sm text-muted-foreground lg:block">
             {e.category}
             {period.mode === "year" && <span className="block text-xs">{formatDay(e.date, "medium")}</span>}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[17px] font-bold">
-            {e.name}
-            {e.note && <span className="ml-2 text-sm font-normal text-muted-foreground">{e.note}</span>}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[17px] font-bold">
+              {e.name}
+              {e.note && <span className="ml-2 text-sm font-normal text-muted-foreground">{e.note}</span>}
+            </span>
+            {/* Narrow PC window: category (and date in Year) under the name. */}
+            {(period.mode === "year" || e.name !== e.category) && (
+              <span className="truncate text-xs text-muted-foreground lg:hidden">
+                {[e.name !== e.category && e.category, period.mode === "year" && formatDay(e.date, "medium")]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            )}
           </span>
           {tag(e)}
-          <MaskedAmount className="w-[120px] flex-none text-right text-[17px] font-bold">
+          <MaskedAmount className="w-[96px] flex-none text-right text-[17px] font-bold lg:w-[120px]">
             {formatMoney(Number(e.amount), e.currency || "$")}
           </MaskedAmount>
         </div>
         {actionButton(`Edit ${e.name}`, () => openEditExpense(e), <Pencil size={17} strokeWidth={1.8} />)}
         {actionButton(
-          off ? `Count ${e.name} in totals` : `Leave ${e.name} out of totals`,
+          off ? `Count ${e.name} in totals` : `Don't count ${e.name} in totals`,
           () => toggleActive(e),
-          off ? <Undo2 size={17} strokeWidth={1.8} /> : <Check size={17} strokeWidth={1.8} />
+          off ? <CirclePlus size={18} strokeWidth={1.8} /> : <CircleMinus size={18} strokeWidth={1.8} />
         )}
         {actionButton(`Delete ${e.name}`, () => setDeleting(e), <Trash2 size={17} strokeWidth={1.8} />)}
       </div>
@@ -702,7 +734,7 @@ const History = () => {
   const phoneRow = (e: ExpenseRecord) => {
     const off = e.active === false;
     return (
-      <div className="border-t border-border lg:hidden">
+      <div className="border-t border-border md:pointer-fine:hidden lg:hidden">
         <SwipeRow
           name={e.name}
           off={off}
@@ -816,7 +848,7 @@ const History = () => {
             )}
           </section>
           {groups.length > 0 && (
-            <p className="px-2 text-center text-[13px] text-muted-foreground lg:hidden">
+            <p className="px-2 text-center text-[13px] text-muted-foreground md:pointer-fine:hidden lg:hidden">
               Tap a row to edit. Swipe left to delete or leave it out of totals.
             </p>
           )}
