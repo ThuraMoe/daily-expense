@@ -107,6 +107,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 39 | 2026-12-24 | Add expense calendar: one tap on a day chooses it (no "Use" button). Home, History and Add income unchanged. Merged into `main` | Pick the next task |
 | 40 | 2026-12-24 | History: Edit / Leave out / Delete buttons now show on PC windows 768–1023px wide (mouse only); touch tablets and phones keep swipe. Merged into `main` | Pick the next task |
 | 41 | 2026-12-24 | "Leave out" renamed to "Don't count" everywhere, new circle-minus / plus icons, bigger light-blue swipe button, and a bottom message with Undo after counting or not counting. Merged into `main` | Pick the next task |
+| 42 | 2026-12-24 | Money card redesign: "Spent" label, Income and Left/Over boxes, monthly limit bar inside the card; today's limit and safe pace in the stat tiles; separate limits card removed (Home and History). On `new-ui` only | Owner checks on staging; merge into `main` when asked |
 
 ---
 

@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 
+import CardLimitBar from "@/components/LimitBar";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { CURRENCIES, formatMoney, type CurrencyTotals } from "@/utils/money";
@@ -11,17 +12,19 @@ const CURRENCY_NAMES: Record<string, string> = {
   Ks: "Kyat",
 };
 
-/** Where each card sits in the stack: front, just behind, at the back. */
+/** Where each card sits in the stack: front, just behind, at the back (heights without a limit bar). */
 const WEB_SLOTS = [
-  { left: 0, top: 0, height: 232 },
-  { left: 75, top: 11, height: 210 },
-  { left: 150, top: 22, height: 188 },
+  { left: 0, top: 0, height: 252 },
+  { left: 75, top: 11, height: 230 },
+  { left: 150, top: 22, height: 208 },
 ];
 const PHONE_SLOTS = [
-  { left: 0, top: 0, height: 196 },
-  { left: 24, top: 8, height: 180 },
-  { left: 48, top: 16, height: 164 },
+  { left: 0, top: 0, height: 224 },
+  { left: 24, top: 8, height: 208 },
+  { left: 48, top: 16, height: 192 },
 ];
+/** Extra height for every card while the front card shows a monthly limit bar. */
+const LIMIT_EXTRA = { web: 44, phone: 42 };
 
 /** How far (px) a swipe must travel to change the card. */
 const SWIPE_DISTANCE = 50;
@@ -40,6 +43,10 @@ interface CurrencyCardsProps {
   income: CurrencyTotals;
   /** Period shown on the card, e.g. "Dec 1 – 21". */
   periodLabel: string;
+  /** Monthly limit per currency (only those with one, while "Show on Home" is on). */
+  monthLimits?: Partial<Record<string, number>>;
+  /** Opens the spending limits window (tap on the limit bar). */
+  onLimitClick?: () => void;
 }
 
 /**
@@ -58,7 +65,9 @@ function formatBare(amount: number, currency: string): string {
 /**
  * CardFace
  *
- * Content of the front money card: currency name, period, spent amount, income and money left.
+ * Content of the front money card: currency name and period, "Spent" with the big
+ * amount, the monthly limit bar (when there is one), and two boxes: Income, and
+ * Left (white, so it stands out) or Over (red text) when spending is above income.
  */
 const CardFace = ({
   currency,
@@ -66,12 +75,16 @@ const CardFace = ({
   income,
   periodLabel,
   compact,
+  monthLimit,
+  onLimitClick,
 }: {
   currency: string;
   spent: number;
   income: number;
   periodLabel: string;
   compact?: boolean;
+  monthLimit?: number;
+  onLimitClick?: () => void;
 }) => {
   const left = income - spent;
   return (
@@ -80,21 +93,33 @@ const CardFace = ({
         <span>{CURRENCY_NAMES[currency]}</span>
         <span>{periodLabel}</span>
       </div>
-      <MaskedAmount
-        className={`text-center font-bold tracking-[-1px] ${compact ? "text-[42px]" : "text-[46px]"}`}
-      >
-        {formatMoney(spent, currency)}
-      </MaskedAmount>
-      <div className={`flex justify-between gap-2 whitespace-nowrap ${compact ? "text-sm" : "text-[15px]"}`}>
-        <span>
-          Income <MaskedAmount>{formatMoney(income, currency)}</MaskedAmount>
-        </span>
-        {income > 0 && (
-          <MaskedAmount className="font-bold">
-            {left >= 0
-              ? `${formatMoney(left, currency)} left`
-              : `${formatMoney(-left, currency)} over`}
+      <div className="flex min-w-0 flex-col">
+        <span className="text-[13px] font-semibold opacity-75">Spent</span>
+        <MaskedAmount
+          className={`truncate font-bold leading-[1.05] tracking-[-1.2px] ${compact ? "text-[40px]" : "text-[48px]"}`}
+        >
+          {formatMoney(spent, currency)}
+        </MaskedAmount>
+      </div>
+      {monthLimit ? (
+        <CardLimitBar label="Monthly limit" spent={spent} limit={monthLimit} currency={currency} onClick={onLimitClick} />
+      ) : null}
+      <div className="flex gap-2">
+        <div className="flex min-w-0 flex-1 flex-col rounded-2xl bg-white/15 px-3 py-1.5">
+          <span className="text-xs font-semibold opacity-80">Income</span>
+          <MaskedAmount className={`truncate font-bold ${compact ? "text-base" : "text-[17px]"}`}>
+            {formatMoney(income, currency)}
           </MaskedAmount>
+        </div>
+        {income > 0 && (
+          <div
+            className={`flex min-w-0 flex-1 flex-col rounded-2xl bg-white px-3 py-1.5 ${left >= 0 ? "text-[#1426f5]" : "text-[#b0003a]"}`}
+          >
+            <span className="text-xs font-semibold opacity-80">{left >= 0 ? "Left" : "Over"}</span>
+            <MaskedAmount className={`truncate font-bold ${compact ? "text-base" : "text-[17px]"}`}>
+              {formatMoney(Math.abs(left), currency)}
+            </MaskedAmount>
+          </div>
         )}
       </div>
     </>
@@ -107,13 +132,16 @@ const CardFace = ({
  * The money card stack: one card per currency ($, ៛, Ks), the front card with the
  * other two stacked behind it to the right. Click (or tap) a card behind to bring
  * it forward; on phone, swipe left or right too. Cards slide to their new place.
- * Phone also shows page dots under the stack.
+ * Phone also shows page dots under the stack. A currency with a monthly limit shows
+ * a thin limit bar on its card; tapping it opens the limits window.
  *
  * @param {CurrencyCardsProps} props
  */
-const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel }: CurrencyCardsProps) => {
+const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel, monthLimits, onLimitClick }: CurrencyCardsProps) => {
   const isDesktop = useIsDesktop();
-  const slots = isDesktop ? WEB_SLOTS : PHONE_SLOTS;
+  // The whole stack grows while the front card shows a limit bar.
+  const extra = monthLimits?.[front] ? LIMIT_EXTRA[isDesktop ? "web" : "phone"] : 0;
+  const slots = (isDesktop ? WEB_SLOTS : PHONE_SLOTS).map((sl) => ({ ...sl, height: sl.height + extra }));
   const frontIndex = Math.max(0, CURRENCIES.indexOf(front as (typeof CURRENCIES)[number]));
   // The cards behind, in deck order: next one first. The old front card goes to the back.
   const behind = [1, 2].map((k) => CURRENCIES[(frontIndex + k) % CURRENCIES.length]);
@@ -147,8 +175,8 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel }: Cur
   return (
     <>
       <div
-        className="relative h-[196px] touch-pan-y select-none md:h-[232px] md:select-auto"
-        style={{ maxWidth: isDesktop ? 590 : undefined }}
+        className="relative touch-pan-y select-none transition-[height] duration-500 md:select-auto"
+        style={{ maxWidth: isDesktop ? 590 : undefined, height: slots[0].height }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
@@ -181,7 +209,7 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel }: Cur
               {/* Front content */}
               <div
                 aria-hidden={!isFront}
-                className={`absolute inset-0 flex flex-col justify-between px-6 py-[22px] transition-opacity duration-300 md:px-[30px] md:py-[26px] ${
+                className={`absolute inset-0 flex flex-col justify-between gap-2 px-5 py-[18px] transition-opacity duration-300 md:px-[26px] md:py-[22px] ${
                   isFront ? "opacity-100 delay-150" : "pointer-events-none opacity-0"
                 }`}
               >
@@ -191,6 +219,8 @@ const CurrencyCards = ({ front, onFrontChange, spent, income, periodLabel }: Cur
                   income={income[c]}
                   periodLabel={periodLabel}
                   compact={!isDesktop}
+                  monthLimit={monthLimits?.[c]}
+                  onLimitClick={onLimitClick}
                 />
               </div>
 

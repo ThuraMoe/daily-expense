@@ -27,6 +27,7 @@ import LineChart, { type LinePoint } from "@/components/charts/LineChart";
 import Donut, { type DonutSlice } from "@/components/charts/Donut";
 import CurrencyCards from "./CurrencyCards";
 import {
+  CURRENCIES,
   formatMoney,
   formatTotals,
   sumByCategoryAndCurrency,
@@ -44,7 +45,7 @@ import {
   todayKey,
 } from "@/utils/period";
 import Tip from "@/components/Tip";
-import LimitBar from "@/components/LimitBar";
+import { TileLimit } from "@/components/LimitBar";
 import LimitsSheet from "@/components/LimitsSheet";
 import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
@@ -96,10 +97,11 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
  * Money card stack (one card per currency), quick buttons, a spending line chart,
  * "By category" donut (top 3 + Others) and a list card. Charts follow the currency
  * on the front card. Data updates live.
- * - Spending limits (Me → Spending limits, while "Show on Home" is on): a small card
- *   under the money cards for the front currency, with the limits of the month shown:
- *   Today and This month against them, and the "Safe daily pace". Another month shows
- *   its monthly limit only. "Change" opens the limits window on that month.
+ * - Spending limits (Me → Spending limits, while "Show on Home" is on), with the
+ *   limits of the month shown: the monthly limit is a thin bar on each money card
+ *   (tap it to open the limits window on that month); this month, today's limit and
+ *   the "Safe daily pace" go in the Today and Days left tiles (on PC, two tiles of
+ *   the same look under the cards).
  * - This month: stats Today / Avg a day / Days left, daily chart compared with the
  *   same days of the month before, and today's expenses.
  * - Another month: stats Avg a day / Spent days / Biggest day, the daily chart,
@@ -427,17 +429,46 @@ const Dashboard = () => {
     </div>
   );
 
+  // Spending limits for the front currency (only while "Show on Home" is on, and not for a range).
+  const limit = limitFor(front, month);
+  const monthLimit = !isRange ? limit.month : undefined;
+  // Monthly limit of each currency, for the bar on its money card.
+  const monthLimits = isRange
+    ? {}
+    : Object.fromEntries(CURRENCIES.flatMap((c) => (limitFor(c, month).month ? [[c, limitFor(c, month).month]] : [])));
+  const dayLimit = isCurrentMonth ? limit.day : undefined;
+  // Safe daily pace: what is left of the monthly limit (before today's spending),
+  // spread over the days left including today.
+  const daysFromToday = monthDays - uptoDay + 1;
+  const pace =
+    isCurrentMonth && monthLimit ? (monthLimit - ((spent[front] ?? 0) - (todayTotals[front] ?? 0))) / daysFromToday : null;
   // Three small stats. This month: about today. Another month: about that month. A range: about its months.
   const avgDayTile = {
     label: "Avg / day",
     value: avgPerDay === null ? "–" : <MaskedAmount>{formatMoney(avgPerDay, front)}</MaskedAmount>,
   };
-  const statTiles: { label: string; value: React.ReactNode; sub?: string; tone?: string }[] = isCurrentMonth
-    ? [
-        { label: "Today", value: <MaskedAmount>{formatTotals(todayTotals)}</MaskedAmount> },
-        avgDayTile,
-        { label: "Days left", value: String(daysLeft) },
-      ]
+  // Today's tile: with a daily limit, the front currency against it.
+  const todayTile = {
+    label: "Today",
+    value: dayLimit ? (
+      <MaskedAmount>{formatMoney(todayTotals[front] ?? 0, front)}</MaskedAmount>
+    ) : (
+      <MaskedAmount>{formatTotals(todayTotals)}</MaskedAmount>
+    ),
+    extra: dayLimit ? <TileLimit spent={todayTotals[front] ?? 0} limit={dayLimit} currency={front} /> : undefined,
+  };
+  // The safe daily pace, as a line of text.
+  const paceText =
+    pace === null ? undefined : pace <= 0 ? (
+      <span className="text-warn">Monthly limit used</span>
+    ) : (
+      <>
+        <MaskedAmount>{formatMoney(pace, front)}</MaskedAmount> a day safe
+      </>
+    );
+  const statTiles: { label: string; value: React.ReactNode; sub?: React.ReactNode; tone?: string; extra?: React.ReactNode }[] =
+    isCurrentMonth
+    ? [todayTile, avgDayTile, { label: "Days left", value: String(daysLeft), sub: paceText }]
     : !isRange
     ? [
         avgDayTile,
@@ -468,9 +499,42 @@ const Dashboard = () => {
         <div key={s.label} className="flex min-w-0 flex-col rounded-[18px] bg-card px-3.5 py-3 md:rounded-[22px] md:px-5 md:py-4">
           <span className="text-xs text-muted-foreground md:text-sm">{s.label}</span>
           <span className={`truncate text-lg font-bold md:text-[22px] ${s.tone ?? ""}`}>{s.value}</span>
-          {s.sub && <span className="truncate text-xs text-muted-foreground md:text-[13px]">{s.sub}</span>}
+          {s.sub && <span className="text-xs font-semibold text-muted-foreground md:text-[13px]">{s.sub}</span>}
+          {s.extra}
         </div>
       ))}
+    </div>
+  );
+
+  // PC, this month: the stat tiles are not shown, so today's limit and the safe pace
+  // get two tiles of the same look under the money cards.
+  const limitTiles = isCurrentMonth && (dayLimit || pace !== null) && (
+    <div className="hidden max-w-[590px] grid-cols-2 gap-3 md:grid">
+      {dayLimit && (
+        <div className="flex min-w-0 flex-col rounded-[22px] bg-card px-5 py-4">
+          <span className="text-sm text-muted-foreground">Today</span>
+          <span className="truncate text-[22px] font-bold">
+            <MaskedAmount>{formatMoney(todayTotals[front] ?? 0, front)}</MaskedAmount>
+          </span>
+          <TileLimit spent={todayTotals[front] ?? 0} limit={dayLimit} currency={front} />
+        </div>
+      )}
+      {pace !== null && (
+        <div className="flex min-w-0 flex-col rounded-[22px] bg-card px-5 py-4">
+          <span className="text-sm text-muted-foreground">Safe daily pace</span>
+          {pace <= 0 ? (
+            <span className="text-[22px] font-bold text-warn">Limit used</span>
+          ) : (
+            <span className="truncate text-[22px] font-bold">
+              <MaskedAmount>{formatMoney(pace, front)}</MaskedAmount>{" "}
+              <span className="text-[13px] font-semibold text-muted-foreground">a day</span>
+            </span>
+          )}
+          <span className="text-[13px] font-semibold text-muted-foreground">
+            {daysLeft + 1} {daysLeft + 1 === 1 ? "day" : "days"} with today
+          </span>
+        </div>
+      )}
     </div>
   );
 
@@ -651,44 +715,6 @@ const Dashboard = () => {
   );
   const listCard = isCurrentMonth ? todayCard : biggestCard;
 
-  // Spending limits for the front currency (only while "Show on Home" is on, and not for a range).
-  const limit = limitFor(front, month);
-  const monthLimit = !isRange ? limit.month : undefined;
-  const dayLimit = isCurrentMonth ? limit.day : undefined;
-  // Safe daily pace: what is left of the monthly limit (before today's spending),
-  // spread over the days left including today.
-  const daysFromToday = monthDays - uptoDay + 1;
-  const pace =
-    isCurrentMonth && monthLimit ? (monthLimit - ((spent[front] ?? 0) - (todayTotals[front] ?? 0))) / daysFromToday : null;
-  const limitsCard = (monthLimit || dayLimit) && (
-    <Card className="flex flex-col gap-3.5 px-5 py-4 md:max-w-[440px] md:px-6 md:py-5">
-      <div className="-mb-1 flex items-baseline justify-between">
-        <span className="text-[15px] font-bold">Spending limits</span>
-        <button type="button" onClick={() => setLimitsOpen(true)} className="text-[15px] font-semibold text-link">
-          Change
-        </button>
-      </div>
-      {dayLimit && <LimitBar label="Today" spent={todayTotals[front] ?? 0} limit={dayLimit} currency={front} />}
-      {monthLimit && (
-        <LimitBar label={isCurrentMonth ? "This month" : formatMonth(month, "name")} spent={spent[front] ?? 0} limit={monthLimit} currency={front} />
-      )}
-      {pace !== null && (
-        <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm">
-          <span className="font-semibold text-muted-foreground">Safe daily pace</span>
-          <span className={`font-bold ${pace <= 0 ? "text-warn" : ""}`}>
-            {pace <= 0 ? (
-              "Monthly limit used"
-            ) : (
-              <>
-                <MaskedAmount>{formatMoney(pace, front)}</MaskedAmount>
-                <span className="font-semibold text-muted-foreground"> a day</span>
-              </>
-            )}
-          </span>
-        </div>
-      )}
-    </Card>
-  );
 
   return (
     <>
@@ -717,7 +743,7 @@ const Dashboard = () => {
         <div className="grid gap-6 lg:grid-cols-[1.08fr_1fr]" aria-busy="true" aria-label="Loading">
           <div className="flex flex-col gap-5">
             <div className="h-10 w-64 animate-pulse rounded-2xl bg-card" />
-            <div className="h-[196px] max-w-[440px] animate-pulse rounded-[30px] bg-card md:h-[232px]" />
+            <div className="h-[224px] max-w-[440px] animate-pulse rounded-[30px] bg-card md:h-[252px]" />
             <div className="h-[280px] animate-pulse rounded-[32px] bg-card" />
           </div>
           <div className="flex flex-col gap-6">
@@ -730,8 +756,15 @@ const Dashboard = () => {
           {/* Phone order: cards → stats → Today (or Biggest) → donut → chart */}
           <div className="flex flex-col gap-3.5 md:hidden">
             {heading}
-            <CurrencyCards front={front} onFrontChange={setFront} spent={spent} income={income} periodLabel={periodLabel} />
-            {limitsCard}
+            <CurrencyCards
+              front={front}
+              onFrontChange={setFront}
+              spent={spent}
+              income={income}
+              periodLabel={periodLabel}
+              monthLimits={monthLimits}
+              onLimitClick={() => setLimitsOpen(true)}
+            />
             {stats}
             {listCard}
             {categoryCard}
@@ -742,8 +775,16 @@ const Dashboard = () => {
           <div className="hidden gap-6 md:grid lg:grid-cols-[1.08fr_1fr]">
             <div className="flex min-w-0 flex-col gap-5">
               {heading}
-              <CurrencyCards front={front} onFrontChange={setFront} spent={spent} income={income} periodLabel={periodLabel} />
-              {limitsCard}
+              <CurrencyCards
+                front={front}
+                onFrontChange={setFront}
+                spent={spent}
+                income={income}
+                periodLabel={periodLabel}
+                monthLimits={monthLimits}
+                onLimitClick={() => setLimitsOpen(true)}
+              />
+              {limitTiles}
               <div className="flex gap-3">
                 {actions.map((a) => (
                   <Tip key={a.label} label={a.label}>
