@@ -101,6 +101,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 33 | 2026-12-24 | Spending limits (TASK-024): daily and monthly limit per currency on Me, shown on Home (Today, This month, Safe daily pace) and in History Day / Month views while "Show on Home" is on. Product scope updated. Merged into `main` | Pick the next task |
 | 34 | 2026-12-24 | Add expense lists every expense already on the chosen date (follows the date arrows and picker); just-added ones keep ×. Merged into `main` | Pick the next task |
 | 35 | 2026-12-24 | Phone: swipe the Add expense date row to change the day. Merged into `main` | Pick the next task |
+| 36 | 2026-12-24 | Spending limits per month: set for a month (this month or later carries on until changed; a finished month counts only for itself; earlier months have none). Current limits moved to December 2026. "Change" on Home. On `new-ui` only | Owner checks on staging; merge into `main` when asked |
 
 ---
 

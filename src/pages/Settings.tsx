@@ -13,6 +13,7 @@ import LimitsSheet from "@/components/LimitsSheet";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useLimits } from "@/context/LimitsContext";
 import { CURRENCIES, formatMoney } from "@/utils/money";
+import { todayKey } from "@/utils/period";
 import { CATEGORY_SHORTCUTS } from "@/utils/CategoryConfig";
 import { canInstall, isInstalled, onInstallChange, promptInstall } from "@/utils/install";
 
@@ -131,25 +132,29 @@ const Settings = () => {
   }, [shortcutsOpen]);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [limitsOpen, setLimitsOpen] = useState(false);
-  const { limits } = useLimits();
+  const { show: limitsShown, hasAny, resolve } = useLimits();
 
-  // Row summary: the first currency with a limit, e.g. "$20 a day · $600 a month".
-  const limitCur = CURRENCIES.find((c) => limits.byCurrency[c]?.day || limits.byCurrency[c]?.month);
-  const limitSummary = !limitCur ? (
+  // Row summary for this month: the first currency with a limit, e.g. "$20 a day · $600 a month".
+  const thisMonth = todayKey().slice(0, 7);
+  const monthLimits = (c: string) => ({ day: resolve(c, "day", thisMonth).value, month: resolve(c, "month", thisMonth).value });
+  const limitCur = CURRENCIES.find((c) => monthLimits(c).day || monthLimits(c).month);
+  const limitSummary = !hasAny ? (
     "Off"
-  ) : !limits.show ? (
+  ) : !limitsShown ? (
     "Hidden"
+  ) : !limitCur ? (
+    "None this month"
   ) : (
     <span className="flex gap-1">
       {[
-        limits.byCurrency[limitCur]?.day && (
+        monthLimits(limitCur).day && (
           <span key="d">
-            <MaskedAmount>{formatMoney(limits.byCurrency[limitCur]!.day!, limitCur)}</MaskedAmount> a day
+            <MaskedAmount>{formatMoney(monthLimits(limitCur).day!, limitCur)}</MaskedAmount> a day
           </span>
         ),
-        limits.byCurrency[limitCur]?.month && (
+        monthLimits(limitCur).month && (
           <span key="m">
-            <MaskedAmount>{formatMoney(limits.byCurrency[limitCur]!.month!, limitCur)}</MaskedAmount> a month
+            <MaskedAmount>{formatMoney(monthLimits(limitCur).month!, limitCur)}</MaskedAmount> a month
           </span>
         ),
       ]

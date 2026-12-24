@@ -45,6 +45,7 @@ import {
 } from "@/utils/period";
 import Tip from "@/components/Tip";
 import LimitBar from "@/components/LimitBar";
+import LimitsSheet from "@/components/LimitsSheet";
 import { useLimits } from "@/context/LimitsContext";
 
 /** Donut colors for the top 3 categories and "Others". */
@@ -95,8 +96,9 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
  * "By category" donut (top 3 + Others) and a list card. Charts follow the currency
  * on the front card. Data updates live.
  * - Spending limits (Me → Spending limits, while "Show on Home" is on): a small card
- *   under the money cards for the front currency: Today and This month against their
- *   limits, and the "Safe daily pace". Another month shows its monthly limit only.
+ *   under the money cards for the front currency, with the limits of the month shown:
+ *   Today and This month against them, and the "Safe daily pace". Another month shows
+ *   its monthly limit only. "Change" opens the limits window on that month.
  * - This month: stats Today / Avg a day / Days left, daily chart compared with the
  *   same days of the month before, and today's expenses.
  * - Another month: stats Avg a day / Spent days / Biggest day, the daily chart,
@@ -113,7 +115,8 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
  */
 const Dashboard = () => {
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
-  const { shownLimit } = useLimits();
+  const { limitFor } = useLimits();
+  const [limitsOpen, setLimitsOpen] = useState(false);
   const { openAddExpense, openAddIncome, openEditExpense } = usePanels();
   const navigate = useNavigate();
 
@@ -637,7 +640,7 @@ const Dashboard = () => {
   const listCard = isCurrentMonth ? todayCard : biggestCard;
 
   // Spending limits for the front currency (only while "Show on Home" is on, and not for a range).
-  const limit = shownLimit(front);
+  const limit = limitFor(front, month);
   const monthLimit = !isRange ? limit.month : undefined;
   const dayLimit = isCurrentMonth ? limit.day : undefined;
   // Safe daily pace: what is left of the monthly limit (before today's spending),
@@ -647,6 +650,12 @@ const Dashboard = () => {
     isCurrentMonth && monthLimit ? (monthLimit - ((spent[front] ?? 0) - (todayTotals[front] ?? 0))) / daysFromToday : null;
   const limitsCard = (monthLimit || dayLimit) && (
     <Card className="flex flex-col gap-3.5 px-5 py-4 md:max-w-[440px] md:px-6 md:py-5">
+      <div className="-mb-1 flex items-baseline justify-between">
+        <span className="text-[15px] font-bold">Spending limits</span>
+        <button type="button" onClick={() => setLimitsOpen(true)} className="text-[15px] font-semibold text-link">
+          Change
+        </button>
+      </div>
       {dayLimit && <LimitBar label="Today" spent={todayTotals[front] ?? 0} limit={dayLimit} currency={front} />}
       {monthLimit && (
         <LimitBar label={isCurrentMonth ? "This month" : formatMonth(month, "name")} spent={spent[front] ?? 0} limit={monthLimit} currency={front} />
@@ -747,6 +756,8 @@ const Dashboard = () => {
           </div>
         </>
       )}
+
+      <LimitsSheet open={limitsOpen} initialMonth={month} onClose={() => setLimitsOpen(false)} />
 
       <DatePicker
         open={pickerOpen}

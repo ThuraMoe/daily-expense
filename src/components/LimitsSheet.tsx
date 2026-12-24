@@ -1,42 +1,68 @@
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-import { useLimits } from "@/context/LimitsContext";
-import { CURRENCIES } from "@/utils/money";
+import { useLimits, type LimitKind } from "@/context/LimitsContext";
+import { useSwipe } from "@/hooks/useSwipe";
+import { CURRENCIES, formatMoney } from "@/utils/money";
+import { formatMonth, shiftMonth, todayKey } from "@/utils/period";
 
 interface LimitsSheetProps {
   open: boolean;
+  /** Month to show first (YYYY-MM); defaults to this month. */
+  initialMonth?: string;
   onClose: () => void;
 }
 
-type Drafts = Record<string, { day: string; month: string }>;
+type Drafts = Record<string, Record<LimitKind, string>>;
 
 /**
  * LimitsSheet
  *
- * The "Spending limits" window from Me: a "Show on Home" switch and, for each
- * currency, an optional daily and monthly limit. An empty box means no limit.
- * Each box saves when it loses focus (or on Enter, or when the window closes);
- * turning the switch off only hides the limits and keeps the numbers.
+ * The "Spending limits" window (from Me, or "Change" on Home): a "Show on Home"
+ * switch, a ‹ month › row (swipe it on phone) and, for each currency, that month's
+ * daily and monthly limit.
+ * - A box with a number is that month's own limit; 0 means no limit from then.
+ * - An empty box follows the month before: its grey text shows the limit carried
+ *   in (a line under the boxes says from which month) or "No limit".
+ * - This month or a later one: the number counts from that month on, until a later
+ *   month has its own. A finished month: it counts for that month only.
+ * Each box saves when it loses focus, on Enter, on a month change or on close.
  * Bottom sheet on phone, centred window on PC.
  *
  * @param {LimitsSheetProps} props
  */
-const LimitsSheet = ({ open, onClose }: LimitsSheetProps) => {
-  const { limits, setLimit, setShow } = useLimits();
+const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
+  const { show, resolve, setLimit, setShow } = useLimits();
+  const thisMonth = todayKey().slice(0, 7);
+  const [month, setMonth] = useState(initialMonth ?? thisMonth);
   const [drafts, setDrafts] = useState<Drafts>({});
   const draftsRef = useRef<Drafts>({});
+  const monthRef = useRef(month);
 
-  // Fill the boxes from the saved limits each time the window opens.
-  useEffect(() => {
-    if (!open) return;
+  /** The month's own values, as box text ("" when the month has none). */
+  const ownDrafts = (m: string): Drafts => {
     const next: Drafts = {};
     for (const c of CURRENCIES) {
-      const l = limits.byCurrency[c] ?? {};
-      next[c] = { day: l.day ? String(l.day) : "", month: l.month ? String(l.month) : "" };
+      const own = (kind: LimitKind) => {
+        const r = resolve(c, kind, m);
+        return r.own ? String(r.value ?? 0) : "";
+      };
+      next[c] = { day: own("day"), month: own("month") };
     }
+    return next;
+  };
+
+  const load = (m: string) => {
+    const next = ownDrafts(m);
     setDrafts(next);
     draftsRef.current = next;
+    monthRef.current = m;
+    setMonth(m);
+  };
+
+  // Start on the asked month each time the window opens.
+  useEffect(() => {
+    if (open) load(initialMonth ?? thisMonth);
     // Only when it opens: later saves must not overwrite what is being typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -44,22 +70,34 @@ const LimitsSheet = ({ open, onClose }: LimitsSheetProps) => {
   /**
    * save
    *
-   * Saves one box if its number changed (empty or 0 clears the limit).
+   * Saves one box of the month on screen if it changed: empty clears the month's
+   * own value, a number (0 = no limit) becomes its own value.
    */
-  const save = (c: string, kind: "day" | "month") => {
-    const text = (draftsRef.current[c]?.[kind] ?? "").replace(/,/g, "");
+  const save = (c: string, kind: LimitKind) => {
+    const m = monthRef.current;
+    const text = (draftsRef.current[c]?.[kind] ?? "").replace(/,/g, "").trim();
     const value = text === "" ? null : Number(text);
     if (value !== null && !Number.isFinite(value)) return;
-    const saved = limits.byCurrency[c]?.[kind] ?? null;
-    const clean = value !== null && value > 0 ? value : null;
-    if (clean !== saved) setLimit(c, kind, clean);
+    const r = resolve(c, kind, m);
+    const saved = r.own ? r.value ?? 0 : null;
+    if (value !== saved) setLimit(c, kind, m, value);
   };
 
-  const close = () => {
+  const saveAll = () => {
     for (const c of CURRENCIES) {
       save(c, "day");
       save(c, "month");
     }
+  };
+
+  const goMonth = (dir: number) => {
+    saveAll();
+    load(shiftMonth(monthRef.current, dir));
+  };
+  const swipe = useSwipe((dir) => goMonth(dir));
+
+  const close = () => {
+    saveAll();
     onClose();
   };
 
@@ -75,26 +113,47 @@ const LimitsSheet = ({ open, onClose }: LimitsSheetProps) => {
 
   if (!open) return null;
 
-  const box = (c: string, kind: "day" | "month") => (
-    <input
-      aria-label={`${kind === "day" ? "Daily" : "Monthly"} limit in ${c}`}
-      inputMode="decimal"
-      autoComplete="off"
-      placeholder="No limit"
-      value={drafts[c]?.[kind] ?? ""}
-      onChange={(e) => {
-        const v = e.target.value.replace(/[^0-9.,]/g, "");
-        const next = { ...drafts, [c]: { ...drafts[c], [kind]: v } };
-        setDrafts(next);
-        draftsRef.current = next;
-      }}
-      onBlur={() => save(c, kind)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-      }}
-      className="h-12 w-full min-w-0 rounded-[14px] bg-panel px-3 text-right text-base font-bold outline-none placeholder:font-medium placeholder:text-dimmed focus:ring-2 focus:ring-blue"
-    />
-  );
+  const finished = month < thisMonth;
+  // Months the grey (carried) amounts come from, for the note under the boxes.
+  const carriedFrom = [
+    ...new Set(
+      CURRENCIES.flatMap((c) =>
+        (["day", "month"] as const).flatMap((k) => {
+          const r = resolve(c, k, month);
+          return !r.own && r.value && r.from && !(drafts[c]?.[k] ?? "") ? [formatMonth(r.from, "short")] : [];
+        })
+      )
+    ),
+  ];
+  const shortMonth = formatMonth(month, "short");
+
+  const box = (c: string, kind: LimitKind) => {
+    // What an empty box follows: the limit carried in from an earlier month.
+    const carried = resolve(c, kind, month);
+    const inherited = carried.own ? null : carried;
+    // Grey amount only (the line under the boxes says which month it comes from).
+    const placeholder = inherited && inherited.value ? formatMoney(inherited.value, c).replace(/\.00$/, "") : "No limit";
+    return (
+      <input
+        aria-label={`${kind === "day" ? "Daily" : "Monthly"} limit in ${c} for ${formatMonth(month)}`}
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder={placeholder}
+        value={drafts[c]?.[kind] ?? ""}
+        onChange={(e) => {
+          const v = e.target.value.replace(/[^0-9.,]/g, "");
+          const next = { ...drafts, [c]: { ...drafts[c], [kind]: v } };
+          setDrafts(next);
+          draftsRef.current = next;
+        }}
+        onBlur={() => save(c, kind)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+        }}
+        className="h-12 w-full min-w-0 rounded-[14px] bg-panel px-3 text-right text-base font-bold outline-none placeholder:text-[13px] placeholder:font-medium placeholder:text-dimmed focus:ring-2 focus:ring-blue"
+      />
+    );
+  };
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center md:items-center">
@@ -117,10 +176,6 @@ const LimitsSheet = ({ open, onClose }: LimitsSheetProps) => {
           </button>
         </div>
 
-        <p className="text-sm text-muted-foreground">
-          See how your spending compares with a number you choose. Nothing is blocked.
-        </p>
-
         <div className="flex items-center gap-3 rounded-[18px] bg-panel px-4 py-3">
           <span className="flex flex-1 flex-col">
             <span className="text-base font-semibold">Show on Home</span>
@@ -129,12 +184,28 @@ const LimitsSheet = ({ open, onClose }: LimitsSheetProps) => {
           <button
             type="button"
             role="switch"
-            aria-checked={limits.show}
+            aria-checked={show}
             aria-label="Show on Home"
-            onClick={() => setShow(!limits.show)}
-            className={`relative h-8 w-[52px] flex-none rounded-full transition-colors ${limits.show ? "bg-blue" : "bg-[#c9cad6] dark:bg-[#3a3a4a]"}`}
+            onClick={() => setShow(!show)}
+            className={`relative h-8 w-[52px] flex-none rounded-full transition-colors ${show ? "bg-blue" : "bg-[#c9cad6] dark:bg-[#3a3a4a]"}`}
           >
-            <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${limits.show ? "left-[24px]" : "left-1"}`} />
+            <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${show ? "left-[24px]" : "left-1"}`} />
+          </button>
+        </div>
+
+        {/* Month row: arrows, or swipe on phone */}
+        <div
+          {...swipe.bind}
+          className="flex h-[52px] touch-pan-y select-none items-center justify-between overflow-hidden rounded-[18px] bg-panel px-1"
+        >
+          <button type="button" aria-label="Month before" onClick={() => goMonth(-1)} className="flex h-11 w-11 items-center justify-center">
+            <ChevronLeft size={22} />
+          </button>
+          <span style={swipe.contentStyle} className="text-base font-bold" aria-live="polite">
+            {formatMonth(month)}
+          </span>
+          <button type="button" aria-label="Month after" onClick={() => goMonth(1)} className="flex h-11 w-11 items-center justify-center">
+            <ChevronRight size={22} />
           </button>
         </div>
 
@@ -151,8 +222,16 @@ const LimitsSheet = ({ open, onClose }: LimitsSheetProps) => {
           ))}
         </div>
 
-        <p className="text-[13px] text-muted-foreground">
-          Leave a box empty for no limit. Expenses left out of totals do not count.
+        {carriedFrom.length > 0 && (
+          <p className="-mt-1 text-[13px] text-muted-foreground">Grey amounts carry on from {carriedFrom.join(" and ")}.</p>
+        )}
+        <p className="text-[13px] font-semibold text-foreground">
+          {finished
+            ? `${shortMonth} has finished: a number here counts for ${shortMonth} only.`
+            : `A number here counts from ${shortMonth} on, until a later month has its own.`}
+        </p>
+        <p className="-mt-2 text-[13px] text-muted-foreground">
+          Empty = follow the month before. 0 = no limit. Nothing is blocked; expenses left out of totals do not count.
         </p>
       </div>
     </div>

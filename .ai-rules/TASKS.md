@@ -378,6 +378,8 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Home (another month): that month against the monthly limit; nothing for a range
 - [x] History: Day view against the daily limit, Month view against the monthly limit
 - [x] Colours: blue under 80%, orange from 80%, red when over; amounts follow "Hide amounts"
+- [x] Limits per month: set for a month; this month or later carries on until a later month sets its own; a finished month counts for that month only; old single values moved to December 2026
+- [x] "Change" on Home's limits card opens the window on the month shown
 - [ ] Owner checks on phone and PC (on production)
 
 ---
