@@ -400,7 +400,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [ ] Owner checks on phone and PC (on production)
 
 ### TASK-026 - Choose currencies (owner request, 2026-12-25)
-**Status:** `DONE` (on `new-ui`)
+**Status:** `DONE` (merged into `main` on 2026-12-25)
 **Description:** The user picks any currency, up to 3 at a time, instead of the fixed $, ៛, Ks. Plan approved in chat ("Build this plan. ask question for new user."). See DECISIONS, "Choose currencies".
 **Steps:**
 - [x] Money helpers use currency codes; old "$", "៛", "Ks" records read as USD, KHR, MMK
@@ -413,7 +413,7 @@ The AI must not reuse old code unless the human explicitly says so.
 ---
 
 ### TASK-027 - Remove the old legacy code (owner request, 2026-12-25)
-**Status:** `DONE` (on `new-ui`)
+**Status:** `DONE` (merged into `main` on 2026-12-25)
 **Description:** Delete `src/legacy` (old React Bootstrap / Nivo pages, not used by the app) and every rule that only talked about it.
 **Steps:**
 - [x] Delete `src/legacy` and its line in `tsconfig.json`
