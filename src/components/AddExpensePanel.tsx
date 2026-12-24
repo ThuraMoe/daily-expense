@@ -76,7 +76,7 @@ const CurrencySwitch = ({
  *
  * The one add/edit expense panel. Phone: full-screen sheet. Web: panel on the
  * right with the page still visible. Has a date row (‹ date ›, swipe it on phone)
- * with a date picker, a large amount box with a $ / ៛ / Ks switch (remembers the last
+ * with a date picker (any date change puts the cursor back in Amount), a large amount box with a $ / ៛ / Ks switch (remembers the last
  * currency; typing two digits after the point moves the cursor to Name), an optional name (empty = category name), a hidden "+ Note",
  * 13 category chips with Ctrl+letter shortcuts, and "Add to <date>" (Enter).
  * Below the form it lists every expense already on the chosen date (live, and it
@@ -128,6 +128,16 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
       document.body.style.overflow = prev;
     };
   }, []);
+
+  // After the date changes (arrows, swipe or picker), put the cursor back in Amount.
+  const firstDate = useRef(true);
+  useEffect(() => {
+    if (firstDate.current) {
+      firstDate.current = false;
+      return;
+    }
+    requestAnimationFrame(() => amountRef.current?.focus());
+  }, [date]);
 
   // Live list of the chosen date's expenses, so the panel shows what is already
   // there (and follows the date arrows and the date picker).

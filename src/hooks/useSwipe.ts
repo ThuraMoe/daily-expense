@@ -35,9 +35,10 @@ export function useSwipe(onSwipe: (dir: 1 | -1) => void) {
   const swiped = useRef(false);
 
   const onPointerDown = (e: PointerEvent) => {
+    // Any new press starts fresh (a swipe's leftover flag must not eat this click).
+    swiped.current = false;
     if (e.pointerType !== "touch") return;
     drag.current = { x: e.clientX, y: e.clientY };
-    swiped.current = false;
   };
   const onPointerMove = (e: PointerEvent) => {
     const d = drag.current;
