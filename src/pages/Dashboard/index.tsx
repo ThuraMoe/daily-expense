@@ -12,7 +12,7 @@ import {
 } from "firebase/database";
 import type { User } from "firebase/auth";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowUp, CalendarDays, Check, Columns3, Pencil, Search, Sparkles, Undo2 } from "lucide-react";
+import { ArrowUp, CalendarDays, CircleMinus, CirclePlus, Columns3, Pencil, Search, Sparkles } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
 import { usePanels, type ExpenseRecord } from "@/context/PanelContext";
@@ -47,6 +47,7 @@ import Tip from "@/components/Tip";
 import LimitBar from "@/components/LimitBar";
 import LimitsSheet from "@/components/LimitsSheet";
 import { useLimits } from "@/context/LimitsContext";
+import { useToast } from "@/components/Toast";
 
 /** Donut colors for the top 3 categories and "Others". */
 const DONUT_COLORS = ["var(--chart-violet)", "var(--link)", "#c9a400", "var(--warn)"];
@@ -116,6 +117,7 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
 const Dashboard = () => {
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const { limitFor } = useLimits();
+  const toast = useToast();
   const [limitsOpen, setLimitsOpen] = useState(false);
   const { openAddExpense, openAddIncome, openEditExpense } = usePanels();
   const navigate = useNavigate();
@@ -352,12 +354,22 @@ const Dashboard = () => {
    *
    * @param {ExpenseRecord} e - The expense to toggle.
    */
-  const toggleActive = async (e: ExpenseRecord) => {
+  const toggleActive = async (e: ExpenseRecord, undo = false) => {
     if (!currentUser) return;
+    const counted = e.active === false; // the new state
     try {
       await update(ref(getDatabase(app), `expenses/users/${currentUser.uid}/daily-expenses/${e.date}/${e.id}`), {
-        active: e.active === false,
+        active: counted,
       });
+      if (!undo)
+        toast.show({
+          message: (
+            <>
+              <b>{e.name}</b> {counted ? "counts in totals again" : "won't count in totals"}
+            </>
+          ),
+          action: { label: "Undo", onClick: () => void toggleActive({ ...e, active: counted }, true) },
+        });
     } catch (err) {
       console.error("Toggle failed:", err);
     }
@@ -578,14 +590,14 @@ const Dashboard = () => {
                       <Pencil size={17} strokeWidth={1.8} />
                     </button>
                   </Tip>
-                  <Tip label={off ? "Count in totals" : "Leave out of totals"}>
+                  <Tip label={off ? "Count in totals" : "Don't count in totals"}>
                     <button
                       type="button"
-                      aria-label={off ? `Count ${e.name} in totals` : `Leave ${e.name} out of totals`}
+                      aria-label={off ? `Count ${e.name} in totals` : `Don't count ${e.name} in totals`}
                       onClick={() => toggleActive(e)}
                       className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
                     >
-                      {off ? <Undo2 size={17} strokeWidth={1.8} /> : <Check size={17} strokeWidth={1.8} />}
+                      {off ? <CirclePlus size={18} strokeWidth={1.8} /> : <CircleMinus size={18} strokeWidth={1.8} />}
                     </button>
                   </Tip>
                 </div>

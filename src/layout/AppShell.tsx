@@ -119,7 +119,7 @@ const PhoneBottomBar = () => {
     pathname === "/history" && params.get("mode") === "day" ? params.get("date") ?? undefined : undefined;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-panel px-[18px] pb-[max(6px,env(safe-area-inset-bottom))] pt-3 md:hidden">
+    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-panel px-[18px] pb-[max(6px,env(safe-area-inset-bottom))] pt-3 md:hidden">
       {isIncome && (
         <button
           type="button"

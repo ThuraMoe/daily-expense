@@ -518,7 +518,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                       <div className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate text-base font-bold">{item.name}</span>
                         <span className={`truncate text-xs font-semibold ${isLatest ? "text-link" : "text-muted-foreground"}`}>
-                          {isLatest ? "Just added" : off ? `${item.category} · left out` : item.category}
+                          {isLatest ? "Just added" : off ? `${item.category} · not counted` : item.category}
                         </span>
                       </div>
                       <span className="text-base font-bold">{formatMoney(Number(item.amount), item.currency || "$")}</span>
