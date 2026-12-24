@@ -7,7 +7,11 @@ import { ThemeProvider } from './context/ThemeContext'
 import { MaskProvider } from './context/MaskContext'
 import './utils/install'
 
-createRoot(document.getElementById('root')).render(
+// index.html always has <div id="root">; stop with a clear message if it is missing.
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html is missing <div id="root">')
+
+createRoot(root).render(
   <StrictMode>
     <ThemeProvider>
       <AuthProvider>

@@ -17,5 +17,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-  }
+  },
+  // src/legacy is old reference code: not built, and not type checked.
+  "exclude": ["src/legacy", "node_modules", "dist"]
 }

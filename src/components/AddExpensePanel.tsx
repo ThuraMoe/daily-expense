@@ -44,16 +44,13 @@ interface AddExpensePanelProps {
  *
  * @param {string} value - Selected currency.
  * @param {(c: string) => void} onChange - Called with the new currency.
- * @param {boolean} large - Taller buttons (web layout).
  */
 const CurrencySwitch = ({
   value,
   onChange,
-  large,
 }: {
   value: string;
   onChange: (c: string) => void;
-  large?: boolean;
 }) => (
   <div role="radiogroup" aria-label="Currency" className="flex gap-0.5 rounded-[13px] bg-panel p-[3px]">
     {CURRENCIES.map((c) => (
@@ -63,7 +60,7 @@ const CurrencySwitch = ({
         role="radio"
         aria-checked={value === c}
         onClick={() => onChange(c)}
-        className={`w-10 rounded-[10px] text-[15px] font-bold transition-colors ${large ? "h-[52px]" : "h-[38px]"} ${
+        className={`w-10 rounded-[10px] text-[15px] font-bold transition-colors h-[38px] ${
           value === c ? "bg-inverse text-inverse-foreground" : "text-foreground"
         }`}
       >
@@ -322,14 +319,12 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
             <div className="flex gap-2.5">
               <div
                 onClick={() => amountRef.current?.focus()}
-                className={`flex h-[76px] flex-1 items-center gap-2.5 rounded-[22px] border-2 px-3 md:h-16 md:rounded-[18px] md:px-4 ${
+                className={`flex h-[76px] flex-1 items-center gap-2.5 rounded-[22px] border-2 px-3 md:h-16 md:rounded-[18px] ${
                   amountError ? "border-warn" : "border-blue"
                 }`}
               >
-                <span className="md:hidden">
-                  <CurrencySwitch value={currency} onChange={setCurrency} />
-                </span>
-                <span className="hidden text-sm text-muted-foreground md:inline">Amount</span>
+                {/* Currency before the amount (phone and PC): Tab goes Amount → Name. */}
+                <CurrencySwitch value={currency} onChange={setCurrency} />
                 <input
                   ref={amountRef}
                   aria-label="Amount"
@@ -343,9 +338,6 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                   }}
                   className="w-0 min-w-0 flex-1 bg-transparent text-right text-[38px] font-bold tracking-[-1px] outline-none placeholder:text-dimmed md:text-[30px]"
                 />
-              </div>
-              <div className="hidden self-center md:block">
-                <CurrencySwitch value={currency} onChange={setCurrency} large />
               </div>
             </div>
             {amountError && <p className="mt-1.5 text-sm font-medium text-warn">{amountError}</p>}
