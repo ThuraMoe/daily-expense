@@ -5,6 +5,7 @@ import App from './App'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { MaskProvider } from './context/MaskContext'
+import { LimitsProvider } from './context/LimitsContext'
 import './utils/install'
 
 // index.html always has <div id="root">; stop with a clear message if it is missing.
@@ -16,7 +17,9 @@ createRoot(root).render(
     <ThemeProvider>
       <AuthProvider>
         <MaskProvider>
-          <App />
+          <LimitsProvider>
+            <App />
+          </LimitsProvider>
         </MaskProvider>
       </AuthProvider>
     </ThemeProvider>

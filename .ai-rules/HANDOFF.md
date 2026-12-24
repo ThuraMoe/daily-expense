@@ -98,6 +98,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 30 | 2026-12-24 | Fixed side menu on PC: icons were not centred and the open page had no highlight (the tooltip wrapper dropped the links' style). Merged into `main` | Pick the next task |
 | 31 | 2026-12-24 | Fixed all type errors (`npm run typecheck` is clean). Firebase Analytics stays. Merged into `main` | Pick the next task |
 | 32 | 2026-12-24 | PC Add expense: currency switch moved before the amount, so Tab goes Amount → Name. Merged into `main` | Next: plan spending limits (waiting for owner answers) |
+| 33 | 2026-12-24 | Spending limits (TASK-024): daily and monthly limit per currency on Me, shown on Home (Today, This month, Safe daily pace) and in History Day / Month views while "Show on Home" is on. Product scope updated. On `new-ui` only | Owner checks on staging; merge into `main` when asked |
 
 ---
 

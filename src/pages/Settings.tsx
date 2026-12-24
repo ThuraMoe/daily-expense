@@ -9,6 +9,10 @@ import { useTheme, type ThemePreference } from "@/context/ThemeContext";
 import { auth } from "@/firebaseConfig";
 import TopBar from "@/layout/TopBar";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import LimitsSheet from "@/components/LimitsSheet";
+import MaskedAmount from "@/components/MaskedAmount";
+import { useLimits } from "@/context/LimitsContext";
+import { CURRENCIES, formatMoney } from "@/utils/money";
 import { CATEGORY_SHORTCUTS } from "@/utils/CategoryConfig";
 import { canInstall, isInstalled, onInstallChange, promptInstall } from "@/utils/install";
 
@@ -100,7 +104,7 @@ const Switch = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 /**
  * Settings
  *
- * The "Me" page: profile, links to Income and Compare, theme (Light / Dark / Auto),
+ * The "Me" page: profile, links to Income, Spending limits (opens a window) and Compare, theme (Light / Dark / Auto),
  * "Hide amounts when app opens", Add to home screen, keyboard shortcuts (PC) and Sign out.
  *
  * @returns {JSX.Element} The Me / Settings page.
@@ -126,6 +130,33 @@ const Settings = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [shortcutsOpen]);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [limitsOpen, setLimitsOpen] = useState(false);
+  const { limits } = useLimits();
+
+  // Row summary: the first currency with a limit, e.g. "$20 a day · $600 a month".
+  const limitCur = CURRENCIES.find((c) => limits.byCurrency[c]?.day || limits.byCurrency[c]?.month);
+  const limitSummary = !limitCur ? (
+    "Off"
+  ) : !limits.show ? (
+    "Hidden"
+  ) : (
+    <span className="flex gap-1">
+      {[
+        limits.byCurrency[limitCur]?.day && (
+          <span key="d">
+            <MaskedAmount>{formatMoney(limits.byCurrency[limitCur]!.day!, limitCur)}</MaskedAmount> a day
+          </span>
+        ),
+        limits.byCurrency[limitCur]?.month && (
+          <span key="m">
+            <MaskedAmount>{formatMoney(limits.byCurrency[limitCur]!.month!, limitCur)}</MaskedAmount> a month
+          </span>
+        ),
+      ]
+        .filter(Boolean)
+        .flatMap((el, i) => (i ? [<span key={`s${i}`}>·</span>, el] : [el]))}
+    </span>
+  );
 
   useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
 
@@ -153,6 +184,7 @@ const Settings = () => {
 
         <Section title="Money">
           <Row label="Income" to="/income" arrow />
+          <Row label="Spending limits" value={limitSummary} arrow onClick={() => setLimitsOpen(true)} />
           <Row label="Compare months" to="/compare" arrow />
           <Row label="AI tips" value="Coming soon" to="/analytics" arrow />
         </Section>
@@ -253,6 +285,8 @@ const Settings = () => {
           </div>
         </div>
       )}
+
+      <LimitsSheet open={limitsOpen} onClose={() => setLimitsOpen(false)} />
 
       <ConfirmDialog
         open={installHelp}
