@@ -25,6 +25,7 @@ import {
 } from "@/utils/money";
 import { formatDay, shiftDay, todayKey } from "@/utils/period";
 import Tip from "@/components/Tip";
+import { useSwipe } from "@/hooks/useSwipe";
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG);
 
@@ -74,8 +75,8 @@ const CurrencySwitch = ({
  * AddExpensePanel
  *
  * The one add/edit expense panel. Phone: full-screen sheet. Web: panel on the
- * right with the page still visible. Has a date row (‹ date ›) with a date
- * picker, a large amount box with a $ / ៛ / Ks switch (remembers the last
+ * right with the page still visible. Has a date row (‹ date ›, swipe it on phone)
+ * with a date picker, a large amount box with a $ / ៛ / Ks switch (remembers the last
  * currency), an optional name (empty = category name), a hidden "+ Note",
  * 13 category chips with Ctrl+letter shortcuts, and "Add to <date>" (Enter).
  * Below the form it lists every expense already on the chosen date (live, and it
@@ -112,6 +113,9 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
   const [dayItems, setDayItems] = useState<ExpenseRecord[]>([]);
 
   const amountRef = useRef<HTMLInputElement>(null);
+  // Phone: swipe the date row left (next day) or right (day before), like its arrows.
+  // A function update, so two quick swipes move two days.
+  const swipe = useSwipe((dir) => setDate((d) => shiftDay(d, dir)));
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Focus the amount box on open; lock page scroll behind the phone sheet.
@@ -315,11 +319,14 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
           </div>
 
           {/* Date row */}
-          <div className="flex h-[52px] items-center justify-between rounded-[18px] bg-panel px-1 md:rounded-2xl">
+          <div
+            {...swipe.bind}
+            className="flex h-[52px] touch-pan-y select-none items-center justify-between overflow-hidden rounded-[18px] bg-panel px-1 md:rounded-2xl"
+          >
             <button
               type="button"
               aria-label="Day before"
-              onClick={() => setDate(shiftDay(date, -1))}
+              onClick={() => setDate((d) => shiftDay(d, -1))}
               className="flex h-11 w-11 items-center justify-center"
             >
               <ChevronLeft size={22} />
@@ -328,6 +335,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
               type="button"
               aria-label="Pick a date"
               onClick={() => setPickerOpen(true)}
+              style={swipe.contentStyle}
               className="flex h-11 items-center gap-2 rounded-[14px] bg-card px-3.5 text-base font-bold"
             >
               <CalendarDays size={18} strokeWidth={1.8} />
@@ -336,7 +344,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
             <button
               type="button"
               aria-label="Day after"
-              onClick={() => setDate(shiftDay(date, 1))}
+              onClick={() => setDate((d) => shiftDay(d, 1))}
               className="flex h-11 w-11 items-center justify-center"
             >
               <ChevronRight size={22} />
