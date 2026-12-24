@@ -379,7 +379,24 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] History: Day view against the daily limit, Month view against the monthly limit
 - [x] Colours: blue under 80%, orange from 80%, red when over; amounts follow "Hide amounts"
 - [x] Limits per month: set for a month; this month or later carries on until a later month sets its own; a finished month counts for that month only; old single values moved to December 2026
-- [x] "Change" on Home's limits card opens the window on the month shown
+- [x] Tapping the limit bar on the money card opens the window on the month shown (was a "Change" link on a separate card)
+- [x] Redesign: limits moved into the money card and stat tiles; the separate limits card removed (Home and History)
+- [ ] Owner checks on phone and PC (on production)
+
+### TASK-025 - Add expense, History and money card polish (owner requests, 2026-12-24)
+**Status:** `DONE` (merged into `main` on 2026-12-24)
+**Description:** Small changes the owner asked for while using the app. Added to this list afterwards; each was planned or reported and approved in chat.
+**Steps:**
+- [x] Add expense: currency switch inside the amount box, before the amount
+- [x] Add expense: list of the chosen day's expenses; Done goes to that day in History
+- [x] Add expense: swipe the date row to change day
+- [x] Add expense: two digits after the decimal point move the cursor to Name
+- [x] Add expense: after a date change (arrows, swipe, calendar) the cursor goes back to Amount
+- [x] Add expense: calendar chooses a day with one tap (no "Use" button)
+- [x] History: Edit / Don't count / Delete buttons on PC windows 768-1023px wide with a mouse
+- [x] "Leave out" renamed to "Don't count" everywhere, new icons, bigger swipe button, bottom message with Undo
+- [x] Money card: "Spent" label, Income and Left / Over boxes
+- [x] Docs: rules brought up to date (AI.md data paths, tooltip, "why" bug exception; scope; this list)
 - [ ] Owner checks on phone and PC (on production)
 
 ---
