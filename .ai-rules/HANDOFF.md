@@ -108,7 +108,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 40 | 2026-12-24 | History: Edit / Leave out / Delete buttons now show on PC windows 768–1023px wide (mouse only); touch tablets and phones keep swipe. Merged into `main` | Pick the next task |
 | 41 | 2026-12-24 | "Leave out" renamed to "Don't count" everywhere, new circle-minus / plus icons, bigger light-blue swipe button, and a bottom message with Undo after counting or not counting. Merged into `main` | Pick the next task |
 | 42 | 2026-12-24 | Money card redesign: "Spent" label, Income and Left/Over boxes, monthly limit bar inside the card; today's limit and safe pace in the stat tiles; separate limits card removed (Home and History). Merged into `main` | Pick the next task |
-| 43 | 2026-12-24 | Docs only: AI.md (all Firebase paths in use, Radix tooltip, the "why" bug-fix exception, no formatter), PRODUCT_SCOPE (limits as they are now), TASKS (TASK-024 updated, TASK-025 added for the polish done this session). On `new-ui` only | Merge into `main` when asked |
+| 43 | 2026-12-24 | Docs only: AI.md (all Firebase paths in use, Radix tooltip, the "why" bug-fix exception, no formatter), PRODUCT_SCOPE (limits as they are now), TASKS (TASK-024 updated, TASK-025 added for the polish done this session). Merged into `main` | Pick the next task |
 
 ---
 
