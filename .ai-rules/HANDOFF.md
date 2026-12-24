@@ -97,6 +97,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 29 | 2026-12-23 | Styled tooltips (Tip component, Radix Tooltip) in place of the browser's title box on PC. Also: History arrows now count every quick click. Merged into `main` | Pick the next task |
 | 30 | 2026-12-24 | Fixed side menu on PC: icons were not centred and the open page had no highlight (the tooltip wrapper dropped the links' style). Merged into `main` | Pick the next task |
 | 31 | 2026-12-24 | Fixed all type errors (`npm run typecheck` is clean). Firebase Analytics stays. On `new-ui` only | Merge into `main` when asked |
+| 32 | 2026-12-24 | PC Add expense: currency switch moved before the amount, so Tab goes Amount → Name. On `new-ui` only | Merge into `main` when asked; then plan spending limits (waiting for owner answers) |
 
 ---
 
