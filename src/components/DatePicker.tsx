@@ -27,34 +27,40 @@ interface DatePickerProps {
   onClose: () => void;
   /** Show the blue "has expenses" dots and the dashed "nothing logged" outline. */
   showMarks?: boolean;
+  /** Tapping a day (or Today / Yesterday) chooses it at once; no "Use <date>" button. */
+  instant?: boolean;
 }
 
 /**
  * DatePicker
  *
  * "Pick a date" sheet: a month grid with ‹ › for months, Today and Yesterday
- * shortcuts, and a "Use <date>" button. Days with expenses get a small blue dot;
+ * shortcuts, and a "Use <date>" button (with `instant`, a tap on a day chooses it
+ * at once and there is no button). Days with expenses get a small blue dot;
  * past days with none get a dashed outline; future days are dimmed.
  * Phone: bottom sheet. Web: centered card. Reads only the day keys of the shown
  * month (one query per month).
  *
  * @param {DatePickerProps} props
  */
-const DatePicker = ({ open, value, onConfirm, onClose, showMarks = true }: DatePickerProps) => {
+const DatePicker = ({ open, value, onConfirm, onClose, showMarks = true, instant = false }: DatePickerProps) => {
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const [selected, setSelected] = useState(value);
   const [month, setMonth] = useState(value.slice(0, 7));
   const [loggedDays, setLoggedDays] = useState<Set<string> | null>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   // Reset to the given date each time the picker opens.
   useEffect(() => {
     if (open) {
       setSelected(value);
       setMonth(value.slice(0, 7));
-      requestAnimationFrame(() => confirmRef.current?.focus());
+      requestAnimationFrame(() =>
+        (instant ? gridRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]') : confirmRef.current)?.focus()
+      );
     }
-  }, [open, value]);
+  }, [open, value, instant]);
 
   // Load which days of the shown month have expenses (keys only).
   useEffect(() => {
@@ -111,6 +117,7 @@ const DatePicker = ({ open, value, onConfirm, onClose, showMarks = true }: DateP
 
   // Picks a shortcut date and shows its month.
   const pick = (date: string) => {
+    if (instant) return onConfirm(date);
     setSelected(date);
     setMonth(date.slice(0, 7));
   };
@@ -170,7 +177,7 @@ const DatePicker = ({ open, value, onConfirm, onClose, showMarks = true }: DateP
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-center">
+        <div ref={gridRef} className="grid grid-cols-7 gap-1 text-center">
           {WEEKDAYS.map((w) => (
             <span key={w} className="text-xs font-semibold text-muted-foreground">
               {w}
@@ -190,7 +197,7 @@ const DatePicker = ({ open, value, onConfirm, onClose, showMarks = true }: DateP
               <button
                 key={date}
                 type="button"
-                onClick={() => setSelected(date)}
+                onClick={() => (instant ? onConfirm(date) : setSelected(date))}
                 aria-label={`${formatDay(date, "full")}${hasExpenses ? ", has expenses" : missing ? ", nothing logged" : ""}`}
                 aria-pressed={isSelected}
                 className={`flex h-[46px] flex-col items-center justify-center gap-[3px] rounded-[14px] p-0 text-base font-semibold ${ring} ${
@@ -225,14 +232,16 @@ const DatePicker = ({ open, value, onConfirm, onClose, showMarks = true }: DateP
           </div>
         )}
 
-        <button
-          ref={confirmRef}
-          type="button"
-          onClick={() => onConfirm(selected)}
-          className="h-[58px] rounded-[20px] bg-blue text-lg font-bold text-white"
-        >
-          Use {formatDay(selected, "medium")}
-        </button>
+        {!instant && (
+          <button
+            ref={confirmRef}
+            type="button"
+            onClick={() => onConfirm(selected)}
+            className="h-[58px] rounded-[20px] bg-blue text-lg font-bold text-white"
+          >
+            Use {formatDay(selected, "medium")}
+          </button>
+        )}
       </div>
     </div>
   );

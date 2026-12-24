@@ -104,6 +104,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 36 | 2026-12-24 | Spending limits per month: set for a month (this month or later carries on until changed; a finished month counts only for itself; earlier months have none). Current limits moved to December 2026. "Change" on Home. Merged into `main` | Pick the next task |
 | 37 | 2026-12-24 | Add expense: after two digits past the decimal point, the cursor moves to Name. Merged into `main` | Pick the next task |
 | 38 | 2026-12-24 | Add expense: after changing the date (‹ ›, swipe, picker) the cursor goes to Amount. Swipe no longer can swallow a later tap. Merged into `main` | Pick the next task |
+| 39 | 2026-12-24 | Add expense calendar: one tap on a day chooses it (no "Use" button). Home, History and Add income unchanged. On `new-ui` only | Owner checks on staging; merge into `main` when asked |
 
 ---
 

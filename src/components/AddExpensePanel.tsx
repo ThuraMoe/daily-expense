@@ -564,6 +564,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
       <DatePicker
         open={pickerOpen}
         value={date}
+        instant
         onClose={() => setPickerOpen(false)}
         onConfirm={(d) => {
           setDate(d);
