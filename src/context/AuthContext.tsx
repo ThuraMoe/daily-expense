@@ -1,44 +1,55 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../firebaseConfig'; // Your firebaseConfig file
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { auth } from '../firebaseConfig';
 
-// Create the context
-const AuthContext = createContext(null);
+/** What the auth context holds. */
+interface AuthValue {
+  /** The signed-in user, or null when signed out. */
+  currentUser: User | null;
+  /** True until Firebase has said whether someone is signed in. */
+  loading: boolean;
+}
 
-// Custom hook to use the auth context
-export const useAuth = () => {
+const AuthContext = createContext<AuthValue>({ currentUser: null, loading: true });
+
+/**
+ * useAuth
+ *
+ * Reads the signed-in user from AuthProvider.
+ *
+ * @returns {AuthValue} The current user and whether auth is still loading.
+ */
+export const useAuth = (): AuthValue => {
   return useContext(AuthContext);
 };
 
-// Auth Provider Component
-export const AuthProvider = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState(null);
-  const [loading, setLoading] = useState(true); // To indicate if auth state is still being loaded
+/**
+ * AuthProvider
+ *
+ * Listens to Firebase Auth and shares the signed-in user. Renders its children only
+ * once Firebase has said whether someone is signed in, so pages never flash the
+ * login screen.
+ *
+ * @param {{ children: ReactNode }} props
+ */
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // This listener runs once when the component mounts
-    // and whenever the authentication state changes.
-    const unsubscribe = onAuthStateChanged(auth, user => {
+    // Runs on mount and whenever the user signs in or out.
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
-      setLoading(false); // Auth state has been determined
+      setLoading(false);
     });
-
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 
-  const value = {
-    currentUser,
-    loading, // Expose loading state
-    // You can also add login/logout functions here if you prefer
-    // login: (email, password) => signInWithEmailAndPassword(auth, email, password),
-    // logout: () => signOut(auth)
-  };
+  const value: AuthValue = { currentUser, loading };
 
-  // Only render children when the auth state has been loaded
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children} {/* Render children only when not loading */}
+      {!loading && children}
     </AuthContext.Provider>
   );
 };

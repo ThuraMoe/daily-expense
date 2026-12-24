@@ -47,7 +47,7 @@ When starting a new session, the AI must read this file first to understand the 
 
 **What to do next session:**
 1. Pick the next task with the owner (for example TASK-021 AI tips, which first needs a safe way to call the API)
-2. Decide whether to keep Firebase Analytics (about 90 kB, and it logs an error while offline)
+2. Firebase Analytics: owner decided to keep it (2026-12-24)
 3. After the merge, install the app from the production link and check the home-screen icon (on the preview link the icon cannot load because Vercel asks for a login)
 
 **Loose ends / warnings:**
@@ -96,6 +96,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 28 | 2026-12-23 | Fixed amounts showing while hidden: History "Avg per day" and its tooltip, delete confirm box. Merged into `main` | Pick the next task |
 | 29 | 2026-12-23 | Styled tooltips (Tip component, Radix Tooltip) in place of the browser's title box on PC. Also: History arrows now count every quick click. Merged into `main` | Pick the next task |
 | 30 | 2026-12-24 | Fixed side menu on PC: icons were not centred and the open page had no highlight (the tooltip wrapper dropped the links' style). Merged into `main` | Pick the next task |
+| 31 | 2026-12-24 | Fixed all type errors (`npm run typecheck` is clean). Firebase Analytics stays. On `new-ui` only | Merge into `main` when asked |
 
 ---
 
