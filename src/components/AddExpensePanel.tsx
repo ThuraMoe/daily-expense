@@ -77,7 +77,7 @@ const CurrencySwitch = ({
  * The one add/edit expense panel. Phone: full-screen sheet. Web: panel on the
  * right with the page still visible. Has a date row (‹ date ›, swipe it on phone)
  * with a date picker, a large amount box with a $ / ៛ / Ks switch (remembers the last
- * currency), an optional name (empty = category name), a hidden "+ Note",
+ * currency; typing two digits after the point moves the cursor to Name), an optional name (empty = category name), a hidden "+ Note",
  * 13 category chips with Ctrl+letter shortcuts, and "Add to <date>" (Enter).
  * Below the form it lists every expense already on the chosen date (live, and it
  * follows the date arrows and picker); ones added in this panel are marked "Just
@@ -113,6 +113,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
   const [dayItems, setDayItems] = useState<ExpenseRecord[]>([]);
 
   const amountRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   // Phone: swipe the date row left (next day) or right (day before), like its arrows.
   // A function update, so two quick swipes move two days.
   const swipe = useSwipe((dir) => setDate((d) => shiftDay(d, dir)));
@@ -370,7 +371,13 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                   placeholder="0.00"
                   value={amount}
                   onChange={(e) => {
-                    setAmount(e.target.value.replace(/[^0-9.,]/g, ""));
+                    const next = e.target.value.replace(/[^0-9.,]/g, "");
+                    // Typing the second digit after the point moves on to Name.
+                    const done = (v: string) => /\.\d{2}$/.test(v);
+                    if (done(next) && !done(amount) && next.length > amount.length) {
+                      requestAnimationFrame(() => nameRef.current?.focus());
+                    }
+                    setAmount(next);
                     setAmountError(null);
                   }}
                   className="w-0 min-w-0 flex-1 bg-transparent text-right text-[38px] font-bold tracking-[-1px] outline-none placeholder:text-dimmed md:text-[30px]"
@@ -382,6 +389,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
 
           {/* Name */}
           <input
+            ref={nameRef}
             aria-label="Name (optional)"
             placeholder="Name (optional)"
             value={name}

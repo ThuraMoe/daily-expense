@@ -214,7 +214,7 @@ function bigCurrency(t: CurrencyTotals): string {
  * left swipe. Rows left out of totals are faded; rows added this session say "New".
  * The period and search text live in the URL so links can open a given day.
  * Spending limits (while "Show on Home" is on): Day view shows each currency against
- * its daily limit, Month view against its monthly limit.
+ * its daily limit, Month view against its monthly limit (the limits of that month).
  *
  * Firebase: one live key-range query on /expenses/users/{uid}/daily-expenses.
  *
@@ -222,7 +222,7 @@ function bigCurrency(t: CurrencyTotals): string {
  */
 const History = () => {
   const { masked } = useMask();
-  const { shownLimit } = useLimits();
+  const { limitFor } = useLimits();
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const { openEditExpense, newExpenseIds } = usePanels();
   const [params, setParams] = useSearchParams();
@@ -599,7 +599,7 @@ const History = () => {
   const limitKind = period.mode === "day" ? "day" : period.mode === "month" ? "month" : null;
   const limitRows = limitKind
     ? CURRENCIES.flatMap((c) => {
-        const l = shownLimit(c)[limitKind];
+        const l = limitFor(c, period.start.slice(0, 7))[limitKind];
         return l ? [{ c, l }] : [];
       })
     : [];
