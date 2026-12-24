@@ -11,6 +11,8 @@ import { app } from "@/firebaseConfig";
 import TopBar from "@/layout/TopBar";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useMask } from "@/context/MaskContext";
+import { useLimits } from "@/context/LimitsContext";
+import LimitBar from "@/components/LimitBar";
 import CategoryIcon from "@/components/CategoryIcon";
 import DatePicker from "@/components/DatePicker";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -211,6 +213,8 @@ function bigCurrency(t: CurrencyTotals): string {
  * buttons; phone rows open the editor on tap and show the same actions on a
  * left swipe. Rows left out of totals are faded; rows added this session say "New".
  * The period and search text live in the URL so links can open a given day.
+ * Spending limits (while "Show on Home" is on): Day view shows each currency against
+ * its daily limit, Month view against its monthly limit.
  *
  * Firebase: one live key-range query on /expenses/users/{uid}/daily-expenses.
  *
@@ -218,6 +222,7 @@ function bigCurrency(t: CurrencyTotals): string {
  */
 const History = () => {
   const { masked } = useMask();
+  const { shownLimit } = useLimits();
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const { openEditExpense, newExpenseIds } = usePanels();
   const [params, setParams] = useSearchParams();
@@ -589,6 +594,30 @@ const History = () => {
     </div>
   );
 
+  // Spending limits: day view against the daily limit, month view against the monthly
+  // one, for each currency that has one (all counted expenses, whatever the search).
+  const limitKind = period.mode === "day" ? "day" : period.mode === "month" ? "month" : null;
+  const limitRows = limitKind
+    ? CURRENCIES.flatMap((c) => {
+        const l = shownLimit(c)[limitKind];
+        return l ? [{ c, l }] : [];
+      })
+    : [];
+  const periodSpent = sumByCurrency(expenses);
+  const limitsCard = limitRows.length > 0 && (
+    <div className="grid gap-3.5 rounded-[24px] bg-card px-[18px] py-4 md:grid-cols-3 md:rounded-[26px] md:px-[22px]">
+      {limitRows.map(({ c, l }) => (
+        <LimitBar
+          key={c}
+          label={limitKind === "day" ? `Daily limit · ${c}` : `Monthly limit · ${c}`}
+          spent={periodSpent[c] ?? 0}
+          limit={l}
+          currency={c}
+        />
+      ))}
+    </div>
+  );
+
   /* ── Chips ── */
 
   const chip = (key: string | null, label: string, amount: string, color: string) => {
@@ -738,6 +767,7 @@ const History = () => {
         <>
           {summaryWeb}
           {summaryPhone}
+          {limitsCard}
           {chips}
 
           <section className="rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">

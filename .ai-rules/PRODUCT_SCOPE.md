@@ -36,6 +36,7 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - **UI redesign (TASK-023)** - new look in light, dark and auto; one Add expense button with a panel that stays open for a chosen date; History, Compare, Income and Me pages restyled; totals per currency. See `.ai-rules/tasks/prd-ui-redesign.md`
 - **Home-screen icon** - the web app can be installed on a phone or PC home screen (manifest + service worker)
 - **"No internet" screen** - without internet the app still opens and clearly says it needs the internet; it closes by itself when the connection is back
+- **Spending limits (owner decision, 2026-12-24)** - optional daily and monthly limit per currency, set on Me. With "Show on Home" on, Home shows Today and This month against them plus a "Safe daily pace", and History shows the day or month against them. It only shows the numbers: nothing is blocked, and there are no reminders, budget categories or forecasts
 
 ---
 
@@ -45,7 +46,7 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 - See or access another user's data
 - Use the app without signing in
 - Export data
-- Set budgets or spending limits
+- Set budgets per category, or get blocked or reminded when over a limit (simple daily and monthly limits that only show progress are allowed, see Planned Features)
 - Receive notifications or reminders
 - See or add expenses offline (the app only shows a "No internet" screen)
 - Bulk delete expenses
@@ -70,7 +71,7 @@ These are explicitly out of scope. The AI must not build or suggest any of these
 - Categories stored in Firebase
 
 **Dashboard**
-- Budget tracking or spending limits
+- Budget management (category budgets, envelopes, rollovers, alerts). Simple daily and monthly limits that only show progress are allowed
 - Forecasting or predictions
 
 **UI**

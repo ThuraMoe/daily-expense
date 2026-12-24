@@ -44,6 +44,8 @@ import {
   todayKey,
 } from "@/utils/period";
 import Tip from "@/components/Tip";
+import LimitBar from "@/components/LimitBar";
+import { useLimits } from "@/context/LimitsContext";
 
 /** Donut colors for the top 3 categories and "Others". */
 const DONUT_COLORS = ["var(--chart-violet)", "var(--link)", "#c9a400", "var(--warn)"];
@@ -92,6 +94,9 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
  * Money card stack (one card per currency), quick buttons, a spending line chart,
  * "By category" donut (top 3 + Others) and a list card. Charts follow the currency
  * on the front card. Data updates live.
+ * - Spending limits (Me → Spending limits, while "Show on Home" is on): a small card
+ *   under the money cards for the front currency: Today and This month against their
+ *   limits, and the "Safe daily pace". Another month shows its monthly limit only.
  * - This month: stats Today / Avg a day / Days left, daily chart compared with the
  *   same days of the month before, and today's expenses.
  * - Another month: stats Avg a day / Spent days / Biggest day, the daily chart,
@@ -108,6 +113,7 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
  */
 const Dashboard = () => {
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
+  const { shownLimit } = useLimits();
   const { openAddExpense, openAddIncome, openEditExpense } = usePanels();
   const navigate = useNavigate();
 
@@ -630,6 +636,39 @@ const Dashboard = () => {
   );
   const listCard = isCurrentMonth ? todayCard : biggestCard;
 
+  // Spending limits for the front currency (only while "Show on Home" is on, and not for a range).
+  const limit = shownLimit(front);
+  const monthLimit = !isRange ? limit.month : undefined;
+  const dayLimit = isCurrentMonth ? limit.day : undefined;
+  // Safe daily pace: what is left of the monthly limit (before today's spending),
+  // spread over the days left including today.
+  const daysFromToday = monthDays - uptoDay + 1;
+  const pace =
+    isCurrentMonth && monthLimit ? (monthLimit - ((spent[front] ?? 0) - (todayTotals[front] ?? 0))) / daysFromToday : null;
+  const limitsCard = (monthLimit || dayLimit) && (
+    <Card className="flex flex-col gap-3.5 px-5 py-4 md:max-w-[440px] md:px-6 md:py-5">
+      {dayLimit && <LimitBar label="Today" spent={todayTotals[front] ?? 0} limit={dayLimit} currency={front} />}
+      {monthLimit && (
+        <LimitBar label={isCurrentMonth ? "This month" : formatMonth(month, "name")} spent={spent[front] ?? 0} limit={monthLimit} currency={front} />
+      )}
+      {pace !== null && (
+        <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm">
+          <span className="font-semibold text-muted-foreground">Safe daily pace</span>
+          <span className={`font-bold ${pace <= 0 ? "text-warn" : ""}`}>
+            {pace <= 0 ? (
+              "Monthly limit used"
+            ) : (
+              <>
+                <MaskedAmount>{formatMoney(pace, front)}</MaskedAmount>
+                <span className="font-semibold text-muted-foreground"> a day</span>
+              </>
+            )}
+          </span>
+        </div>
+      )}
+    </Card>
+  );
+
   return (
     <>
       <TopBar
@@ -671,6 +710,7 @@ const Dashboard = () => {
           <div className="flex flex-col gap-3.5 md:hidden">
             {heading}
             <CurrencyCards front={front} onFrontChange={setFront} spent={spent} income={income} periodLabel={periodLabel} />
+            {limitsCard}
             {stats}
             {listCard}
             {categoryCard}
@@ -682,6 +722,7 @@ const Dashboard = () => {
             <div className="flex min-w-0 flex-col gap-5">
               {heading}
               <CurrencyCards front={front} onFrontChange={setFront} spent={spent} income={income} periodLabel={periodLabel} />
+              {limitsCard}
               <div className="flex gap-3">
                 {actions.map((a) => (
                   <Tip key={a.label} label={a.label}>
