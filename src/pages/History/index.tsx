@@ -672,19 +672,29 @@ const History = () => {
   const webRow = (e: ExpenseRecord) => {
     const off = e.active === false;
     return (
-      <div className="hidden h-16 items-center gap-4 border-t border-border lg:flex">
-        <div className={`flex min-w-0 flex-1 items-center gap-4 ${off ? "opacity-45" : ""}`}>
+      <div className="hidden h-16 items-center gap-2.5 border-t border-border md:pointer-fine:flex lg:flex lg:gap-4">
+        <div className={`flex min-w-0 flex-1 items-center gap-3 lg:gap-4 ${off ? "opacity-45" : ""}`}>
           <CategoryIcon category={e.category} size={42} />
-          <span className="w-[150px] flex-none truncate text-sm text-muted-foreground">
+          <span className="hidden w-[150px] flex-none truncate text-sm text-muted-foreground lg:block">
             {e.category}
             {period.mode === "year" && <span className="block text-xs">{formatDay(e.date, "medium")}</span>}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[17px] font-bold">
-            {e.name}
-            {e.note && <span className="ml-2 text-sm font-normal text-muted-foreground">{e.note}</span>}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[17px] font-bold">
+              {e.name}
+              {e.note && <span className="ml-2 text-sm font-normal text-muted-foreground">{e.note}</span>}
+            </span>
+            {/* Narrow PC window: category (and date in Year) under the name. */}
+            {(period.mode === "year" || e.name !== e.category) && (
+              <span className="truncate text-xs text-muted-foreground lg:hidden">
+                {[e.name !== e.category && e.category, period.mode === "year" && formatDay(e.date, "medium")]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            )}
           </span>
           {tag(e)}
-          <MaskedAmount className="w-[120px] flex-none text-right text-[17px] font-bold">
+          <MaskedAmount className="w-[96px] flex-none text-right text-[17px] font-bold lg:w-[120px]">
             {formatMoney(Number(e.amount), e.currency || "$")}
           </MaskedAmount>
         </div>
@@ -702,7 +712,7 @@ const History = () => {
   const phoneRow = (e: ExpenseRecord) => {
     const off = e.active === false;
     return (
-      <div className="border-t border-border lg:hidden">
+      <div className="border-t border-border md:pointer-fine:hidden lg:hidden">
         <SwipeRow
           name={e.name}
           off={off}
@@ -816,7 +826,7 @@ const History = () => {
             )}
           </section>
           {groups.length > 0 && (
-            <p className="px-2 text-center text-[13px] text-muted-foreground lg:hidden">
+            <p className="px-2 text-center text-[13px] text-muted-foreground md:pointer-fine:hidden lg:hidden">
               Tap a row to edit. Swipe left to delete or leave it out of totals.
             </p>
           )}
