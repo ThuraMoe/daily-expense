@@ -26,6 +26,8 @@ import DatePicker from "@/components/DatePicker";
 import LineChart, { type LinePoint } from "@/components/charts/LineChart";
 import Donut, { type DonutSlice } from "@/components/charts/Donut";
 import CurrencyCards from "./CurrencyCards";
+import TopTitles from "./TopTitles";
+import { spendingPath } from "@/utils/titles";
 import { useCurrencies } from "@/context/CurrencyContext";
 import {
   currencyCode,
@@ -98,8 +100,9 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
  *
  * Home page: the overview of one month or a run of months (the period button).
  * Money card stack (one card per currency), quick buttons, a spending line chart,
- * "By category" donut (top 3 + Others) and a list card. Charts follow the currency
- * on the front card. Data updates live.
+ * "By category" donut (top 3 + Others; a legend row opens that category's page),
+ * "Top titles" (each category's biggest title, see TopTitles) and a list card.
+ * Charts follow the currency on the front card. Data updates live.
  * - Spending limits (Me → Spending limits, while "Show on Home" is on), with the
  *   limits of the month shown: the monthly limit is a thin bar on each money card
  *   (tap it to open the limits window on that month); this month, today's limit and
@@ -592,13 +595,31 @@ const Dashboard = () => {
       ) : (
         <div className="flex flex-col-reverse items-center gap-5 sm:flex-row sm:justify-between sm:gap-4">
           <ul className="flex w-full min-w-0 flex-1 flex-col gap-3">
-            {slices.map((s) => (
-              <li key={s.label} className="flex items-center gap-3">
-                <span className="h-[18px] w-[18px] flex-none rounded-full" style={{ background: s.color }} />
-                <span className="min-w-0 flex-1 truncate text-base font-semibold">{s.label}</span>
-                <MaskedAmount className="text-base font-bold">{formatMoney(s.value, front)}</MaskedAmount>
-              </li>
-            ))}
+            {slices.map((s) => {
+              const row = (
+                <>
+                  <span className="h-[18px] w-[18px] flex-none rounded-full" style={{ background: s.color }} />
+                  <span className="min-w-0 flex-1 truncate text-base font-semibold">{s.label}</span>
+                  <MaskedAmount className="text-base font-bold">{formatMoney(s.value, front)}</MaskedAmount>
+                </>
+              );
+              // "Others" groups the smaller categories (and the Others category), so it has no page.
+              return (
+                <li key={s.label}>
+                  {s.label === "Others" ? (
+                    <div className="flex items-center gap-3">{row}</div>
+                  ) : (
+                    <Link
+                      to={spendingPath(s.label, { from: period.from, to: period.to, cur: front })}
+                      aria-label={`${s.label} spending`}
+                      className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-0.5 transition-colors hover:bg-panel"
+                    >
+                      {row}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           <div className="hidden sm:block">
             <Donut slices={slices} size={196} />
@@ -615,6 +636,8 @@ const Dashboard = () => {
       )}
     </Card>
   );
+
+  const topTitles = <TopTitles expenses={expenses} currency={front} from={period.from} to={period.to} />;
 
   const todayCard = (
     <Card className="flex flex-col px-4 pb-2 pt-4 md:px-7 md:pb-4 md:pt-6">
@@ -782,6 +805,7 @@ const Dashboard = () => {
             {stats}
             {listCard}
             {categoryCard}
+            {topTitles}
             {dailyCard}
           </div>
 
@@ -819,6 +843,7 @@ const Dashboard = () => {
             </div>
             <div className="flex min-w-0 flex-col gap-6">
               {categoryCard}
+              {topTitles}
               {listCard}
             </div>
           </div>

@@ -460,6 +460,17 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] README: step-by-step setup, running, reading results, problems, adding a test (owner request)
 - [x] Lint error fixed: the unused Tailwind 3 `tailwind.config.js` removed (Tailwind 4 never read it; built CSS unchanged)
 
+### TASK-032 - Home: limit ring, Top titles, category and title pages (owner request, 2026-12-25)
+**Status:** `DONE` (merged into `main` on 2026-12-25)
+**Description:** The money card shows the monthly limit as a ring. Under By category, a sideways row of cards shows each category's top title; tapping opens a new category page (By title / All) and a title page (each expense by date). Separate from History.
+**Steps:**
+- [x] Limit ring on the money card (replaces the limit bar)
+- [x] Top titles row on Home; By category rows open the category page
+- [x] Category page `/spending/:category` (By title / All, month nav, currency switch)
+- [x] Title page `/spending/:category/title?name=` (expenses by date, tap opens the edit panel)
+- [x] Browser tests `tests/e2e/ring.cjs`, `tests/e2e/titles.cjs`; related tests rerun
+- [x] Docs: DECISIONS, HANDOFF, AI.md routes
+
 ---
 
 > Warning: Do not start a task that is not listed here without the user adding it first. If the user asks for something not in this file, ask them to add it before proceeding.

@@ -24,7 +24,7 @@ This repo is a frontend-only app. There is no Laravel, Express, or separate back
 - App entry points live in `src/main.tsx`, `src/App.tsx`, and `src/WebRoute.tsx`.
 - Firebase setup lives in `src/firebaseConfig.ts`.
 - Auth state handling lives in `src/context/AuthContext.tsx`.
-- Page-level screens live in `src/pages/`.
+- Page-level screens live in `src/pages/`. Spending pages (opened from Home, not in the nav): `/spending/:category` and `/spending/:category/title?name=` (both take `from`, `to`, `cur`); title grouping is in `src/utils/titles.ts`.
 - Shared UI and reusable components live in `src/components/`.
 - App shell and navigation live in `src/layout/`.
 - Utility helpers and constants live in `src/utils/` and `src/lib/`.

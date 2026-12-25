@@ -24,6 +24,22 @@ function seed() {
     de[key] = day;
   }
   const inc: any = {};
+  // Titles that repeat inside a category, with different case and spaces (Home "Top titles").
+  // In November (20, 18, 16, 13 Nov), so December's totals stay as the other scripts expect.
+  const extra: [number, string, string, number, string?][] = [
+    [32, "Dining Out", "Lunch near office", 6.5, "with team"],
+    [34, "Dining Out", "lunch near office ", 6],
+    [36, "Dining Out", "Lunch  Near Office", 6.5],
+    [39, "Dining Out", "Lunch near office", 5.5, "2nd lunch"],
+    [39, "Dining Out", "Noodle shop", 7.5],
+  ];
+  let t = 0;
+  for (const [back, cat, name, amount, note] of extra) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    if (!de[key]) continue;
+    de[key][`-T${String(1000000 + t++).padStart(9, "0")}`] = { name, amount, currency: "$", category: cat, date: key, note: note ?? "", active: true };
+  }
   for (let b = 0; b < 3; b++) {
     const d = new Date(today.getFullYear(), today.getMonth() - b, 1);
     const m = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
