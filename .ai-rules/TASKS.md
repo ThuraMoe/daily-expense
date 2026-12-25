@@ -478,9 +478,25 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Plan written to the repo
 - [x] Color preview (Blue / Violet / Plum) and Forest mockup approved
 - [x] Owner answers: default theme for new users (Color · Blue)
-- [ ] Mockups: Christmas, New Year, Valentine, Thingyan (one at a time)
-- [ ] Build base system, then themes
+- [x] Mockups: Christmas (all pages, light and dark)
+- [ ] Mockups: Forest (rest of the pages), New Year, Valentine, Thingyan (one at a time)
+- [ ] Build base system, then themes (base + Christmas: TASK-034)
 - [ ] Tests `tests/e2e/theme.cjs`; all tests rerun
+
+---
+
+### TASK-034 - Build theme base, Themes & Color page and Christmas theme (owner request, 2026-12-25)
+**Status:** `IN PROGRESS` (built by a separate agent in a git worktree, then merged into `new-ui`)
+**Description:** First build step of TASK-033. Plan and every approved Christmas mockup: `.ai-rules/design/themes.md` and `.ai-rules/design/themes/christmas/`.
+Owner decisions for this step: Color · Blue is the default and must look exactly like today; only **Blue** and **Christmas** are built now; Forest, New Year, Valentine and Thingyan cards show "Coming soon" and cannot be picked; Violet and Plum come later (dark colors not designed yet).
+**Steps:**
+- [ ] Theme base in `src/index.css` (theme × light/dark), hard-coded blues replaced by theme colors
+- [ ] Appearance saved in Firebase `preferences/appearance` and the browser; no flash of blue at start
+- [ ] Seasonal dates and overlap rule; Seasonal themes and Animations switches
+- [ ] Themes & Color page (two tabs) and the "Themes & Color" row on Me
+- [ ] Christmas theme on every page (light and dark), as in the mockups
+- [ ] Tests `tests/e2e/theme.cjs`; all tests rerun
+- [ ] Docs: DECISIONS, HANDOFF, AI.md routes, themes.md status
 
 ---
 
