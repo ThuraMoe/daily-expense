@@ -1,13 +1,13 @@
 import { useRef, useState, type PointerEvent } from "react";
 
-import CardLimitBar from "@/components/LimitBar";
+import LimitRing from "@/components/LimitRing";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { currencyName, currencySymbol, formatMoney, type CurrencyTotals } from "@/utils/money";
 
 /**
  * Where each card sits in the stack: front, just behind, at the back (heights without a
- * limit bar). Cards beyond the third (a removed currency that still has money) wait
+ * limit ring). Cards beyond the third (a removed currency that still has money) wait
  * hidden at the back.
  */
 const WEB_SLOTS = [
@@ -20,8 +20,12 @@ const PHONE_SLOTS = [
   { left: 24, top: 8, height: 208 },
   { left: 48, top: 16, height: 192 },
 ];
-/** Extra height for every card while the front card shows a monthly limit bar. */
-const LIMIT_EXTRA = { web: 44, phone: 42 };
+/**
+ * Extra height for every card while the front card shows a monthly limit: the ring
+ * block (limit line and "left" / "over" pill under the amount) is taller than the
+ * plain Spent block.
+ */
+const LIMIT_EXTRA = { web: 30, phone: 34 };
 
 /** How far (px) a swipe must travel to change the card. */
 const SWIPE_DISTANCE = 50;
@@ -44,7 +48,7 @@ interface CurrencyCardsProps {
   periodLabel: string;
   /** Monthly limit per currency (only those with one, while "Show on Home" is on). */
   monthLimits?: Partial<Record<string, number>>;
-  /** Opens the spending limits window (tap on the limit bar). */
+  /** Opens the spending limits window (tap on the limit ring). */
   onLimitClick?: () => void;
 }
 
@@ -62,10 +66,27 @@ function formatBare(amount: number, currency: string): string {
 }
 
 /**
+ * fitSize
+ *
+ * Font size for the Spent amount beside the limit ring: as big as `max` px, but
+ * small enough that the whole amount fits the width of its column (a container),
+ * so a long amount such as "Ks 1,250,000" never runs under the ring.
+ *
+ * @param {string} text - The formatted amount.
+ * @param {number} max - Largest font size in px.
+ * @returns {string} A CSS font-size value.
+ */
+function fitSize(text: string, max: number): string {
+  // A bold digit is about 0.6em wide; the -1.2px tracking gives a little back.
+  return `min(${max}px, ${(100 / (text.length * 0.6)).toFixed(2)}cqw)`;
+}
+
+/**
  * CardFace
  *
  * Content of the front money card: currency name and period, "Spent" with the big
- * amount, the monthly limit bar (when there is one), and two boxes: Income, and
+ * amount (with the monthly limit ring on the right, its limit and a "left" / "over"
+ * pill under the amount, when there is a limit), and two boxes: Income, and
  * Left (white, so it stands out) or Over (red text) when spending is above income.
  */
 const CardFace = ({
@@ -92,17 +113,54 @@ const CardFace = ({
         <span className="truncate">{currencyName(currency)}</span>
         <span className="flex-none">{periodLabel}</span>
       </div>
-      <div className="flex min-w-0 flex-col">
-        <span className="text-[13px] font-semibold opacity-75">Spent</span>
-        <MaskedAmount
-          className={`truncate font-bold leading-[1.05] tracking-[-1.2px] ${compact ? "text-[40px]" : "text-[48px]"}`}
-        >
-          {formatMoney(spent, currency)}
-        </MaskedAmount>
-      </div>
       {monthLimit ? (
-        <CardLimitBar label="Monthly limit" spent={spent} limit={monthLimit} currency={currency} onClick={onLimitClick} />
-      ) : null}
+        <div className="flex items-center gap-3">
+          <div className="@container flex min-w-0 flex-1 flex-col">
+            <span className="text-[13px] font-semibold opacity-75">Spent</span>
+            <span
+              className="block truncate font-bold leading-[1.05] tracking-[-1.2px]"
+              style={{ fontSize: fitSize(formatMoney(spent, currency), compact ? 40 : 48) }}
+            >
+              <MaskedAmount>{formatMoney(spent, currency)}</MaskedAmount>
+            </span>
+            <span className="mt-1 truncate text-xs font-semibold opacity-90">
+              {/* A long limit (Ks, ៛) on a phone drops "Monthly" so the amount still fits. */}
+              {compact && formatMoney(monthLimit, currency).length > 9 ? "Limit" : "Monthly limit"}{" "}
+              <MaskedAmount>{formatMoney(monthLimit, currency)}</MaskedAmount>
+            </span>
+            <span
+              className={`mt-1.5 max-w-full self-start truncate rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                spent > monthLimit + 0.004 ? "bg-[#ffe3ea] text-[#b0003a]" : "bg-white/20 text-white"
+              }`}
+            >
+              {spent > monthLimit + 0.004 ? (
+                <>
+                  ↑ <MaskedAmount>{formatMoney(spent - monthLimit, currency)}</MaskedAmount> over
+                </>
+              ) : (
+                <>
+                  <MaskedAmount>{formatMoney(monthLimit - spent, currency)}</MaskedAmount> left
+                </>
+              )}
+            </span>
+          </div>
+          <LimitRing
+            spent={spent}
+            limit={monthLimit}
+            onClick={onLimitClick}
+            className={compact ? "size-20 min-[380px]:size-[92px]" : "size-[104px]"}
+          />
+        </div>
+      ) : (
+        <div className="flex min-w-0 flex-col">
+          <span className="text-[13px] font-semibold opacity-75">Spent</span>
+          <MaskedAmount
+            className={`truncate font-bold leading-[1.05] tracking-[-1.2px] ${compact ? "text-[40px]" : "text-[48px]"}`}
+          >
+            {formatMoney(spent, currency)}
+          </MaskedAmount>
+        </div>
+      )}
       <div className="flex gap-2">
         <div className="flex min-w-0 flex-1 flex-col rounded-2xl bg-white/15 px-3 py-1.5">
           <span className="text-xs font-semibold opacity-80">Income</span>
@@ -133,7 +191,7 @@ const CardFace = ({
  * bring it forward; on phone, swipe left or right too. Cards slide to their new place.
  * Phone also shows page dots under the stack. With one currency there is one card,
  * full width, and no dots or swipe. A currency with a monthly limit shows
- * a thin limit bar on its card; tapping it opens the limits window.
+ * a limit ring on its card; tapping it opens the limits window.
  *
  * @param {CurrencyCardsProps} props
  */
@@ -149,7 +207,7 @@ const CurrencyCards = ({
 }: CurrencyCardsProps) => {
   const isDesktop = useIsDesktop();
   const n = currencies.length;
-  // The whole stack grows while the front card shows a limit bar.
+  // The whole stack grows while the front card shows a limit ring.
   const extra = monthLimits?.[front] ? LIMIT_EXTRA[isDesktop ? "web" : "phone"] : 0;
   const slots = (isDesktop ? WEB_SLOTS : PHONE_SLOTS).map((sl) => ({ ...sl, height: sl.height + extra }));
   const frontIndex = Math.max(0, currencies.indexOf(front));

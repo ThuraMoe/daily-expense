@@ -133,6 +133,7 @@ run all of them.
 | `mask.cjs` | Hide amounts |
 | `pm.cjs` | Spending limits set per month |
 | `pswipe.cjs` | Add expense: swipe the date row to change day |
+| `ring.cjs` | Home money card: monthly limit ring (%, colours, left / over pill, tap opens limits, hidden amounts, long Ks / ៛ amounts at 360px) |
 | `rowtint.cjs` | History: the row being swiped is tinted |
 | `swipe.cjs` | Swipe months and ranges on Home and History |
 | `tab.cjs` | Add expense: Tab order and currency switch place |
