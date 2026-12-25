@@ -366,6 +366,21 @@ New page (Me → Look → Themes & Color). Same header as other sub-pages: back 
 - Small snowflakes in the free space only. No garland.
 - Files: `login.png`, `login-dark.png`, `login-overview.png`, script `mockup-login.cjs` (DARK=1).
 
+### Christmas Title page (light and dark), approved
+
+The page that opens when you tap a title in a category's "By title" list
+(route `/spending/:category/title`).
+
+- Same as the Category detail page: top scene, burgundy "Total spent" card with the gold inner
+  line, snow caps on the total card and the list card, random snowflakes and holly in the rows.
+- **No pine garland** under the list (the owner asked for none).
+- **Snowy hills at the very bottom** of the page, under the last card (owner request): two
+  layers of soft snow hills that fade out at the bottom, nine snow-covered pine trees of
+  different sizes and a few falling snow dots. Drawn in SVG (not emoji). Dark: dimmer snow.
+- Files: `title.png`, `title-end.png`, `title-overview.png`, `title-dark.png`,
+  `title-dark-end.png`, `title-dark-overview.png`, scripts `mockup-title.cjs`,
+  `mockup-title-dark.cjs`.
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -377,7 +392,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
