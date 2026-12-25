@@ -113,6 +113,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 45 | 2026-12-25 | Old legacy code deleted (TASK-027): `src/legacy`, its tsconfig line, and the Bootstrap / legacy rules in the docs. Merged into `main` | Pick the next task |
 | 46 | 2026-12-25 | Docs only: the owner checked everything on phone and PC on production; every open verify / owner check step in finished tasks is now ticked in TASKS. Merged into `main` | Pick the next task (TASK-021, AI tips, is the only one left) |
 | 47 | 2026-12-25 | Phone hints (TASK-028): History says to swipe and peeks the first row until the user swipes once; Add expense shows "Category · 19", an edge fade and ‹ › buttons on the category strip. Merged into `main` | Owner checks on phone; then the Compare category focus and Home top titles plans |
+| 48 | 2026-12-25 | History (phone): the row being swiped or peeking gets a light tint so it is clear which row moves (TASK-029). Merged into `main` | Owner checks on phone; then the Compare category focus and Home top titles plans |
 
 ---
 

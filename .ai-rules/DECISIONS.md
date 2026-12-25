@@ -205,6 +205,8 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 **Not done (on purpose):** putting the most used categories first. It would move the chips under the Ctrl+letter shortcuts; a separate task if wanted.
 
+**Swiped row tint (TASK-029):** while a row is moved (dragged, peeking or left open) its whole strip gets a light-blue tint (`bg-highlight`), rounded corners and a faint ring, and it fades back to the card colour once closed, so it is clear which row is sliding.
+
 ---
 
 ---

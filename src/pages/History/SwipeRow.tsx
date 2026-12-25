@@ -27,6 +27,9 @@ const OPEN_X = -168; // two 76px buttons, the gap and a little room
  * buttons behind the row. Swiping right (or tapping the row) closes it again.
  * With `peek`, the row slides open by itself for a moment and closes again, so a
  * new user sees the buttons; a touch during the peek stops it and works as usual.
+ * While the row is moved (dragged, peeking or left open) the whole row strip gets a
+ * light tint (`bg-highlight`, with rounded corners and a faint ring), so it is clear
+ * which row is sliding; it fades back to the normal card colour once it closes.
  *
  * @param {SwipeRowProps} props
  */
@@ -110,7 +113,13 @@ const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name, peek, onPeek
   const close = () => setX(0);
 
   return (
-    <div className="relative overflow-hidden">
+    <div
+      className={`relative overflow-hidden rounded-2xl transition-colors duration-200 ${
+        x !== 0
+          ? "bg-highlight/60 after:pointer-events-none after:absolute after:inset-0 after:rounded-2xl after:ring-1 after:ring-link/25 after:ring-inset"
+          : ""
+      }`}
+    >
       <div className="absolute inset-y-0 right-0 flex items-center gap-2 pr-0.5" aria-hidden={x === 0}>
         <button
           type="button"
@@ -153,8 +162,14 @@ const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name, peek, onPeek
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`relative select-none bg-card ${
-          dragging ? "" : peeking ? "transition-transform duration-500 ease-out" : "transition-transform duration-200"
+        className={`relative select-none ${
+          x !== 0 ? "bg-highlight" : "bg-card"
+        } ${
+          dragging
+            ? "transition-[background-color] duration-200"
+            : peeking
+              ? "transition-[transform,background-color] duration-500 ease-out"
+              : "transition-[transform,background-color] duration-200"
         }`}
         style={{ transform: `translateX(${x}px)`, touchAction: "pan-y" }}
       >
