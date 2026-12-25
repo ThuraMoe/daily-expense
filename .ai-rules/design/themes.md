@@ -187,7 +187,7 @@ The phone status-bar color follows the theme.
   `#e8c170`. Snowflakes lighter `#9fb3c8`. Files: `history-dark.png`, `history-dark-middle.png`,
   `history-dark-end.png`, `history-dark-overview.png`, script `mockup-history-dark.cjs`.
 
-### Christmas Compare (light), approved
+### Christmas Compare (light and dark), approved
 
 - Top: cream scene, pine branches in both corners, small red bow top-left, a gold and a red
   bauble in the gap between the title and the buttons.
@@ -204,6 +204,13 @@ The phone status-bar color follows the theme.
   name and the "Total". A pine garland at the bottom of the last card.
 - Files: `compare.png` (5 months), `compare-middle.png`, `compare-end.png`,
   `compare-overview.png`, `compare-2-months.png`, script `mockup-compare.cjs`.
+- **Dark, approved:** dark wine background, cream title, selected currency burgundy `#b8243a`,
+  nav gold. The newest month is **bright burgundy `#e0566b`** (bars, dot, label), not the gold
+  link color, so it never clashes with the gold second month. Dark month colors, newest first:
+  `#e0566b`, gold `#d9b54a`, pine `#4f9a62`, icy blue `#8aa6c4`, rose `#e48a9b`, copper
+  `#d08548`, plum `#a66bb8`, olive `#a3b24f`, cocoa `#a07a62`, teal `#4fa69e`, dark rose
+  `#cf5f80`, silver `#a9aeb7`. Files: `compare-dark.png`, `compare-dark-middle.png`,
+  `compare-dark-end.png`, `compare-dark-overview.png`, script `mockup-compare-dark.cjs`.
 
 ## Pages per theme (owner request)
 
@@ -216,7 +223,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
