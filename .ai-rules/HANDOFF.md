@@ -112,6 +112,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 44 | 2026-12-25 | Choose currencies (TASK-026): any currency, up to 3, on Me → Currencies; new users asked once; existing users keep $, ៛, Ks; old records read as USD, KHR, MMK. Merged into `main` | Pick the next task |
 | 45 | 2026-12-25 | Old legacy code deleted (TASK-027): `src/legacy`, its tsconfig line, and the Bootstrap / legacy rules in the docs. Merged into `main` | Pick the next task |
 | 46 | 2026-12-25 | Docs only: the owner checked everything on phone and PC on production; every open verify / owner check step in finished tasks is now ticked in TASKS. Merged into `main` | Pick the next task (TASK-021, AI tips, is the only one left) |
+| 47 | 2026-12-25 | Phone hints (TASK-028): History says to swipe and peeks the first row until the user swipes once; Add expense shows "Category · 19", an edge fade and ‹ › buttons on the category strip. Merged into `main` | Owner checks on phone; then the Compare category focus and Home top titles plans |
 
 ---
 
