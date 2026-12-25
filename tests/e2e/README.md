@@ -138,4 +138,5 @@ run all of them.
 | `swipe.cjs` | Swipe months and ranges on Home and History |
 | `tab.cjs` | Add expense: Tab order and currency switch place |
 | `tip.cjs` | Hover tips (PC) |
+| `titles.cjs` | Home "Top titles" row, the category page (By title / All, months, currency) and the title page; set `BASE` to use another test server port |
 | `toast.cjs` | "Don't count" with the Undo message |

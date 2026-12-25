@@ -37,7 +37,7 @@ const RAIL_ITEMS: NavItem[] = [
 
 /** Phone bottom tabs. Income and AI tips are reached from Me. */
 const TAB_ITEMS: (NavItem & { match: string[] })[] = [
-  { label: "Home", path: "/", icon: House, match: ["/"] },
+  { label: "Home", path: "/", icon: House, match: ["/", "/spending"] },
   { label: "History", path: "/history", icon: List, match: ["/history"] },
   { label: "Compare", path: "/compare", icon: ChartNoAxesColumn, match: ["/compare"] },
   { label: "Me", path: "/settings", icon: User, match: ["/settings", "/income", "/analytics"] },

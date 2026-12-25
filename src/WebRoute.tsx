@@ -19,6 +19,8 @@ const pageFiles = {
   history: () => import("@/pages/History/index"),
   income: () => import("@/pages/Income/index"),
   compare: () => import("@/pages/Compare/index"),
+  spendingCategory: () => import("@/pages/Spending/CategoryPage"),
+  spendingTitle: () => import("@/pages/Spending/TitlePage"),
   analytics: () => import("@/pages/Analytics"),
   settings: () => import("@/pages/Settings"),
   login: () => import("@/pages/Login"),
@@ -28,6 +30,8 @@ const Dashboard = lazy(pageFiles.dashboard);
 const History = lazy(pageFiles.history);
 const Income = lazy(pageFiles.income);
 const Compare = lazy(pageFiles.compare);
+const SpendingCategory = lazy(pageFiles.spendingCategory);
+const SpendingTitle = lazy(pageFiles.spendingTitle);
 const Analytics = lazy(pageFiles.analytics);
 const Settings = lazy(pageFiles.settings);
 const Login = lazy(pageFiles.login);
@@ -127,6 +131,8 @@ const buildRouter = () => {
             { path: "/expenses", element: <RedirectToHistory /> },
             { path: "/income", element: page(Income) },
             { path: "/compare", element: page(Compare) },
+            { path: "/spending/:category", element: page(SpendingCategory) },
+            { path: "/spending/:category/title", element: page(SpendingTitle) },
             { path: "/analytics", element: page(Analytics) },
             { path: "/settings", element: page(Settings) },
           ],
