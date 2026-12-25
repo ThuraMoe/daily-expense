@@ -323,6 +323,33 @@ The phone status-bar color follows the theme.
 - Files: `income.png`, `income-end.png`, `income-overview.png`, `income-dark.png`,
   `income-dark-end.png`, `income-dark-overview.png`, scripts `mockup-income.cjs`, `mockup-income-dark.cjs`.
 
+### Themes & Color page, Christmas (light and dark), approved
+
+New page (Me → Look → Themes & Color). Same header as other sub-pages: back button and title
+"Themes & Color" (the eye and moon buttons are not shown here).
+
+- **Two tabs** under the title: **Themes** and **Color** (owner decision: one page with
+  everything was confusing). Selected tab burgundy `#8e1b2c` (dark `#b8243a`).
+- **Themes tab:**
+  - "Theme" card: 6 theme cards, two per row. Each has a small preview in the theme's colors
+    with its icon (palette, pine tree, Christmas tree, fireworks, heart, water drop), the name,
+    and "Any day" or the festival dates ("15 – 28 Dec" …).
+  - The active theme has a burgundy border, a check mark and a "Now" badge.
+  - "Options" card: **Seasonal themes** ("Festival themes turn on by themselves on their days")
+    and **Animations** ("Falling snow, fireworks and more"), switches burgundy when on.
+- **Color tab:**
+  - While a festival theme is on: a card "Christmas is on now — Colors work only with the
+    Color theme. Christmas uses its own colors." with a **Use Color theme** button (outline,
+    burgundy; dark: gold).
+  - "Color" card: **circles, not rectangles** (owner preference) for Blue, Violet, Plum with
+    the name under each. The saved color has a check and a ring in its own color.
+  - Note under it: "Saved: Blue. It comes back when you use the Color theme."
+- Christmas decoration: bells next to the title (not over it), snow caps (middle to right) on
+  the Theme card and Options card (Themes tab) and the info card and Color card (Color tab);
+  snow stays above the color circles.
+- Files: `themes.png`, `themes-end.png`, `themes-color.png`, `themes-overview.png`, and the
+  same with `-dark`; scripts `mockup-themes.cjs`, `mockup-themes-dark.cjs` (env `TAB=Color`).
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -334,7 +361,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
