@@ -381,6 +381,21 @@ The page that opens when you tap a title in a category's "By title" list
   `title-dark-end.png`, `title-dark-overview.png`, scripts `mockup-title.cjs`,
   `mockup-title-dark.cjs`.
 
+### Christmas Spending limits and Currencies boxes (light and dark), approved
+
+The two boxes that slide up from the Me page. Shown over the Christmas Me page.
+
+- Box background cream `#faf7f1` (dark `#1f1416`); small bells, baubles and pine between the
+  title and the close button (as on Add expense); title burgundy-dark (dark: cream).
+- Grey boxes inside take the warm tint `#f3ede3` (dark `#2a1b1f`).
+- Spending limits: snow cap (middle to right) on the "Show on Home" card; its switch is
+  burgundy when on (`#8e1b2c`, dark `#b8243a`).
+- Currencies: snow cap on the first currency (US Dollar) card; arrows and remove buttons as is.
+- Small snowflakes in free space only. No garland.
+- Files: `limits.png`, `limits-dark.png`, `limits-overview.png`, `currencies.png`,
+  `currencies-dark.png`, `currencies-overview.png`, scripts `mockup-sheets.cjs`,
+  `mockup-sheets-dark.cjs` (env `SHEET=limits` or `SHEET=currencies`).
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -392,7 +407,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark), spending limits box (light, dark), currencies box (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
