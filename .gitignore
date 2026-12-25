@@ -25,3 +25,6 @@ dist-ssr
 
 # environment
 .env
+# browser tests: screenshots and Vite cache
+tests/e2e/screenshots
+tests/e2e/.vite

@@ -440,6 +440,26 @@ The AI must not reuse old code unless the human explicitly says so.
 
 ---
 
+### TASK-030 - Compare: filter By category with chips (owner request, 2026-12-25)
+**Status:** `DONE` (merged into `main` on 2026-12-25)
+**Description:** A "Filter" button in the By category heading opens wrapped category chips; choosing some shows only those categories. Nothing above By category changes.
+**Steps:**
+- [x] `src/pages/Compare/CategoryFilter.tsx`: Filter button (shows "Filter · N" when some are chosen) and chip panel ("All" + every category with spending, wrapped, no sideways scroll)
+- [x] Compare: multi-select, list and bars show only the chosen categories, "Showing N of M categories · Show all" line, Escape closes, choices without spending are dropped
+- [x] Checked on phone 360/390 and PC 1440, light and dark, with hidden amounts
+- [ ] Owner checks on phone and PC
+
+### TASK-031 - Browser tests in the repo (owner request, 2026-12-25)
+**Status:** `DONE` (merged into `main` on 2026-12-25)
+**Description:** The Playwright scripts used to check each change move from a private scratch folder into `tests/e2e/`, so the owner can see and run them.
+**Steps:**
+- [x] Scripts that check pass / fail (19), fake Firebase and a test server config (`npm run test:server`, port 5199)
+- [x] README: how to run, what each script checks
+- [x] Typecheck and lint skip the folder; screenshots not committed
+- [x] Rules updated (CLAUDE.md, AI.md, task commands): tests live in `tests/e2e/`
+
+---
+
 > Warning: Do not start a task that is not listed here without the user adding it first. If the user asks for something not in this file, ask them to add it before proceeding.
 
 

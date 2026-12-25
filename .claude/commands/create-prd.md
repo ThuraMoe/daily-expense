@@ -36,7 +36,7 @@ Guide the AI in creating a Product Requirements Document (PRD) for a new feature
 - Firebase calls go directly in components — no service layer
 - Categories are fixed in `src/utils/CategoryList.ts` — do not add category CRUD
 - Google sign-in only — no other auth providers
-- No test files, no backend, no export features
+- No backend, no export features (browser tests go in `tests/e2e/`)
 - Check `.ai-rules/DECISIONS.md` before proposing any architectural pattern
 
 ## Final Instructions

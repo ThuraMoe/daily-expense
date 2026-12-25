@@ -126,6 +126,7 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 - Compare keeps its totals (owner: "don't remove what is done in compare"). A month name in its totals table opens that month on Home.
 - Compare totals (owner request, 2026-12-23): under the months, the totals table has a Total row (all chosen months; notes "Dec so far" when the running month is included), a Monthly average row and a "Saved of income" percentage (total left / total income; hidden without income). The average counts only finished months that have income or spending in the chosen currency, so empty months and the running month do not pull it down; the row says "of N months" and is hidden when no month counts. Each category shows its total over the chosen months (card header on phone, a Total column on web), and categories are sorted by that total, most first (was: by the latest month). Still one currency at a time; nothing new is stored.
 - Compare "Add month" (owner request, 2026-12-23) has two tabs. One month: tap to add. Range: tap a first and a last month (across years), then "Add N months" (adds to the months shown) or "Show only these" (replaces them). Quick picks (last 3, 6 or 12 months, this year) replace the months shown. Months already shown have a check mark and are never added twice. A range is at most 12 months; "Add" is off when the total would pass 12. The button stays on at 12 months so the range tab can still replace. The picker is `src/components/MonthRangePicker.tsx`; History keeps its own month picker.
+- Compare category filter (owner request, 2026-12-25): nothing above By category changes. A "Filter" button in the By category heading opens category chips ("All" + every category with spending in the chosen months and currency); closed by default. The chips wrap onto more lines on phone and PC, never a sideways scroll, so all are on one screen. Multi-select; "All" clears it. With a choice, the list shows only those categories and the bars are scaled to them; the closed button reads "Filter · N" and a "Showing N of M categories · Show all" line appears. Categories that lose their spending (months or currency changed) drop out of the choice. Page state only: not in the URL, not stored.
 - Web top bar (updated 2026-12-23): every page has the eye and light/dark buttons (and Add expense where it fits) at the top right, always on the first line. They had been left out on most pages by mistake; the PRD asks for them on every page. From 1024px the title, the page controls (wrapping in their own space) and the buttons share one row; below 1024px the controls move to a row under the title.
 - Their PC shortcuts are Ctrl+Y, U, A, P, R, F. Ctrl+N/T/W cannot be taken from the browser and Ctrl+C/V/X/Z are kept for editing, so Ctrl+A and Ctrl+Y were used: while the add panel is open they pick a category instead of "select all" and "redo".
 
@@ -206,6 +207,16 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 **Not done (on purpose):** putting the most used categories first. It would move the chips under the Ctrl+letter shortcuts; a separate task if wanted.
 
 **Swiped row tint (TASK-029):** while a row is moved (dragged, peeking or left open) its whole strip gets a light-blue tint (`bg-highlight`), rounded corners and a faint ring, and it fades back to the card colour once closed, so it is clear which row is sliding.
+
+---
+
+## Browser tests in the repo (owner decision, 2026-12-25, TASK-031)
+
+**Decision:** Browser tests live in `tests/e2e/`: plain Node scripts that drive the real app in headless Chromium with Playwright, against a test server (`npm run test:server`, port 5199) that swaps Firebase for fakes in `tests/e2e/mocks/` (sample data, date fixed to 22 Dec 2026). Each script prints `N passed, M failed`. Screenshot-only helper scripts are not kept. Playwright is not an app dependency.
+
+**Why:** The owner wants to see which checks were made for each change. Before this, the scripts lived only in a private scratch folder.
+
+**How to apply:** Each new feature or fix adds or updates a script and its README row. Small changes run only the scripts for that area; changes across the whole app run all of them. This replaces the old "no test files" rule.
 
 ---
 
