@@ -477,7 +477,7 @@ The AI must not reuse old code unless the human explicitly says so.
 **Steps:**
 - [x] Plan written to the repo
 - [x] Color preview (Blue / Violet / Plum) and Forest mockup approved
-- [ ] Owner answers: default theme for new users
+- [x] Owner answers: default theme for new users (Color · Blue)
 - [ ] Mockups: Christmas, New Year, Valentine, Thingyan (one at a time)
 - [ ] Build base system, then themes
 - [ ] Tests `tests/e2e/theme.cjs`; all tests rerun

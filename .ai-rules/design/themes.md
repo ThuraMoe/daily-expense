@@ -8,7 +8,7 @@ without asking the owner.
 
 | # | Theme | When it shows | Colors |
 |---|---|---|---|
-| 1 | **Color** (today's look) | Any day | The user picks one of 3: **Blue** (today's app), **Violet**, **Plum** |
+| 1 | **Color** (today's look, **default: Blue**) | Any day | The user picks one of 3: **Blue** (today's app), **Violet**, **Plum** |
 | 2 | **Forest** | Any day | Its own green colors only |
 | 3 | **Christmas** | 15 – 28 Dec | Its own colors only |
 | 4 | **New Year** | 29 Dec – 4 Jan | Its own colors only |
@@ -44,11 +44,9 @@ avatars Blue `#d9dbff`, Violet `#e6ddff`, Plum `#f1dcee`. Dark-mode values still
 - The user can also pick any festival theme by hand at any time.
 - Thingyan dates can move a day between years: keep a per-year date table (10 years).
 
-## Open question (ask the owner before building)
+## Default theme
 
-- **Default theme for new users:** the owner first said Forest is the default (and blue
-  removed), then said to keep the Color theme with Blue. Which one is the default —
-  Color · Blue, or Forest?
+- New users start on the **Color** theme with **Blue** (today's look). Owner decision, 2026-12-25.
 
 ## Where the user changes it
 
@@ -92,7 +90,7 @@ The phone status-bar color follows the theme.
 |---|---|---|---|
 | Color (Blue / Violet / Plum) | `themes/color-blue-violet-plum.png` | Yes (colors) | No |
 | Forest | `themes/forest-mockup.png` (script `forest-mockup.cjs`) | "ok" | No |
-| Christmas | not yet (next) | — | No |
+| Christmas | `themes/christmas-mockup.png` (script `christmas-mockup.cjs`) | waiting | No |
 | New Year | not yet (earlier tries rejected) | — | No |
 | Valentine | not yet | — | No |
 | Thingyan | not yet | — | No |
@@ -107,6 +105,16 @@ The phone status-bar color follows the theme.
 - Still to fix in the build: Add expense shadow is blue; category icon tints are purple;
   the green chart color clashes with the theme green (swap it in Forest); hard-coded
   blues (e.g. "Left" amount) must use theme colors.
+
+### Christmas mockup notes
+
+- Scene: night sky `#0b3242 → #145a63 → #3f8f8a`, falling snow dots and snowflakes, two snowy
+  hills (`#e8f2f3`, white), a cottage with garden, a big Christmas tree with a warm glow, a gift,
+  a small snowman, two pines at the left; fades into the page `#f2f6f4`.
+- Title white with a soft shadow; subtitle `#d8ece9`. The month button must be solid white on
+  this dark sky (it is see-through today). Avatar letter red `#c62a3a`.
+- Main green `#0f7a4f`, tint `#e3f3ea`. Money card `#2a9d6b → #127a4e → #0a4a32`; cards behind
+  `#0b5137`, `#07331f`. Chart green swapped for red `#c62a3a`.
 
 ## Build order (after the owner approves the mockups)
 
