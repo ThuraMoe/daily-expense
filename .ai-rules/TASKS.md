@@ -471,6 +471,33 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Browser tests `tests/e2e/ring.cjs`, `tests/e2e/titles.cjs`; related tests rerun
 - [x] Docs: DECISIONS, HANDOFF, AI.md routes
 
+### TASK-033 - Themes & Color (owner request, 2026-12-25)
+**Status:** `PLANNED` (mockups in progress)
+**Description:** 6 themes: Color (Blue / Violet / Plum), Forest, Christmas, New Year, Valentine, Thingyan; seasonal switching. Full plan and decisions: `.ai-rules/design/themes.md`.
+**Steps:**
+- [x] Plan written to the repo
+- [x] Color preview (Blue / Violet / Plum) and Forest mockup approved
+- [x] Owner answers: default theme for new users (Color · Blue)
+- [x] Mockups: Christmas (all pages, light and dark)
+- [ ] Mockups: Forest (rest of the pages), New Year, Valentine, Thingyan (one at a time)
+- [ ] Build base system, then themes (base + Christmas: TASK-034)
+- [ ] Tests `tests/e2e/theme.cjs`; all tests rerun
+
+---
+
+### TASK-034 - Build theme base, Themes & Color page and Christmas theme (owner request, 2026-12-25)
+**Status:** Merged into `main` (built by a separate agent in a git worktree, merged through `new-ui`; owner check on phone and PC still open)
+**Description:** First build step of TASK-033. Plan and every approved Christmas mockup: `.ai-rules/design/themes.md` and `.ai-rules/design/themes/christmas/`.
+Owner decisions for this step: Color · Blue is the default and must look exactly like today; only **Blue** and **Christmas** are built now; Forest, New Year, Valentine and Thingyan cards show "Coming soon" and cannot be picked; Violet and Plum come later (dark colors not designed yet).
+**Steps:**
+- [x] Theme base in `src/index.css` (theme × light/dark), hard-coded blues replaced by theme colors
+- [x] Appearance saved in Firebase `preferences/appearance` and the browser; no flash of blue at start
+- [x] Seasonal dates and overlap rule; Seasonal themes and Animations switches
+- [x] Themes & Color page (two tabs) and the "Themes & Color" row on Me
+- [x] Christmas theme on every page (light and dark), as in the mockups
+- [x] Tests `tests/e2e/theme.cjs`; all tests rerun
+- [x] Docs: DECISIONS, HANDOFF, AI.md routes, themes.md status
+
 ---
 
 > Warning: Do not start a task that is not listed here without the user adding it first. If the user asks for something not in this file, ask them to add it before proceeding.

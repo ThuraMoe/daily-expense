@@ -1,0 +1,130 @@
+// Christmas theme History mockup (dark): draws the theme over the real History page on the test server and saves xhd-1.png and xhd-full.png.
+// Needs: npm run test:server (port 5199), Playwright, and the Fluent Emoji icon set:
+//   npm pack @iconify-json/fluent-emoji-flat && tar xzf iconify-json-fluent-emoji-flat-*.tgz
+//   FLUENT_ICONS=$PWD/package/icons.json node .ai-rules/design/themes/christmas/mockup-history-dark.cjs
+const { chromium } = require('playwright');
+const icons = require(process.env.FLUENT_ICONS || './icons.json');
+const ic = (n, x, y, s, extra = '') => { const i = icons.icons[n]; const w = i.width || icons.width || 32, h = i.height || icons.height || 32;
+  return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 ${w} ${h}" ${extra}>${i.body}</svg>`; };
+const flake=(x,y,r,o)=>`<g transform="translate(${x} ${y})" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity="${o}">${[0,60,120].map(a=>`<line x1="0" y1="-${r}" x2="0" y2="${r}" transform="rotate(${a})"/>`).join('')}</g>`;
+let sd=5;const rnd=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+let snowDots='';for(let i=0;i<46;i++)snowDots+=`<circle cx="${(rnd()*390).toFixed(1)}" cy="${(rnd()*200).toFixed(1)}" r="${(0.8+rnd()*1.8).toFixed(1)}" fill="#fff" opacity="${(0.45+rnd()*0.5).toFixed(2)}"/>`;
+let flakes='';for(let i=0;i<9;i++)flakes+=flake((rnd()*390).toFixed(0),(rnd()*150).toFixed(0),(3+rnd()*3).toFixed(1),(0.5+rnd()*0.4).toFixed(2));
+let sd3=11;const R=()=>{sd3=(sd3*16807)%2147483647;return (sd3-1)/2147483646};
+const greens=['#173d22','#1f4d2b','#2d6a3a','#245a31','#3b7a45'];
+const branch=(x,y,ang,len,k=1)=>{let o='';const rad=ang*Math.PI/180;const dx=Math.cos(rad),dy=Math.sin(rad);
+ o+=`<path d="M${x} ${y} q${dx*len/2-dy*6} ${dy*len/2+dx*6} ${dx*len} ${dy*len}" stroke="#4a3322" stroke-width="${1.6*k}" fill="none"/>`;
+ for(let t=0;t<len;t+=2.2*k){const px=x+dx*t,py=y+dy*t;const nl=(13-t/len*6)*k*(0.8+R()*0.4);
+  for(const sgn of [-1,1]){const na=rad+sgn*(0.75+R()*0.35);o+=`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px+Math.cos(na)*nl).toFixed(1)}" y2="${(py+Math.sin(na)*nl).toFixed(1)}" stroke="${greens[Math.floor(R()*5)]}" stroke-width="${(1.3*k).toFixed(2)}" stroke-linecap="round"/>`}}
+ return o;};
+const berries=(x,y)=>[[0,0],[5,-3],[4,4],[-4,3]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="3.2" fill="url(#berry)"/>`).join('');
+const bauble=(x,top,y,r,kind)=>`<line x1="${x}" y1="${top}" x2="${x}" y2="${y-r}" stroke="#c9a24a" stroke-width="0.8"/><rect x="${x-r*0.32}" y="${y-r-4}" width="${r*0.64}" height="5" rx="1" fill="#b8913c"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${kind})"/><ellipse cx="${x-r*0.35}" cy="${y-r*0.4}" rx="${r*0.28}" ry="${r*0.18}" fill="#fff" opacity=".55"/>`;
+let spark='';for(let i=0;i<26;i++){const x=200+R()*190,y=R()*150;spark+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.8+R()*2.2).toFixed(1)}" fill="#f3d48a" opacity="${(0.3+R()*0.5).toFixed(2)}"/>`}
+
+const bellOne=(rot)=>`<g transform="rotate(${rot})"><path d="M-3 -26 Q-15 -24 -16 -8 Q-17 6 -24 12 Q-26 15 -22 16 L22 16 Q26 15 24 12 Q17 6 16 -8 Q15 -24 3 -26Z" fill="url(#bellg)" stroke="#7a5617" stroke-width=".8"/><path d="M-18 6 Q0 10 18 6" stroke="#fff0b8" stroke-width="1.4" fill="none" opacity=".75"/><path d="M-19.5 9.5 Q0 13.5 19.5 9.5" stroke="#8a6420" stroke-width="1" fill="none"/><ellipse cx="0" cy="16" rx="22.5" ry="4" fill="#6e4d12"/><circle cx="0" cy="20" r="4.5" fill="url(#bellg)" stroke="#7a5617" stroke-width=".6"/><path d="M-9 -20 Q-13 -6 -14 4" stroke="#fff4c8" stroke-width="2.2" fill="none" opacity=".55" stroke-linecap="round"/></g>`;
+const hollyLeaf=(x,y,rot,c)=>`<path transform="translate(${x} ${y}) rotate(${rot})" d="M0 0 q5 -4 4 -10 q5 1 6 -4 q4 3 8 0 q-1 5 4 7 q-5 3 -3 9 q-6 -2 -9 3 q-3 -5 -10 -5Z" fill="${c}" stroke="#173d22" stroke-width=".6"/>`;
+const bowArt=()=>`<g><path d="M0 0 C-20 -18 -38 -6 -30 6 C-24 14 -10 8 0 0Z" fill="url(#ribbon)" stroke="#7d0a1c" stroke-width=".8"/><path d="M0 0 C20 -18 38 -6 30 6 C24 14 10 8 0 0Z" fill="url(#ribbon)" stroke="#7d0a1c" stroke-width=".8"/><path d="M-2 2 L-14 30 L-8 27 L-5 33 L3 4Z" fill="#b3122a"/><path d="M2 2 L14 30 L8 27 L5 33 L-3 4Z" fill="#c8162f"/><ellipse cx="0" cy="1" rx="6" ry="5" fill="#a30d25"/></g>`;
+const bellsArt=()=>`<defs><linearGradient id="bellg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".45" stop-color="#d8a640"/><stop offset="1" stop-color="#8a5c14"/></linearGradient><linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a5c"/><stop offset="1" stop-color="#a30d25"/></linearGradient></defs>
+ ${hollyLeaf(-30,14,-30,'#245a31')}${hollyLeaf(14,4,20,'#2d6a3a')}${hollyLeaf(-8,6,-80,'#1f4d2b')}
+ <g transform="translate(-14 42) scale(.82)">${bellOne(18)}</g><g transform="translate(14 44) scale(.82)">${bellOne(-16)}</g>
+ <circle cx="-6" cy="16" r="3.2" fill="url(#berry)"/><circle cx="1" cy="13" r="3.2" fill="url(#berry)"/><circle cx="6" cy="18" r="3.2" fill="url(#berry)"/>
+ <g transform="translate(0 18) scale(.7)">${bowArt()}</g>`;
+let left='';for(const [x,y,a,l] of [[-10,-8,30,52],[-8,14,8,40]])left+=branch(x,y,a,l,0.75);
+let right='';for(const [x,y,a,l] of [[400,-8,150,96],[402,30,172,70],[340,-12,110,56],[404,64,190,40],[290,-14,96,30]])right+=branch(x,y,a,l,0.9);
+let spark2='';for(let i=0;i<18;i++){const x=120+R()*270,y=R()*70;spark2+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.8+R()*2).toFixed(1)}" fill="#f3d48a" opacity="${(0.3+R()*0.5).toFixed(2)}"/>`}
+const scene = `<svg width="100%" height="150" viewBox="0 0 390 150" preserveAspectRatio="xMidYMin slice" style="display:block">
+<defs><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24100f"/><stop offset=".6" stop-color="#170b0c"/><stop offset="1" stop-color="#120a0c"/></linearGradient>
+<radialGradient id="gold" cx=".35" cy=".3"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#d9b35a"/><stop offset="1" stop-color="#8a6420"/></radialGradient>
+<radialGradient id="red" cx=".35" cy=".3"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".45" stop-color="#b3182d"/><stop offset="1" stop-color="#5a0812"/></radialGradient>
+<radialGradient id="berry" cx=".35" cy=".3"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#a3111f"/></radialGradient></defs>
+<rect width="390" height="150" fill="url(#cream)"/>
+${spark2}${right}${left}
+${berries(330,26)}${berries(372,58)}${berries(14,22)}
+${bauble(146,0,26,7,'red')}${bauble(272,0,20,6,'gold')}
+<g transform="translate(206 4)">${bellsArt(1)}</g>
+<g transform="translate(18 10) scale(.55)">${bowArt()}</g>
+</svg>`;
+
+const garland=(()=>{const W=358,H=64;let o='';for(let x=-10;x<W+20;x+=17){o+=branch(x,34,-160+R()*30,30+R()*10,0.8);o+=branch(x+8,32,-20+R()*30,30+R()*10,0.8);}
+ let extra='';for(const x of [40,128,214,300]){extra+=berries(x,30)}
+ for(const [x,k] of [[86,'gold'],[172,'red'],[258,'gold']]){extra+=`<circle cx="${x}" cy="40" r="7" fill="url(#${k})"/><rect x="${x-2.5}" y="31" width="5" height="3" rx="1" fill="#b8913c"/><ellipse cx="${x-2.4}" cy="37.6" rx="2" ry="1.3" fill="#fff" opacity=".6"/>`}
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;bottom:0;pointer-events:none;display:block"><defs><radialGradient id="gold" cx=".35" cy=".3"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#d9b35a"/><stop offset="1" stop-color="#8a6420"/></radialGradient><radialGradient id="red" cx=".35" cy=".3"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".45" stop-color="#b3182d"/><stop offset="1" stop-color="#5a0812"/></radialGradient><radialGradient id="berry" cx=".35" cy=".3"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#a3111f"/></radialGradient></defs>${o}${extra}</svg>`;})();
+const css = `
+.dark{--blue:#b8243a;--link:#e8c170;--highlight:#3a1a20;--avatar:#3a1a20;--avatar-foreground:#f0c36d;--page:#120a0c;--panel:#120a0c;--card:#1f1416;--border:#33242a;--soft:#2a1b1f;
+ --money-gradient:linear-gradient(140deg,#b3243a 0%,#8e1b2c 50%,#5a0f1c 100%);--money-behind-1:#6e1422;--money-behind-2:#470b15;
+ --glow-phone:#120a0c;--glow-main:#120a0c;}
+body,#root{background:#120a0c}
+#fx-scene{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none}
+main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
+.fx-gold{position:absolute;inset:7px;border:1px solid rgba(233,200,128,.6);border-radius:22px;pointer-events:none;z-index:5}
+`;
+(async () => {
+  const b = await chromium.launch();
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: 'dark' });
+  const p = await c.newPage(); p.on('console', m => console.log(m.text()));
+  await p.clock.setFixedTime(new Date('2026-12-22T10:00:00'));
+  await p.goto('http://localhost:5199/history'); await p.waitForTimeout(7000);
+  await p.addStyleTag({ content: css + `.fx-gold{inset:6px;border-radius:20px}` });
+  await p.evaluate((s) => { const m = document.querySelector('main'); const d = document.createElement('div'); d.id = 'fx-scene'; d.innerHTML = s.scene; m.prepend(d);
+    const h = [...document.querySelectorAll('h1')].find(e => /History/.test(e.textContent) && e.offsetParent); if (h) h.style.color = '#f7e9d6';
+    const spent = [...document.querySelectorAll('main *')].filter(e => e.offsetParent && /^Spent in/.test(e.textContent.trim()) && e.getBoundingClientRect().width > 300 && /gradient/.test(getComputedStyle(e).backgroundImage))[0];
+    if (spent) { spent.style.position = 'relative'; spent.insertAdjacentHTML('afterbegin', '<div class="fx-gold"></div>'); }
+    for (const bt of document.querySelectorAll('main button')) { const t = bt.textContent.trim(); const bg = getComputedStyle(bt).backgroundColor; if ((t === 'Month' || t === 'All') && /rgb\((2[3-5][0-9]), /.test(bg)) { bt.style.background = '#b8243a'; bt.style.color = '#fff'; for (const k of bt.querySelectorAll('span,i')) if (!k.textContent.trim()) k.style.background = '#fff'; } }
+    const secs = [...document.querySelectorAll('main section')].filter(e => e.offsetParent && /\d{1,2} Dec/.test(e.textContent));
+    const holly = `<svg width="64" height="40" viewBox="0 0 64 40" style="position:absolute;right:22px;top:-30px;pointer-events:none;z-index:3"><path d="M4 30 q6 -6 4 -14 q6 1 7 -5 q5 3 9 0 q-1 6 5 8 q-6 4 -3 10 q-7 -2 -10 4 q-4 -6 -12 -3Z" fill="#245a31" stroke="#173d22" stroke-width=".7"/><path d="M60 28 q-6 -6 -4 -14 q-6 1 -7 -5 q-5 3 -9 0 q1 6 -5 8 q6 4 3 10 q7 -2 10 4 q4 -6 12 -3Z" fill="#2d6a3a" stroke="#173d22" stroke-width=".7"/><circle cx="29" cy="26" r="5" fill="url(#hb)"/><circle cx="37" cy="24" r="5" fill="url(#hb)"/><circle cx="33" cy="32" r="5" fill="url(#hb)"/><defs><radialGradient id="hb" cx=".35" cy=".3"><stop offset="0" stop-color="#ff7b7b"/><stop offset="1" stop-color="#a3111f"/></radialGradient></defs></svg>`;
+    const last = secs[secs.length - 1]; if (last) { last.style.position = 'relative'; last.style.overflow = 'hidden'; last.style.paddingBottom = (parseFloat(getComputedStyle(last).paddingBottom) + 54) + 'px'; last.insertAdjacentHTML('beforeend', s.garland); }
+    { let q = 17; const r = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; };
+      const flake = (s, o) => `<svg width="${s}" height="${s}" viewBox="-10 -10 20 20" style="display:block;opacity:${o}"><g stroke="#9fb3c8" stroke-width="1.4" stroke-linecap="round" fill="none">${[0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="-8.5"/><line x1="0" y1="-5" x2="-2.6" y2="-7.4"/><line x1="0" y1="-5" x2="2.6" y2="-7.4"/></g>`).join('')}</g><circle r="1.4" fill="#9fb3c8"/></svg>`;
+      const sprig = (k) => `<svg width="${34*k}" height="${20*k}" viewBox="0 0 34 20" style="display:block"><defs><radialGradient id="rb" cx=".35" cy=".3"><stop offset="0" stop-color="#ff7b7b"/><stop offset="1" stop-color="#a3111f"/></radialGradient></defs><path d="M17 12 q-4 -3 -6 -8 q-2 3 -5 2 q1 3 -2 5 q3 1 3 4 q3 -2 5 0 q1 -3 5 -3Z" fill="#245a31" stroke="#173d22" stroke-width=".5"/><path d="M17 12 q4 -3 6 -8 q2 3 5 2 q-1 3 2 5 q-3 1 -3 4 q-3 -2 -5 0 q-1 -3 -5 -3Z" fill="#2d6a3a" stroke="#173d22" stroke-width=".5"/><circle cx="14.6" cy="12.6" r="2.6" fill="url(#rb)"/><circle cx="19.4" cy="12.6" r="2.6" fill="url(#rb)"/><circle cx="17" cy="16.4" r="2.6" fill="url(#rb)"/></svg>`;
+      const textRight = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return rg.getBoundingClientRect().right; };
+      const put = (host, html, x, y) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;left:${x}px;top:${y}px;pointer-events:none;z-index:0`; d.innerHTML = html; host.appendChild(d); };
+      let n = 0;
+      for (const row of document.querySelectorAll('main div.select-none.bg-card')) { if (!row.offsetParent) continue; const hr = row.getBoundingClientRect(); const spans = [...row.querySelectorAll('span')].filter(e => e.children.length === 0 && e.textContent.trim());
+        const name = row.querySelector('span.font-bold') || spans[0]; const amt = spans[spans.length - 1]; if (!name || !amt || name === amt) continue;
+        const a = textRight(name) + 16, b = amt.getBoundingClientRect().left - 16; if (b - a < 34) continue;
+        if (r() > 0.5) continue; n++;
+        const pick = r(), x = a + (b - a) * r();
+        if (pick < 0.3) put(row, sprig(0.95 + r() * 0.3), Math.min(x, b - 40) - hr.left - 4, 8 + r() * 22);
+        else { const sz = 13 + r() * 9; put(row, flake(sz, 0.75 + r() * 0.25), Math.min(x, b - sz) - hr.left, 6 + r() * (44 - sz)); if (b - a > 80 && r() > 0.6) { const s2 = 10 + r() * 4; put(row, flake(s2, 0.65), a + (b - a) * r() - hr.left, 6 + r() * 40); } } }
+      for (const btn of document.querySelectorAll('main section button')) { if (!btn.offsetParent || !/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d/.test(btn.textContent.trim())) continue; const hd = btn.parentElement; const tot = hd.lastElementChild; if (!tot || tot === btn) continue;
+        const a = btn.getBoundingClientRect().right + 14, b = tot.getBoundingClientRect().left - 14; if (b - a < 44) continue; hd.style.position = 'relative'; const hr = hd.getBoundingClientRect();
+        const hx = a + (b - a - 30) * r() - hr.left; if (r() > 0.5) put(hd, sprig(1 + r() * 0.2), hx, hr.height / 2 - 9 + (r() - 0.5) * 6); else put(hd, flake(14 + r() * 4, 0.85), hx, hr.height / 2 - 6 + (r() - 0.5) * 6); }
+    }
+    window.__secs = secs.length;
+    for (const e of document.querySelectorAll('main *')) { const cs = getComputedStyle(e);
+      if (/rgb\((27, 43, 255|20, 38, 245|43, 98, 255|77, 91, 255|154, 163, 255)\)/.test(cs.color)) e.style.color = '#e8c170';
+      if (/rgba?\((27, 43, 255|20, 38, 245|43, 98, 255)/.test(cs.boxShadow)) e.style.boxShadow = cs.boxShadow.replace(/rgba?\((27, 43, 255|20, 38, 245|43, 98, 255)/g, 'rgba(90, 15, 28'); }
+  }, { scene, garland });
+  await p.waitForTimeout(400);
+  // Snow cap with icicles on the top edge of chosen cards, from the middle to the right corner.
+  // Never covers text: snow and icicles stop above the first text in that part of the card.
+  await p.evaluate(({ targets, dark }) => {
+    const pick = (re0) => { const any = re0[0] === '!'; const rx = new RegExp(any ? re0.slice(1) : re0); const all = [...document.querySelectorAll('main *')].filter(e => e.offsetParent && (!any || e.getBoundingClientRect().width > 250) && (any || /bg-card/.test(String(e.className))) && /rounded/.test(String(e.className)) && rx.test(e.textContent.trim()));
+      all.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height); return all[0]; };
+    const col = dark ? { a: '#f4f6f9', b: '#e6ecf2', c: '#c4d0dc', st: '#aebccb', sh: 'rgba(0,0,0,.45)' } : { a: '#ffffff', b: '#f7fafc', c: '#dfe8f0', st: '#b9c8d6', sh: 'rgba(60,90,120,.28)' };
+    targets.forEach((re, i) => { const card = pick(re); if (!card) { console.log('NO CARD', re); return; }
+      const cr = card.getBoundingClientRect(); const W = Math.round(cr.width); const X0 = Math.round(W * 0.5);
+      let textTop = 60; for (const e of card.querySelectorAll('*')) { if (!e.offsetParent || e.children.length || !e.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); if (r.right > cr.left + X0 - 6 && r.width) textTop = Math.min(textTop, r.top - cr.top); }
+      for (const e of card.querySelectorAll('svg, button')) { if (e.closest('[data-snow]')) continue; const r = e.getBoundingClientRect(); if (r.width && r.right > cr.left + X0 - 6 && r.top - cr.top > 0) textTop = Math.min(textTop, r.top - cr.top); }
+      const maxDrop = Math.max(6, textTop - 3); const E = 14;
+      let q = 11 + i * 17; const r = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; };
+      let x = X0 + 18, top = `M${X0} ${E + 1} Q${X0 + 8} ${E - 3} ${X0 + 18} ${E - 5}`;
+      while (x < W - 30) { const nx = Math.min(W - 14, x + 20 + r() * 26); const h = 8 + r() * 8; top += ` Q${((x + nx) / 2).toFixed(1)} ${(E - 6 - h).toFixed(1)} ${nx.toFixed(1)} ${(E - 6 - r() * 2).toFixed(1)}`; x = nx; }
+      const edge = Math.min(E + 14, E + maxDrop); top += ` Q${W - 5} ${E - 2} ${W - 7} ${edge}`;
+      const dipMax = Math.max(0, (maxDrop - 2) / 1.6);
+      let bot = ` Q${W - 9} ${E + Math.min(6, maxDrop)} ${W - 18} ${E + Math.min(4, maxDrop)}`; let bx = W - 18; const drips = [];
+      while (bx > X0 + 26) { const nx = Math.max(X0 + 18, bx - (18 + r() * 30)); const dip = Math.min(dipMax, r() < 0.45 ? 4 + r() * 6 : 1 + r() * 2); bot += ` Q${((bx + nx) / 2).toFixed(1)} ${(E + 2 + dip * 1.6).toFixed(1)} ${nx.toFixed(1)} ${(E + 2 + Math.min(r(), dipMax)).toFixed(1)}`; if (dip > 4 && r() < 0.7) drips.push((bx + nx) / 2); bx = nx; }
+      bot += ` Q${X0 + 8} ${E + 3} ${X0} ${E + 1}Z`;
+      let ice = ''; const iceMax = maxDrop - 6; const n = iceMax >= 5 ? 2 + Math.floor(r() * 2) : 0;
+      for (let k = 0; k < n; k++) { const cx = drips.length ? drips[Math.floor(r() * drips.length)] + (r() - 0.5) * 8 : X0 + 30 + r() * (W - X0 - 60); const L = Math.min(iceMax, 6 + r() * 9), w = 2.2 + r() * 1.6, y0 = E + 6;
+        ice += `<path d="M${(cx - w).toFixed(1)} ${y0} Q${(cx - w * 0.4).toFixed(1)} ${(y0 + L * 0.6).toFixed(1)} ${cx.toFixed(1)} ${(y0 + L).toFixed(1)} Q${(cx + w * 0.4).toFixed(1)} ${(y0 + L * 0.6).toFixed(1)} ${(cx + w).toFixed(1)} ${y0}Z" fill="url(#icg${i})" stroke="#c4d3e1" stroke-width=".5"/><path d="M${(cx - w * 0.35).toFixed(1)} ${y0 + 1} L${(cx - 0.2).toFixed(1)} ${(y0 + L * 0.8).toFixed(1)}" stroke="#fff" stroke-width=".7" opacity=".9"/>`; }
+      let spk = ''; for (let k = 0; k < 10; k++) spk += `<circle cx="${(X0 + 10 + r() * (W - X0 - 20)).toFixed(1)}" cy="${(E - 9 + r() * 8).toFixed(1)}" r=".7" fill="#fff"/>`;
+      const svg = `<svg data-snow width="${W}" height="${E + 40}" viewBox="0 0 ${W} ${E + 40}" style="position:absolute;left:0;top:-${E}px;pointer-events:none;z-index:4;overflow:visible;filter:drop-shadow(0 2px 3px ${col.sh})"><defs><linearGradient id="sng${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col.a}"/><stop offset=".55" stop-color="${col.b}"/><stop offset="1" stop-color="${col.c}"/></linearGradient><linearGradient id="icg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#cfe3f4" stop-opacity=".55"/></linearGradient></defs>${ice}<path d="${top}${bot}" fill="url(#sng${i})" stroke="${col.st}" stroke-width=".8"/><path d="${top}" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".9"/>${spk}</svg>`;
+      if (getComputedStyle(card).position === 'static') card.style.position = 'relative'; card.style.overflow = 'visible';
+      let pp = card.parentElement; for (let k = 0; k < 4 && pp; k++) { if (getComputedStyle(pp).overflow !== 'visible' && pp.tagName !== 'MAIN') pp.style.overflow = 'visible'; pp = pp.parentElement; }
+      card.insertAdjacentHTML('beforeend', svg); console.log('cap', re, 'textTop', Math.round(textTop)); });
+  }, { targets: ['!^Spent in December', '^Tue, 22 Dec'], dark: true });
+  await p.screenshot({ path: 'xhd-1.png' });
+  await p.screenshot({ path: 'xhd-full.png', fullPage: true });
+  await b.close();
+})();

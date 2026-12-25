@@ -38,7 +38,7 @@ const CurrencySetup = () => {
 
         <ul className="flex flex-wrap gap-2" aria-label="Your currencies">
           {picked.map((c) => (
-            <li key={c} className="flex h-11 items-center gap-2 rounded-full bg-inverse pl-4 pr-1.5 text-[15px] font-bold text-inverse-foreground">
+            <li key={c} className="flex h-11 items-center gap-2 rounded-full bg-selected pl-4 pr-1.5 text-[15px] font-bold text-selected-foreground">
               <span>
                 {currencySymbol(c)} · {currencyName(c)}
               </span>

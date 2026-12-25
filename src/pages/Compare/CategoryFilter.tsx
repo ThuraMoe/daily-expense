@@ -43,7 +43,7 @@ export const CategoryFilterButton = ({
       aria-label={filtered ? `Filter categories, ${count} chosen` : "Filter categories"}
       onClick={onToggle}
       className={`flex h-10 flex-none items-center gap-1.5 whitespace-nowrap rounded-full pl-3 pr-2.5 text-sm font-semibold transition-colors md:h-9 ${
-        filtered ? "bg-inverse text-inverse-foreground" : inCard ? "bg-panel text-foreground" : "bg-card text-foreground"
+        filtered ? "bg-selected text-selected-foreground" : inCard ? "bg-panel text-foreground" : "bg-card text-foreground"
       }`}
     >
       <SlidersHorizontal size={16} strokeWidth={2} />
@@ -85,7 +85,7 @@ export const CategoryFilterPanel = ({
     `flex h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full text-sm font-semibold transition-colors md:h-9 ${
       icon ? "pl-2.5 pr-3.5 md:pr-3" : "px-3.5 md:px-3"
     } ${
-      on ? "bg-inverse text-inverse-foreground" : "bg-panel text-foreground"
+      on ? "bg-selected text-selected-foreground" : "bg-panel text-foreground"
     }`;
 
   // Adds the category to the choice, or removes it when already chosen; keeps list order.

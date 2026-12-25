@@ -12,6 +12,7 @@ import MaskedAmount from "@/components/MaskedAmount";
 import { formatMoney, formatTotals, sumByCurrency, type CurrencyTotals } from "@/utils/money";
 import { formatDay, formatMonth, todayKey } from "@/utils/period";
 import Tip from "@/components/Tip";
+import { GoldBorder, RowDeco, SnowCap } from "@/components/theme/Christmas";
 
 interface IncomeGroup {
   yearMonth: string;
@@ -128,7 +129,7 @@ const Income = () => {
     <button
       type="button"
       onClick={openAddIncome}
-      className="hidden h-[56px] rounded-[20px] bg-inverse px-7 text-[17px] font-bold text-inverse-foreground md:block"
+      className="hidden h-[56px] rounded-[20px] bg-selected px-7 text-[17px] font-bold text-selected-foreground md:block"
     >
       Add income
     </button>
@@ -160,7 +161,9 @@ const Income = () => {
         </div>
       ) : (
         <div className="flex flex-col gap-3.5 md:max-w-[760px]">
-          <div className="flex flex-col gap-1.5 rounded-[26px] bg-inverse px-[22px] py-5 text-inverse-foreground">
+          <div className="xm-host flex flex-col gap-1.5 rounded-[26px] bg-income-card px-[22px] py-5 text-income-card-foreground">
+            <GoldBorder inset={6} radius={20} />
+            <SnowCap seed={11} />
             <span className="text-sm opacity-80">{formatMonth(thisMonth)}</span>
             <MaskedAmount
               className={`font-bold leading-tight tracking-[-1px] md:text-[38px] ${
@@ -186,8 +189,9 @@ const Income = () => {
               <p className="text-sm text-muted-foreground">Use Add income to log your salary or other money in.</p>
             </div>
           ) : (
-            groups.map((g) => (
-              <section key={g.yearMonth} className="rounded-[26px] bg-card px-4 py-2 md:px-6">
+            groups.map((g, gi) => (
+              <section key={g.yearMonth} className="xm-host rounded-[26px] bg-card px-4 py-2 md:px-6">
+                {gi === 0 && <SnowCap seed={23} />}
                 <div className="flex justify-between gap-3 pb-1.5 pt-2.5 text-[15px] font-bold">
                   <span>{formatMonth(g.yearMonth)}</span>
                   <MaskedAmount className="text-right text-good">{formatTotals(g.totals)}</MaskedAmount>
@@ -198,8 +202,9 @@ const Income = () => {
                       type="button"
                       onClick={() => openEditIncome(r)}
                       aria-label={`Edit ${r.source || "income"}`}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      className="xm-host flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
+                      <RowDeco seed={r.id} density={0.6} />
                       <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-xl bg-good/15 text-good">
                         <ArrowUp size={18} strokeWidth={1.8} />
                       </span>

@@ -25,6 +25,7 @@ This repo is a frontend-only app. There is no Laravel, Express, or separate back
 - Firebase setup lives in `src/firebaseConfig.ts`.
 - Auth state handling lives in `src/context/AuthContext.tsx`.
 - Page-level screens live in `src/pages/`. Spending pages (opened from Home, not in the nav): `/spending/:category` and `/spending/:category/title?name=` (both take `from`, `to`, `cur`); title grouping is in `src/utils/titles.ts`.
+- Themes & Color page: `/settings/themes` (`?tab=color` for the Color tab), opened from Me → Look. Theme rules and dates: `src/theme/appearance.ts`; state: `src/context/AppearanceContext.tsx` (`useAppearance`, `useChristmas`); decoration components: `src/components/theme/` (they render nothing outside Christmas). Theme colors are CSS variables in `src/index.css` (`[data-theme="…"]` and `.dark[data-theme="…"]` on `<html>`): use tokens such as `bg-blue`, `bg-selected`, `text-title`, never new hard-coded colors. Put `xm-host` (not `relative`) on an element that holds decoration, so the Color theme stays unchanged.
 - Shared UI and reusable components live in `src/components/`.
 - App shell and navigation live in `src/layout/`.
 - Utility helpers and constants live in `src/utils/` and `src/lib/`.
@@ -39,6 +40,7 @@ The database is scoped per authenticated user. Current paths visible in code:
 - `/expenses/users/{uid}/income/{YYYY-MM}/{incomeId}` - income records grouped by month
 - `/expenses/users/{uid}/preferences/maskAmounts` and `.../maskOnOpen` - "Hide amounts" now, and hide on every open (booleans)
 - `/expenses/users/{uid}/preferences/limits` - spending limits: `show` (the "Show on Home" switch) and `months/{YYYY-MM}/{currency code in lower case, e.g. usd}/{day|month}` = `{ v, once? }` (see DECISIONS, "Spending limits per month")
+- `/expenses/users/{uid}/preferences/appearance` - the look: `{ theme, color, seasonal, animations }` (theme `color` or `christmas` for now, color `blue`; also kept in the browser as `appearance`, with the shown theme's dates in `appearance-active` for the start-up script; see DECISIONS, "Themes & Color: how it is built")
 - `/expenses/users/{uid}/preferences/currencies` - the user's currencies, 1 to 3 codes in lower case and in order, e.g. `["usd", "khr", "mmk"]` (see DECISIONS, "Choose currencies")
 - An expense's or income's `currency` is an ISO code (`"USD"`, `"THB"` …). Records from before 2026-12-25 hold `"$"`, `"៛"` or `"Ks"`; always read it through `currencyCode()` in `src/utils/money.ts`, never compare the raw value
 

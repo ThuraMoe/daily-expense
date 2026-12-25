@@ -108,7 +108,10 @@ This takes about 15 to 20 minutes; `all.cjs` alone takes 5 to 8.
 6. Keep the last two lines that print the errors and `N passed, M failed`.
 7. Run it until it passes, then add a row for it to the table below.
 
-The fake data is in `mocks/mock-db.ts` (`seed()`). A script can start with an
+The fake data is in `mocks/mock-db.ts` (`seed()`). The seeded look is Color · Blue
+with Seasonal themes off (also put in the browser's storage), so scripts test the normal
+look even though 22 December is in the Christmas window; `theme.cjs` turns Christmas on
+itself, and `window.__freshDevice = true` starts with no saved look in the browser. A script can start with an
 empty account (a new user) by running
 `await p.addInitScript(() => { window.__emptyDb = true; })` before opening the page.
 
@@ -137,6 +140,7 @@ run all of them.
 | `rowtint.cjs` | History: the row being swiped is tinted |
 | `swipe.cjs` | Swipe months and ranges on Home and History |
 | `tab.cjs` | Add expense: Tab order and currency switch place |
+| `theme.cjs` | Themes & Color: seasonal dates and overlaps, picking Christmas, saving (browser and Firebase), reload without a flash, Seasonal and Animations switches, reduced motion, "Coming soon" themes and colors, Color · Blue unchanged |
 | `tip.cjs` | Hover tips (PC) |
 | `titles.cjs` | Home "Top titles" row, the category page (By title / All, months, currency) and the title page; set `BASE` to use another test server port |
 | `toast.cjs` | "Don't count" with the Undo message |

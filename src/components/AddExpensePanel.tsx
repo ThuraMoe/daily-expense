@@ -27,6 +27,7 @@ import { formatDay, shiftDay, todayKey } from "@/utils/period";
 import Tip from "@/components/Tip";
 import CurrencySwitch from "@/components/CurrencySwitch";
 import { useSwipe } from "@/hooks/useSwipe";
+import { FreeFlakes, PanelScene, SnowCap } from "@/components/theme/Christmas";
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG);
 
@@ -300,15 +301,19 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
         aria-modal="true"
         aria-label={isEdit ? "Edit expense" : "Add expense"}
         onKeyDown={onFormKeyDown}
+        data-xm-panel
         className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-card px-[18px] pb-[max(16px,env(safe-area-inset-bottom))] pt-4 text-foreground animate-in slide-in-from-bottom-8 duration-200 md:inset-y-6 md:left-auto md:right-6 md:w-[440px] md:rounded-[32px] md:p-[26px] md:shadow-panel md:slide-in-from-right-8 md:slide-in-from-bottom-0"
       >
+        <PanelScene />
+        <FreeFlakes count={30} seed={7} />
         <div className="flex flex-col gap-3 md:gap-3.5">
           {/* Title + close */}
           <div className="flex items-center justify-between">
-            <h2 className="text-[26px] font-bold">{isEdit ? "Edit expense" : "Add expense"}</h2>
+            <h2 className="text-[26px] font-bold text-title">{isEdit ? "Edit expense" : "Add expense"}</h2>
             <button
               type="button"
               aria-label="Close"
+              data-xm-solid
               onClick={handleClose}
               className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
             >
@@ -354,7 +359,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
             <div className="flex gap-2.5">
               <div
                 onClick={() => amountRef.current?.focus()}
-                className={`flex h-[76px] flex-1 items-center gap-2.5 rounded-[22px] border-2 px-3 md:h-16 md:rounded-[18px] ${
+                className={`xm-host flex h-[76px] flex-1 items-center gap-2.5 rounded-[22px] border-2 px-3 md:h-16 md:rounded-[18px] ${
                   amountError ? "border-warn" : "border-blue"
                 }`}
               >
@@ -379,6 +384,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                   }}
                   className="w-0 min-w-0 flex-1 bg-transparent text-right text-[38px] font-bold tracking-[-1px] outline-none placeholder:text-dimmed md:text-[30px]"
                 />
+                <SnowCap seed={3} />
               </div>
             </div>
             {amountError && <p className="mt-1.5 text-sm font-medium text-warn">{amountError}</p>}
@@ -441,7 +447,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                     aria-checked={selected}
                     onClick={() => setCategory(cat)}
                     className={`flex h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full pl-2.5 pr-3.5 text-sm font-semibold transition-colors md:h-[34px] md:pl-2.5 md:pr-2 md:text-[13px] ${
-                      selected ? "bg-inverse text-inverse-foreground" : "bg-panel text-foreground"
+                      selected ? "bg-selected text-selected-foreground" : "bg-panel text-foreground"
                     }`}
                   >
                     <Icon
@@ -501,8 +507,9 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="h-[58px] rounded-[20px] bg-blue text-lg font-bold text-white transition-opacity disabled:opacity-60 md:h-[54px] md:rounded-[18px] md:text-[17px]"
+            className="xm-host h-[58px] rounded-[20px] bg-blue text-lg font-bold text-white transition-opacity disabled:opacity-60 md:h-[54px] md:rounded-[18px] md:text-[17px]"
           >
+            <SnowCap side="left" seed={13} />
             {saving
               ? "Saving…"
               : isEdit
@@ -524,7 +531,8 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                   {dayList.length} {dayList.length === 1 ? "item" : "items"} · {formatTotals(sumByCurrency(dayList))}
                 </span>
               </div>
-              <ul className="flex flex-col gap-1.5" aria-live="polite" aria-label={`Expenses on ${shortDate}`}>
+              <ul className="xm-host flex flex-col gap-1.5" aria-live="polite" aria-label={`Expenses on ${shortDate}`}>
+                <SnowCap seed={29} />
                 {dayList.map((item) => {
                   const isLatest = item.id === latestAddedId;
                   const isAdded = addedIds.has(item.id);
@@ -576,8 +584,9 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
               closePanel();
               if (dayList.length > 0) navigate(`/history?mode=day&date=${date}`);
             }}
-            className="mt-3 h-14 flex-none rounded-[20px] border-[1.5px] border-foreground text-[17px] font-bold"
+            className="xm-host mt-3 h-14 flex-none rounded-[20px] border-[1.5px] border-foreground text-[17px] font-bold"
           >
+            <SnowCap side="left" seed={19} />
             {dayList.length > 0 ? `Done · see all of ${shortDate}` : "Done"}
           </button>
         )}

@@ -9,6 +9,7 @@ import { useTheme, type ThemePreference } from "@/context/ThemeContext";
 import { auth } from "@/firebaseConfig";
 import TopBar from "@/layout/TopBar";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import Switch from "@/components/Switch";
 import LimitsSheet from "@/components/LimitsSheet";
 import CurrenciesSheet from "@/components/CurrenciesSheet";
 import { useCurrencies } from "@/context/CurrencyContext";
@@ -18,6 +19,9 @@ import { currencySymbol, formatMoney } from "@/utils/money";
 import { todayKey } from "@/utils/period";
 import { CATEGORY_SHORTCUTS } from "@/utils/CategoryConfig";
 import { canInstall, isInstalled, onInstallChange, promptInstall } from "@/utils/install";
+import { Garland, RowDeco, SantaHat, SnowCap } from "@/components/theme/Christmas";
+import { useAppearance } from "@/context/AppearanceContext";
+import { themeInfo } from "@/theme/appearance";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: "light", label: "Light" },
@@ -28,12 +32,16 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
 /**
  * Section
  *
- * A titled white card holding settings rows.
+ * A titled white card holding settings rows. `deco` goes after the rows (theme
+ * decoration such as Christmas snow or a garland; it draws nothing in other themes).
  */
-const Section = ({ title, children }: { title?: string; children: React.ReactNode }) => (
+const Section = ({ title, children, deco }: { title?: string; children: React.ReactNode; deco?: React.ReactNode }) => (
   <div className="flex flex-col gap-1.5">
     {title && <span className="pl-1.5 text-[13px] font-bold text-muted-foreground">{title}</span>}
-    <div className="rounded-[24px] bg-card px-4 [&>*:last-child]:border-b-0">{children}</div>
+    <div className="xm-host rounded-[24px] bg-card px-4">
+      <div className="[&>*:last-child]:border-b-0">{children}</div>
+      {deco}
+    </div>
   </div>
 );
 
@@ -41,7 +49,8 @@ const Section = ({ title, children }: { title?: string; children: React.ReactNod
  * Row
  *
  * One settings row: label on the left, value / control on the right, divider under it.
- * Renders as a link, a button or a plain row.
+ * Renders as a link, a button or a plain row. In the Christmas theme about one row in
+ * three gets a small snowflake or holly sprig in the free space (RowDeco).
  */
 const Row = ({
   label,
@@ -66,9 +75,10 @@ const Row = ({
       {value !== undefined && <span className="text-sm text-muted-foreground">{value}</span>}
       {children}
       {arrow && <ChevronRight size={18} className="text-muted-foreground" />}
+      <RowDeco seed={`me-${label}`} density={0.34} />
     </>
   );
-  const cls = "flex min-h-14 w-full items-center gap-3 border-b border-border py-2 text-left";
+  const cls = "xm-host flex min-h-14 w-full items-center gap-3 border-b border-border py-2 text-left";
   if (to)
     return (
       <Link to={to} className={cls}>
@@ -85,26 +95,6 @@ const Row = ({
 };
 
 /**
- * Switch
- *
- * A simple on/off switch.
- */
-const Switch = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={on}
-    aria-label={label}
-    onClick={() => onChange(!on)}
-    className={`relative h-8 w-[52px] flex-none rounded-full transition-colors ${on ? "bg-blue" : "bg-[#c9cad6] dark:bg-[#3a3a4a]"}`}
-  >
-    <span
-      className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-[24px]" : "left-1"}`}
-    />
-  </button>
-);
-
-/**
  * Settings
  *
  * The "Me" page: profile, links to Income, Spending limits (opens a window) and Compare, theme (Light / Dark / Auto),
@@ -117,6 +107,8 @@ const Settings = () => {
     currentUser: { displayName?: string | null; email?: string | null; photoURL?: string | null } | null;
   };
   const { preference, setPreference } = useTheme();
+  const { active } = useAppearance();
+  const shownTheme = themeInfo(active);
   const { maskOnOpen, setMaskOnOpen, masked } = useMask();
   const [installable, setInstallable] = useState(canInstall);
   const [installed] = useState(isInstalled);
@@ -179,9 +171,10 @@ const Settings = () => {
       <TopBar title="Me" hideAddButton />
 
       <div className="flex flex-col gap-3.5 md:max-w-[640px]">
-        <div className="flex items-center gap-3.5 rounded-[26px] bg-card p-4">
-          <div className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-avatar text-[22px] font-bold text-avatar-foreground">
+        <div className="xm-host flex items-center gap-3.5 rounded-[26px] bg-card p-4">
+          <div className="xm-host flex h-14 w-14 flex-none items-center justify-center rounded-full bg-avatar-card text-[22px] font-bold text-avatar-foreground">
             {initial}
+            <SantaHat />
           </div>
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-[19px] font-bold">{name}</span>
@@ -189,6 +182,7 @@ const Settings = () => {
               {currentUser?.email ? `Signed in with Google · ${currentUser.email}` : "Signed in with Google"}
             </span>
           </div>
+          <SnowCap seed={11} />
         </div>
 
         <Section title="Money">
@@ -204,7 +198,21 @@ const Settings = () => {
           <Row label="AI tips" value="Coming soon" to="/analytics" arrow />
         </Section>
 
-        <Section title="Look">
+        <Section title="Look" deco={<SnowCap seed={28} />}>
+          <Row
+            label="Themes & Color"
+            to="/settings/themes"
+            arrow
+            value={
+              <span className="flex items-center gap-1.5">
+                <span className="flex" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: shownTheme.dots[0] }} />
+                  <span className="-ml-[3px] h-2.5 w-2.5 rounded-full" style={{ background: shownTheme.dots[1] }} />
+                </span>
+                {shownTheme.name}
+              </span>
+            }
+          />
           <Row label="Theme">
             <div role="radiogroup" aria-label="Theme" className="flex gap-0.5 rounded-[13px] bg-panel p-[3px]">
               {THEME_OPTIONS.map((o) => (
@@ -215,7 +223,7 @@ const Settings = () => {
                   aria-checked={preference === o.value}
                   onClick={() => setPreference(o.value)}
                   className={`h-9 rounded-[10px] px-3 text-sm font-semibold ${
-                    preference === o.value ? "bg-inverse text-inverse-foreground" : "text-foreground"
+                    preference === o.value ? "bg-selected text-selected-foreground" : "text-foreground"
                   }`}
                 >
                   {o.label}
@@ -232,7 +240,7 @@ const Settings = () => {
           </Row>
         </Section>
 
-        <Section title="App">
+        <Section title="App" deco={<Garland />}>
           <Row
             label="Add to home screen"
             value={installValue}

@@ -16,6 +16,7 @@ import PanelHost from "@/layout/PanelHost";
 import { formatDay } from "@/utils/period";
 import appIcon from "@/assets/app-icon.svg";
 import Tip from "@/components/Tip";
+import { FallingSnow, SnowCap, TopScene } from "@/components/theme/Christmas";
 
 interface NavItem {
   label: string;
@@ -82,7 +83,7 @@ const NavRail = () => {
             aria-label={item.note ? `${item.label} (${item.note})` : item.label}
             // A plain string (not a function): Tip's trigger merges className as text.
             // NavLink marks the open page with aria-current="page".
-            className="flex h-14 w-14 items-center justify-center rounded-[18px] text-foreground transition-colors hover:bg-card aria-[current=page]:bg-inverse aria-[current=page]:text-inverse-foreground"
+            className="flex h-14 w-14 items-center justify-center rounded-[18px] text-foreground transition-colors hover:bg-card aria-[current=page]:bg-selected aria-[current=page]:text-selected-foreground"
           >
             <item.icon size={24} strokeWidth={1.7} />
           </NavLink>
@@ -119,13 +120,14 @@ const PhoneBottomBar = () => {
     pathname === "/history" && params.get("mode") === "day" ? params.get("date") ?? undefined : undefined;
 
   return (
-    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-panel px-[18px] pb-[max(6px,env(safe-area-inset-bottom))] pt-3 md:hidden">
+    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-bar px-[18px] pb-[max(6px,env(safe-area-inset-bottom))] pt-3 md:hidden">
       {isIncome && (
         <button
           type="button"
           onClick={openAddIncome}
-          className="h-[60px] rounded-[22px] bg-inverse text-lg font-bold text-inverse-foreground"
+          className="xm-host h-[60px] rounded-[22px] bg-selected text-lg font-bold text-selected-foreground"
         >
+          <SnowCap side="left" rise={0.7} seed={5} />
           Add income
         </button>
       )}
@@ -178,8 +180,11 @@ const ShellLayout = () => {
     <div className="min-h-dvh bg-glow-phone text-foreground md:flex md:h-dvh md:gap-6 md:bg-page md:bg-none md:p-6">
       <NavRail />
       <main
+        data-shell
         className={`flex min-w-0 flex-col gap-4 px-4 pt-4 [&>*]:shrink-0 sm:px-[18px] md:flex-1 md:gap-6 md:overflow-y-auto md:rounded-[40px] md:bg-glow-main md:p-8 ${phoneBottomSpace}`}
       >
+        <TopScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
+        <FallingSnow />
         <Outlet />
       </main>
       <PhoneBottomBar />

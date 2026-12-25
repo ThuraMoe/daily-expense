@@ -18,6 +18,36 @@
       rel="stylesheet"
     />
     <title>Daily Expense</title>
+    <script>
+      // Start-up theme, before the app loads, so the first screen has the right look
+      // (no flash of the default theme): light / dark from the Me page choice, and the
+      // Themes & Color theme. The app (src/context/AppearanceContext.tsx) saves the theme
+      // shown and the days it holds; outside those days the user's own theme is used
+      // until the app works out the new one.
+      (function () {
+        var html = document.documentElement;
+        try {
+          var mode = localStorage.getItem("theme");
+          var dark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) html.classList.add("dark");
+          html.style.colorScheme = dark ? "dark" : "light";
+          var saved = JSON.parse(localStorage.getItem("appearance") || "null") || {};
+          var span = JSON.parse(localStorage.getItem("appearance-active") || "null");
+          var d = new Date();
+          var today = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+          var theme = span && span.from <= today && today <= span.to ? span.theme : saved.theme === "christmas" ? "christmas" : "color";
+          html.setAttribute("data-theme", theme);
+          html.setAttribute("data-color", saved.color === "violet" || saved.color === "plum" ? saved.color : "blue");
+          if (theme === "christmas") {
+            var metas = document.querySelectorAll('meta[name="theme-color"]');
+            for (var i = 0; i < metas.length; i++)
+              metas[i].content = (metas[i].getAttribute("media") || "").indexOf("dark") >= 0 ? "#24100f" : "#f6efe2";
+          }
+        } catch (e) {
+          html.setAttribute("data-theme", "color");
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -21,6 +21,7 @@ import MonthPicker from "@/components/DateFilter/MonthPicker";
 import YearPicker from "@/components/DateFilter/YearPicker";
 import RangePicker from "@/components/DateFilter/RangePicker";
 import SwipeRow from "./SwipeRow";
+import { Garland, GoldBorder, RowDeco, SnowCap } from "@/components/theme/Christmas";
 import { getCategoryMeta } from "@/utils/CategoryConfig";
 import { useCurrencies } from "@/context/CurrencyContext";
 import {
@@ -451,7 +452,7 @@ const History = () => {
           aria-selected={period.mode === m.value}
           onClick={() => go(switchMode(period, m.value))}
           className={`h-10 rounded-[14px] text-sm font-semibold transition-colors md:h-[46px] md:rounded-[15px] md:px-3.5 md:text-[15px] 2xl:px-[18px] ${
-            period.mode === m.value ? "bg-inverse text-inverse-foreground" : "text-foreground"
+            period.mode === m.value ? "bg-selected text-selected-foreground" : "text-foreground"
           }`}
         >
           {m.label}
@@ -610,8 +611,10 @@ const History = () => {
   const summaryWeb = (
     <div className={`hidden gap-3.5 md:grid ${(SUMMARY_GRID[otherTiles.length + 2] ?? SUMMARY_GRID[4]).grid}`}>
       <div
-        className={`flex flex-col rounded-[26px] bg-money xl:col-span-1 px-[22px] py-[18px] text-white ${(SUMMARY_GRID[otherTiles.length + 2] ?? SUMMARY_GRID[4]).span}`}
+        className={`xm-host flex flex-col rounded-[26px] bg-money xl:col-span-1 px-[22px] py-[18px] text-white ${(SUMMARY_GRID[otherTiles.length + 2] ?? SUMMARY_GRID[4]).span}`}
       >
+        <GoldBorder inset={6} radius={20} />
+        <SnowCap seed={11} />
         <span className="text-sm opacity-90">{spentLabel}</span>
         <MaskedAmount className="text-[34px] font-bold">{formatMoney(totals[big] ?? 0, big)}</MaskedAmount>
         {limitBars && <div className="mt-auto pt-3">{limitBars}</div>}
@@ -657,7 +660,9 @@ const History = () => {
   );
 
   const summaryPhone = (
-    <div className="flex flex-col gap-3 rounded-[24px] bg-money px-[18px] py-3.5 text-white md:hidden">
+    <div className="xm-host flex flex-col gap-3 rounded-[24px] bg-money px-[18px] py-3.5 text-white md:hidden">
+      <GoldBorder inset={6} radius={18} />
+      <SnowCap seed={11} />
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="text-[13px] opacity-90">{spentLabel}</span>
@@ -689,7 +694,7 @@ const History = () => {
         aria-pressed={selected}
         onClick={() => setCategory(selected && key !== null ? null : key)}
         className={`flex h-10 flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold md:h-[42px] md:gap-2 md:px-4 md:text-[15px] ${
-          selected ? "bg-inverse text-inverse-foreground" : "bg-card text-foreground"
+          selected ? "bg-selected text-selected-foreground" : "bg-card text-foreground"
         }`}
       >
         <span className="h-2 w-2 rounded-full md:h-2.5 md:w-2.5" style={{ background: color }} />
@@ -701,7 +706,7 @@ const History = () => {
 
   const chips = (categories.length > 0 || extraCategories.length > 0) && (
     <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-[18px] sm:px-[18px] md:mx-0 md:flex-wrap md:px-0">
-      {chip(null, "All", "", category === null ? "var(--inverse-foreground)" : "var(--foreground)")}
+      {chip(null, "All", "", category === null ? "var(--selected-foreground)" : "var(--foreground)")}
       {categories.map(([cat, t]) => chip(cat, cat, formatTotals(t), getCategoryMeta(cat).color))}
       {extraCategories.map((cat) => chip(cat, cat, "", getCategoryMeta(cat).color))}
     </div>
@@ -743,7 +748,8 @@ const History = () => {
     const off = e.active === false;
     return (
       <div className="hidden h-16 items-center gap-2.5 border-t border-border md:pointer-fine:flex lg:flex lg:gap-4">
-        <div className={`flex min-w-0 flex-1 items-center gap-3 lg:gap-4 ${off ? "opacity-45" : ""}`}>
+        <div className={`xm-host flex min-w-0 flex-1 items-center gap-3 lg:gap-4 ${off ? "opacity-45" : ""}`}>
+          <RowDeco seed={`w${e.id}`} />
           <CategoryIcon category={e.category} size={42} />
           <span className="hidden w-[150px] flex-none truncate text-sm text-muted-foreground lg:block">
             {e.category}
@@ -793,7 +799,8 @@ const History = () => {
           onPeekEnd={() => setPeekDone(true)}
           onSwiped={learnSwipe}
         >
-          <div className={`flex h-[60px] items-center gap-3 ${off ? "opacity-45" : ""}`}>
+          <div className={`xm-host flex h-[60px] items-center gap-3 ${off ? "opacity-45" : ""}`}>
+            <RowDeco seed={e.id} />
             <CategoryIcon category={e.category} size={36} />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[15px] font-bold">{e.name}</span>
@@ -858,7 +865,7 @@ const History = () => {
             </p>
           )}
 
-          <section className="rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
+          <section className="xm-host rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
             {groups.length === 0 ? (
               <div className="flex flex-col items-center gap-1 py-14 text-center">
                 <p className="text-base font-semibold">{emptyText}</p>
@@ -867,7 +874,8 @@ const History = () => {
             ) : (
               groups.map((g) => (
                 <div key={g.key}>
-                  <div className="flex items-baseline justify-between gap-3 pb-1 pt-3 md:pb-1.5 md:pt-[18px]">
+                  <div className="xm-host flex items-baseline justify-between gap-3 pb-1 pt-3 md:pb-1.5 md:pt-[18px]">
+                    <RowDeco seed={`d${g.key}`} />
                     {period.mode === "year" ? (
                       <button
                         type="button"
@@ -902,6 +910,8 @@ const History = () => {
                 </div>
               ))
             )}
+            <SnowCap seed={23} />
+            {groups.length > 0 && <Garland />}
           </section>
         </>
       )}

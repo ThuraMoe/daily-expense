@@ -23,6 +23,7 @@ const pageFiles = {
   spendingTitle: () => import("@/pages/Spending/TitlePage"),
   analytics: () => import("@/pages/Analytics"),
   settings: () => import("@/pages/Settings"),
+  themes: () => import("@/pages/Themes"),
   login: () => import("@/pages/Login"),
 };
 
@@ -34,6 +35,7 @@ const SpendingCategory = lazy(pageFiles.spendingCategory);
 const SpendingTitle = lazy(pageFiles.spendingTitle);
 const Analytics = lazy(pageFiles.analytics);
 const Settings = lazy(pageFiles.settings);
+const Themes = lazy(pageFiles.themes);
 const Login = lazy(pageFiles.login);
 
 /**
@@ -135,6 +137,7 @@ const buildRouter = () => {
             { path: "/spending/:category/title", element: page(SpendingTitle) },
             { path: "/analytics", element: page(Analytics) },
             { path: "/settings", element: page(Settings) },
+            { path: "/settings/themes", element: page(Themes) },
           ],
         },
       ],

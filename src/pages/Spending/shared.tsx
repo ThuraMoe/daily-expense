@@ -247,7 +247,7 @@ export const CurrencyTabs = ({ list, value, onChange }: { list: string[]; value:
           aria-label={currencyName(c)}
           onClick={() => onChange(c)}
           className={`h-[34px] min-w-10 rounded-[10px] px-1.5 text-[15px] font-bold transition-colors ${
-            value === c ? "bg-inverse text-inverse-foreground" : "text-foreground"
+            value === c ? "bg-selected text-selected-foreground" : "text-foreground"
           }`}
         >
           {currencySymbol(c)}

@@ -81,6 +81,7 @@ const PeriodButton = ({
           type="button"
           aria-label={`Period: ${single ? formatMonth(value.from) : formatMonthRange(value.from, value.to)}. Change period`}
           {...(onShift ? swipe.bind : {})}
+          data-period-button
           className={`relative flex touch-pan-y select-none items-center gap-2 overflow-hidden whitespace-nowrap border-[1.5px] border-foreground text-base font-bold ${onShift ? "px-[18px] min-[380px]:px-[22px] md:px-3.5" : "px-3.5"} ${className}`}
         >
           {onShift && (

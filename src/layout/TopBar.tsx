@@ -21,6 +21,8 @@ interface TopBarProps {
   addDate?: string;
   /** Hide the Add expense button on web (pages that have their own add button). */
   hideAddButton?: boolean;
+  /** Hide the Hide amounts and Theme buttons (pages about settings, e.g. Themes & Color). */
+  hideTools?: boolean;
 }
 
 /**
@@ -61,7 +63,8 @@ const IconTool = ({
  *
  * The bar at the top of each page. Web: title (or search), controls, Hide amounts,
  * Theme and the blue Add expense button in one row. Phone: optional leading item,
- * title and the Hide amounts button, with controls on the next row.
+ * title and the Hide amounts button, with controls on the next row. The title row is
+ * marked `data-topbar-row` so theme decoration (Christmas bells) can find its free space.
  *
  * @param {TopBarProps} props
  */
@@ -73,6 +76,7 @@ const TopBar = ({
   hideTitleOnPhone,
   addDate,
   hideAddButton,
+  hideTools,
 }: TopBarProps) => {
   const { masked, toggleMask } = useMask();
   const { theme, toggleTheme } = useTheme();
@@ -86,12 +90,12 @@ const TopBar = ({
       // Below 1024px: title and buttons on the first row, controls on their own row under them.
       // From 1024px: title, controls (wrapping inside their space) and buttons in one row.
       // The buttons always stay at the top right. Controls render once (order only moves them).
-      <div className="flex flex-wrap items-start gap-2.5 lg:flex-nowrap lg:gap-3">
+      <div data-topbar-row className="flex flex-wrap items-start gap-2.5 lg:flex-nowrap lg:gap-3">
         <div
           className={`order-1 flex min-h-[56px] min-w-0 flex-1 items-center ${webLeft ? "" : "lg:flex-none"}`}
         >
           {webLeft ?? (
-            <h1 className="mr-2 text-[32px] font-bold leading-tight tracking-[-0.5px] lg:text-[34px]">
+            <h1 className="mr-2 text-[32px] font-bold leading-tight tracking-[-0.5px] text-title lg:text-[34px]">
               {title}
             </h1>
           )}
@@ -102,6 +106,8 @@ const TopBar = ({
           </div>
         )}
         <div className="order-2 ml-auto flex flex-none items-center gap-2.5 lg:order-3 lg:gap-3">
+          {!hideTools && (
+          <>
           <IconTool
             label={maskLabel}
             onClick={toggleMask}
@@ -124,6 +130,8 @@ const TopBar = ({
               <Moon size={22} strokeWidth={1.8} />
             )}
           </IconTool>
+          </>
+          )}
           {!hideAddButton && (
             <button
               type="button"
@@ -139,14 +147,16 @@ const TopBar = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2.5">
+      <div data-topbar-row className="flex items-center gap-2.5">
         {phoneLeading}
         {!hideTitleOnPhone && (
-          <h1 className="min-w-0 flex-1 truncate text-[28px] font-bold tracking-[-0.5px]">
+          <h1 className="min-w-0 flex-1 truncate text-[28px] font-bold tracking-[-0.5px] text-title">
             {title}
           </h1>
         )}
         {hideTitleOnPhone && <div className="flex-1" />}
+        {!hideTools && (
+        <>
         <IconTool
           label={maskLabel}
           onClick={toggleMask}
@@ -170,6 +180,8 @@ const TopBar = ({
             <Moon size={20} strokeWidth={1.8} />
           )}
         </IconTool>
+        </>
+        )}
       </div>
       {controls}
     </div>

@@ -67,7 +67,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
                   toast.action?.onClick();
                   hide();
                 }}
-                className="h-10 flex-none rounded-[12px] px-3 font-bold text-[#8c9bff] dark:text-blue"
+                className="h-10 flex-none rounded-[12px] px-3 font-bold text-toast-action"
               >
                 {toast.action.label}
               </button>

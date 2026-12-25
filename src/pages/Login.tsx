@@ -3,6 +3,7 @@ import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 
 import { auth } from "@/firebaseConfig";
 import appIcon from "@/assets/app-icon.svg";
+import { FreeFlakes, GoldBorder, LoginGround, PanelScene, SantaHat, SnowCap } from "@/components/theme/Christmas";
 
 /**
  * friendlyError
@@ -56,31 +57,41 @@ const Login = () => {
   return (
     <div className="min-h-dvh bg-panel md:flex md:items-center md:justify-center md:bg-page md:p-6">
       <div
-        className="flex min-h-dvh flex-col gap-[22px] px-[22px] pb-[max(30px,env(safe-area-inset-bottom))] pt-7 text-foreground md:min-h-0 md:w-full md:max-w-[460px] md:rounded-[40px] md:p-10"
+        data-xm-login
+        className="xm-host flex min-h-dvh flex-col gap-[22px] px-[22px] pb-[max(30px,env(safe-area-inset-bottom))] pt-7 text-foreground md:min-h-0 md:w-full md:max-w-[460px] md:rounded-[40px] md:p-10"
         style={{
           background:
             "radial-gradient(circle at 100% 0%, var(--login-glow-a) 0%, transparent 45%), radial-gradient(circle at 0% 100%, var(--login-glow-b) 0%, transparent 40%), var(--panel)",
         }}
       >
-        <img src={appIcon} alt="Daily Expense" width={48} height={48} className="h-12 w-12 flex-none" />
+        <PanelScene />
+        <FreeFlakes count={18} seed={3} />
+        <span className="xm-host h-12 w-12 flex-none">
+          <img src={appIcon} alt="Daily Expense" width={48} height={48} className="h-12 w-12" />
+          <SantaHat />
+        </span>
 
         {/* Sample card stack (illustration only) */}
         <div className="relative mt-6 h-[230px]" aria-hidden="true">
           <div className="absolute left-[70px] top-[26px] h-[170px] w-[250px] rotate-[8deg] rounded-[28px] bg-money-behind-2" />
           <div className="absolute left-10 top-3.5 h-[170px] w-[250px] rotate-[3deg] rounded-[28px] bg-money-behind-1" />
           <div className="absolute left-2.5 top-0 flex h-[176px] w-[270px] flex-col justify-between rounded-[28px] bg-money px-[22px] py-5 text-white shadow-money">
+            <GoldBorder inset={6} radius={22} />
+            <SnowCap seed={11} />
             <span className="text-sm font-semibold">Today</span>
             <span className="text-[38px] font-bold">$8.00</span>
             <span className="text-sm">4 things logged</span>
           </div>
         </div>
 
-        <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-1px]">Know where every dollar goes.</h1>
+        <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-1px] text-title">Know where every dollar goes.</h1>
         <p className="text-[17px] leading-normal text-muted-foreground">
           Log a day of spending in seconds, in $, ៛ or Ks.
         </p>
 
-        <div className="min-h-6 flex-1" />
+        <div className="xm-host min-h-6 flex-1">
+          <LoginGround />
+        </div>
 
         {error && (
           <p role="alert" className="rounded-2xl bg-warn/10 px-4 py-3 text-sm font-medium text-warn">
@@ -92,8 +103,9 @@ const Login = () => {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isLoading}
-          className="flex h-[60px] items-center justify-center gap-3 rounded-[22px] bg-inverse text-[17px] font-bold text-inverse-foreground disabled:opacity-60"
+          className="xm-host flex h-[60px] items-center justify-center gap-3 rounded-[22px] bg-selected text-[17px] font-bold text-selected-foreground disabled:opacity-60"
         >
+          <SnowCap side="left" seed={9} />
           <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white">
             <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
