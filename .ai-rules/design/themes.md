@@ -251,6 +251,25 @@ The phone status-bar color follows the theme.
 - The Home, History and Compare images and scripts in `themes/christmas/` were redrawn with
   the snow (the 2-month Compare image too).
 
+### Christmas Category detail (light), approved
+
+- The page that opens when you tap a category (example: Groceries), in both views, "By title"
+  and "All".
+- Top: cream scene with pine branches; the gold bells sit in the gap between the back button
+  and the eye button.
+- "Total spent" card: burgundy money gradient with the gold inner border, white text, the
+  selected currency button white with a burgundy letter. Snow on its top (middle to right).
+- Selected "By title" / "All" button: burgundy. Snow on top of the list card.
+- Random snowflakes and holly in about half the lines, only in the gap between the name and
+  the amount.
+- **Pine garland:** the same dense garland as the other pages (the owner tried a lighter
+  draped swag and did not like it). When the list is short (one title) the garland **moves
+  down to the bottom of the screen, just above the nav**, instead of sitting under the short
+  card. When the list is long it stays at the bottom of the last card. Only this page does
+  this.
+- Files: `category.png` (By title), `category-all.png`, `category-all-end.png`,
+  `category-overview.png`, script `mockup-category.cjs`.
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -262,7 +281,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light) |
 
 ## Build order (after the owner approves the mockups)
 
