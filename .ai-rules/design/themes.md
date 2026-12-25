@@ -309,6 +309,20 @@ The phone status-bar color follows the theme.
 - Files: `add-income.png`, `add-income-dark.png`, `add-income-overview.png`, script
   `mockup-add-income.cjs` (DARK=1 for dark).
 
+### Christmas Income page (light and dark), approved
+
+- Top: pine branches, bauble and bells between the "Income" title and the eye button (never over the title).
+- Top month card: black becomes the burgundy money gradient with the thin gold inner line; white text.
+- Month list cards: small snowflakes and holly sprigs at random spots in each row, never touching
+  text or amounts. **No pine garland at the end** (the owner asked for none).
+- Income amounts stay green (income meaning): pine `#2f6b3f` (dark `#6fbf83`).
+- "Add income" button: black becomes burgundy `#8e1b2c` (dark `#b8243a`).
+- Snow: top card and first month card from the middle to the right; "Add income" button from the
+  left to the middle.
+- Dark: same wine colors as the other dark pages; selected nav item gold.
+- Files: `income.png`, `income-end.png`, `income-overview.png`, `income-dark.png`,
+  `income-dark-end.png`, `income-dark-overview.png`, scripts `mockup-income.cjs`, `mockup-income-dark.cjs`.
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -320,7 +334,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
