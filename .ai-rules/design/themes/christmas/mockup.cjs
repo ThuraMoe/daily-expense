@@ -1,7 +1,7 @@
 // Christmas theme mockup: draws the theme over the real Home on the test server and saves xmas6-1.png / xmas6-2.png.
 // Needs: npm run test:server (port 5199), Playwright, and the Fluent Emoji icon set:
 //   npm pack @iconify-json/fluent-emoji-flat && tar xzf iconify-json-fluent-emoji-flat-*.tgz
-//   FLUENT_ICONS=$PWD/package/icons.json node .ai-rules/design/themes/christmas-mockup.cjs
+//   FLUENT_ICONS=$PWD/package/icons.json node .ai-rules/design/themes/christmas/mockup.cjs
 const { chromium } = require('playwright');
 const icons = require(process.env.FLUENT_ICONS || './icons.json');
 const ic = (n, x, y, s, extra = '') => { const i = icons.icons[n]; const w = i.width || icons.width || 32, h = i.height || icons.height || 32;

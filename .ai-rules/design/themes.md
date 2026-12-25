@@ -89,8 +89,8 @@ The phone status-bar color follows the theme.
 | Theme | Mockup | Owner OK | Built |
 |---|---|---|---|
 | Color (Blue / Violet / Plum) | `themes/color-blue-violet-plum.png` | Yes (colors) | No |
-| Forest | `themes/forest-mockup.png` (script `forest-mockup.cjs`) | "ok" | No |
-| Christmas | `themes/christmas-mockup.png` (script `christmas-mockup.cjs`) | waiting | No |
+| Forest | Home light + dark in `themes/forest/` | Home: yes (light and dark) | No |
+| Christmas | Home light + dark in `themes/christmas/` | Home: yes ("perfect", light and dark) | No |
 | New Year | not yet (earlier tries rejected) | — | No |
 | Valentine | not yet | — | No |
 | Thingyan | not yet | — | No |
@@ -105,6 +105,19 @@ The phone status-bar color follows the theme.
 - Still to fix in the build: Add expense shadow is blue; category icon tints are purple;
   the green chart color clashes with the theme green (swap it in Forest); hard-coded
   blues (e.g. "Left" amount) must use theme colors.
+
+- **Added after owner request:** By category card gets a meadow along its bottom (grass, tulips,
+  blossoms, hibiscus, clover, mushroom, herb, ladybug, three trees, a butterfly) and birds, a
+  fluttering leaf and a butterfly in its top-right corner. The empty bottom-right of the "Today"
+  and "Avg / day" tiles gets a small flower and sprout. "Days left" stays plain (it has text).
+  Builder: `forest/forest-deco.js`.
+- **Dark (Forest at night):** night sky `#0a1f24 → #0f2a22 → #0c1411`, stars, crescent moon with
+  a soft glow, dark hills `#163a2a` / `#1d4a33`, trees dimmed, fireflies `#fff3a8` at the right.
+  Title `#e6f4ec`. Tokens: main `#27a866`, links `#6fd6a0`, tint `#173a2a`, page `#0c1411`,
+  cards `#17211c`, border `#26332c`; money card `#2f9e68 → #147447 → #0a4a2e`, behind `#0b4d30`,
+  `#06311e`. Meadow and flowers dimmed. The "Left" amount on the white box must stay dark green
+  (`#0f6b40`), not the light link green. Idea from me, not yet decided: fireflies instead of
+  butterflies at night.
 
 ### Christmas mockup notes
 
@@ -137,11 +150,25 @@ The phone status-bar color follows the theme.
   bottom bar background should be cream.
 - After the owner approves Home, design **every page** for this theme (see "Pages per theme").
 
+- **Dark (Christmas night):** background `#24100f → #170b0c → #120a0c`, the same pine branches,
+  berries and baubles, brighter gold sparkles. Title `#f7e9d6`, subtitle `#c9a98f`. Tokens: main
+  `#b8243a`, links and nav **gold** `#e8c170`, tint `#3a1a20`, page `#120a0c`, cards `#1f1416`,
+  border `#33242a`. Money card stays burgundy with the gold inner border. Month button
+  `#2a1b1f`. Category card snow: fade to `#2c252b`, back drift `#4a434b`, front drift `#d6dbe2`,
+  snow shade `#9aa5b1`; light wire `#7a6652`. "Left" amount stays burgundy on the white box.
+
 ## Pages per theme (owner request)
 
-After the owner approves a theme's Home, make a mockup of every page and save each page as its
-own file: `.ai-rules/design/themes/<theme>/<page>.png` for home, history, compare, me,
-add-expense, login, category, title. List them here when done.
+After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
+each page as its own file in `.ai-rules/design/themes/<theme>/`: `<page>.png`,
+`<page>-scrolled.png` where the page is long, `<page>-dark.png`, plus a side-by-side
+`<page>-overview.png`. Pages: home, history, compare, me, add-expense, login, category, title.
+Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
+
+| Theme | Saved pages |
+|---|---|
+| Forest | home (light, dark) |
+| Christmas | home (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 

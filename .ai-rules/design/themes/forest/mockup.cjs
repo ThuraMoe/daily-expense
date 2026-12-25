@@ -1,7 +1,7 @@
-// Forest theme mockup: draws the theme over the real Home on the test server and saves forest-1.png / forest-2.png.
+// forest theme Home mockup (light): draws the theme over the real Home on the test server and saves two screenshots.
 // Needs: npm run test:server (port 5199), Playwright, and the Fluent Emoji icon set:
 //   npm pack @iconify-json/fluent-emoji-flat && tar xzf iconify-json-fluent-emoji-flat-*.tgz
-//   FLUENT_ICONS=$PWD/package/icons.json node .ai-rules/design/themes/forest-mockup.cjs
+//   FLUENT_ICONS=$PWD/package/icons.json node .ai-rules/design/themes/forest/mockup.cjs
 const { chromium } = require('playwright');
 const icons = require(process.env.FLUENT_ICONS || './icons.json');
 const ic = (n, x, y, s, extra = '') => { const i = icons.icons[n]; const w = i.width || icons.width || 32, h = i.height || icons.height || 32;
@@ -40,9 +40,17 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
       if (/rgb\((27, 43, 255|20, 38, 245|43, 98, 255)\)/.test(cs.color)) e.style.color = '#11804b';
       if (/rgba?\((27, 43, 255|20, 38, 245|43, 98, 255)/.test(cs.boxShadow)) e.style.boxShadow = cs.boxShadow.replace(/rgba?\((27, 43, 255|20, 38, 245|43, 98, 255)/g, 'rgba(12, 90, 55'); }
   }, scene);
+  { const D = require(__dirname + '/forest-deco.js')(ic, false);
+    await p.evaluate((D) => {
+      const catCard = [...document.querySelectorAll('main section')].find(e => /^By category/.test(e.textContent.trim()) && e.offsetParent);
+      if (catCard) { catCard.style.position = 'relative'; catCard.style.overflow = 'hidden'; catCard.style.paddingBottom = (parseFloat(getComputedStyle(catCard).paddingBottom) + 90) + 'px'; catCard.insertAdjacentHTML('beforeend', D.cat + D.top); }
+      const tiles = [...document.querySelectorAll('main *')].filter(e => e.offsetParent && /^(Today|Avg \/ day)/.test(e.textContent.trim()) && e.getBoundingClientRect().width < 140 && e.getBoundingClientRect().height > 80);
+      tiles.forEach((t, i) => { t.style.position = 'relative'; t.style.overflow = 'hidden'; t.insertAdjacentHTML('beforeend', i ? D.stat1 : D.stat0); });
+      console.log('tiles', tiles.length);
+    }, D); }
   await p.waitForTimeout(400);
-  await p.screenshot({ path: 'forest-1.png' });
+  await p.screenshot({ path: 'forest2-1.png' });
   await p.evaluate(() => window.scrollTo(0, 560)); await p.waitForTimeout(300);
-  await p.screenshot({ path: 'forest-2.png' });
+  await p.screenshot({ path: 'forest2-2.png' });
   await b.close();
 })();
