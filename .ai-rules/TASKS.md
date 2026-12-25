@@ -457,6 +457,8 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] README: how to run, what each script checks
 - [x] Typecheck and lint skip the folder; screenshots not committed
 - [x] Rules updated (CLAUDE.md, AI.md, task commands): tests live in `tests/e2e/`
+- [x] README: step-by-step setup, running, reading results, problems, adding a test (owner request)
+- [x] Lint error fixed: the unused Tailwind 3 `tailwind.config.js` removed (Tailwind 4 never read it; built CSS unchanged)
 
 ---
 
