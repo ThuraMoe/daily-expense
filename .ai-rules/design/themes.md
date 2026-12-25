@@ -251,7 +251,7 @@ The phone status-bar color follows the theme.
 - The Home, History and Compare images and scripts in `themes/christmas/` were redrawn with
   the snow (the 2-month Compare image too).
 
-### Christmas Category detail (light), approved
+### Christmas Category detail (light and dark), approved
 
 - The page that opens when you tap a category (example: Groceries), in both views, "By title"
   and "All".
@@ -269,6 +269,11 @@ The phone status-bar color follows the theme.
   this.
 - Files: `category.png` (By title), `category-all.png`, `category-all-end.png`,
   `category-overview.png`, script `mockup-category.cjs`.
+- **Dark, approved:** wine background, cream title, burgundy money card with the gold border,
+  selected view button `#b8243a`, moonlit snow, nav gold. The garland follows the same rule
+  (bottom of the screen when the list is short). Files: `category-dark.png`,
+  `category-dark-all.png`, `category-dark-all-end.png`, `category-dark-overview.png`, script
+  `mockup-category-dark.cjs`.
 
 ## Pages per theme (owner request)
 
@@ -281,7 +286,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
