@@ -108,17 +108,18 @@ The phone status-bar color follows the theme.
 
 ### Christmas mockup notes
 
-- Owner: the first Christmas green looked too much like Forest, so Christmas uses **red** as its
-  main color (Forest keeps green). Mockup shows Forest and Christmas side by side.
-- Scene: night sky `#0b3242 → #145a63 → #3f8f8a`, falling snow dots and snowflakes, two snowy
-  hills (`#e8f2f3`, white), a cottage with garden, a big Christmas tree with a warm glow, a gift,
-  a small snowman, two pines at the left; fades into the page `#f6f3f2`.
-- Title white with a soft shadow; subtitle `#d8ece9`. The month button must be solid white on
-  this dark sky (it is see-through today). Avatar letter red.
-- Main red `#c8102e` (links `#b80f2a`), tint `#fdeaec`. Money card `#e8434f → #c8102e → #7d0a1c`;
-  cards behind `#8e0c20`, `#5c0714`. Chart red swapped for green `#1f7a4d`.
-- To fix in the build: the over-limit ring and "over" pill are pink on a red card and stand out
-  less; use gold (`#ffd166`) for the over-limit ring in Christmas.
+- Round 1 green: too close to Forest. Round 2 all red: "too much red". Round 3 (current) follows
+  an owner reference (a bank app's Christmas look, ideas only): **icy blue and white snow
+  scene, red only as an accent**. Owner: "no need green".
+- Scene: light sky `#9fd4f2 → #cfeaf8 → #f3f7fb`, soft white clouds, pale blue pine shapes at
+  the sides, snow hills, snow dots and snowflakes, Christmas tree, gifts, snowman at the right.
+- Title dark navy `#12324a`, subtitle `#3e5a70`. Month button solid white.
+- Money card icy blue `#6cc3ee → #2f8fd0 → #1b5f9e`, cards behind `#2a76b3`, `#1a4f82`,
+  with a **snow cap and icicles** along the top of the front card (decoration only, no taps).
+- Red accent `#d62839` (links `#c81e32`, tint `#fdecee`): Add expense button, nav, dots,
+  "All" link, avatar letter. "Left" amount navy `#1b5f9e`.
+- To fix in the build: the chart has two similar reds (Entertainment / Others); pick a
+  non-red, non-green chart color in Christmas. Add expense shadow is still purple.
 - After the owner approves Home, design **every page** for this theme (see "Pages per theme").
 
 ## Pages per theme (owner request)
