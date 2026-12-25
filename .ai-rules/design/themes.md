@@ -116,8 +116,16 @@ The phone status-bar color follows the theme.
   Title `#e6f4ec`. Tokens: main `#27a866`, links `#6fd6a0`, tint `#173a2a`, page `#0c1411`,
   cards `#17211c`, border `#26332c`; money card `#2f9e68 → #147447 → #0a4a2e`, behind `#0b4d30`,
   `#06311e`. Meadow and flowers dimmed. The "Left" amount on the white box must stay dark green
-  (`#0f6b40`), not the light link green. Idea from me, not yet decided: fireflies instead of
-  butterflies at night.
+  (`#0f6b40`), not the light link green. At night there are **no butterflies or birds**; **fireflies** instead (owner decision).
+- **Fireflies (dark Forest, CSS animation)**, preview `forest/home-dark-fireflies.html` (open in a
+  browser, scroll inside the phone). Each firefly: a 2–3px pale core `#f6ffc4` with a yellow-green
+  glow (box-shadow `rgba(232,255,140,.95)`, `rgba(200,245,80,.45)`, `rgba(170,230,60,.16)`).
+  Blink like real ones: dark most of the time, a ~1s glow with a small flicker, then fade
+  (`blink` keyframes 0–58% off, peak ~66–76%, off by 90%), each on its own 3–6.5s cycle and delay.
+  Slow drift of ±14px over 9–16s, ease-in-out, alternate, each with its own path. Places: 7 right
+  of the title among the hills, 1 by the left tree, 3 in the By category card's top-right corner,
+  7 over its meadow. Never over text or amounts. `prefers-reduced-motion` or the Animations
+  setting off: no movement, a faint steady glow.
 
 ### Christmas mockup notes
 
@@ -167,7 +175,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 
 | Theme | Saved pages |
 |---|---|
-| Forest | home (light, dark) |
+| Forest | home (light, dark, dark fireflies preview) |
 | Christmas | home (light, dark) |
 
 ## Build order (after the owner approves the mockups)
