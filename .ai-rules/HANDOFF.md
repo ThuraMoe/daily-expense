@@ -111,7 +111,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 43 | 2026-12-24 | Docs only: AI.md (all Firebase paths in use, Radix tooltip, the "why" bug-fix exception, no formatter), PRODUCT_SCOPE (limits as they are now), TASKS (TASK-024 updated, TASK-025 added for the polish done this session). Merged into `main` | Pick the next task |
 | 44 | 2026-12-25 | Choose currencies (TASK-026): any currency, up to 3, on Me → Currencies; new users asked once; existing users keep $, ៛, Ks; old records read as USD, KHR, MMK. Merged into `main` | Pick the next task |
 | 45 | 2026-12-25 | Old legacy code deleted (TASK-027): `src/legacy`, its tsconfig line, and the Bootstrap / legacy rules in the docs. Merged into `main` | Pick the next task |
-| 46 | 2026-12-25 | Docs only: the owner checked everything on phone and PC on production; every open verify / owner check step in finished tasks is now ticked in TASKS. On `new-ui` only | Merge into `main` when asked; next open task is TASK-021 (AI tips) |
+| 46 | 2026-12-25 | Docs only: the owner checked everything on phone and PC on production; every open verify / owner check step in finished tasks is now ticked in TASKS. Merged into `main` | Pick the next task (TASK-021, AI tips, is the only one left) |
 
 ---
 
