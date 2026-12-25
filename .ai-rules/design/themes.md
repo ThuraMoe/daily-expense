@@ -275,6 +275,25 @@ The phone status-bar color follows the theme.
   `category-dark-all.png`, `category-dark-all-end.png`, `category-dark-overview.png`, script
   `mockup-category-dark.cjs`.
 
+### Christmas Add expense (light and dark), approved
+
+- The full-screen Add expense panel. Panel background: cream `#faf7f1` (dark `#120a0c`);
+  inputs and chips use warm tones (`--panel #f1ebe0`, `--soft #f3ede3`; dark `#2a1b1f`).
+- Top: small gold bells, baubles and pine branches in the gap between "Add expense" and the
+  close button; the close button gets a solid background so the branches don't show through.
+- Amount box: burgundy border, selected currency burgundy, snow on top (middle to right, no
+  icicles because "0.00" is close to the top).
+- "+ Note" burgundy (dark: gold). Selected category chip burgundy. "Add to …" button burgundy
+  (dark `#b8243a`).
+- **Snow on both buttons** ("Add to …" and "Done"): from the **left** corner to the middle
+  (mirrored, so it balances the cards whose snow is on the right). It stops above the text.
+- Snow on top of the day's list card.
+- **Small snowflakes** (7–14px, about 30) only in free space: never on text, buttons,
+  inputs or cards. The owner asked for them smaller than the first try.
+- **No pine garland on this page** (tried a faded one and none; the owner chose none).
+- Files: `add-expense.png`, `add-expense-dark.png`, `add-expense-overview.png`, script
+  `mockup-add-expense.cjs` (DARK=1 for dark).
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -286,7 +305,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
