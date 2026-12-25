@@ -230,6 +230,14 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 ---
 
+## Themes & Color (owner decision, 2026-12-25, TASK-033, planned)
+
+**Decision:** 6 themes. The Color theme keeps today's look and lets the user pick Blue, Violet or Plum; Forest, Christmas, New Year, Valentine and Thingyan each use only their own colors. Festival themes switch on by themselves from 10 days before to 3 days after (a setting turns this off). The layout does not change.
+
+**Why / How to apply:** See `.ai-rules/design/themes.md` for every detail, colors, dates, design rules and status. Read it before theme work; do not rely on memory.
+
+---
+
 ---
 
 > Warning: If you think a decision here should be changed, say so and explain why - do not silently reverse it.

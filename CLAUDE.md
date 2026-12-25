@@ -57,3 +57,4 @@ PRDs and task lists are saved to `.ai-rules/tasks/`.
 - Browser tests (Playwright, fake Firebase) live in `tests/e2e/` — see its README; no unit tests, no backend, no service layer
 - See `.ai-rules/AI.md` for full coding conventions
 - UI redesign (TASK-023): design reference in `.ai-rules/design/` (start with `design-spec.md`); PRD and task list in `.ai-rules/tasks/`
+- Themes (TASK-033): plan and decisions in `.ai-rules/design/themes.md` — read it before any theme work

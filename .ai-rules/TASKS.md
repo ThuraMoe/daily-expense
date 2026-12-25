@@ -471,6 +471,17 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Browser tests `tests/e2e/ring.cjs`, `tests/e2e/titles.cjs`; related tests rerun
 - [x] Docs: DECISIONS, HANDOFF, AI.md routes
 
+### TASK-033 - Themes & Color (owner request, 2026-12-25)
+**Status:** `PLANNED` (mockups in progress)
+**Description:** 6 themes: Color (Blue / Violet / Plum), Forest, Christmas, New Year, Valentine, Thingyan; seasonal switching. Full plan and decisions: `.ai-rules/design/themes.md`.
+**Steps:**
+- [x] Plan written to the repo
+- [x] Color preview (Blue / Violet / Plum) and Forest mockup approved
+- [ ] Owner answers: default theme for new users
+- [ ] Mockups: Christmas, New Year, Valentine, Thingyan (one at a time)
+- [ ] Build base system, then themes
+- [ ] Tests `tests/e2e/theme.cjs`; all tests rerun
+
 ---
 
 > Warning: Do not start a task that is not listed here without the user adding it first. If the user asks for something not in this file, ask them to add it before proceeding.

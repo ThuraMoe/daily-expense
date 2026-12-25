@@ -1,0 +1,118 @@
+# Themes & Color — plan (owner decisions, 2026-12-25)
+
+This file is the single source of truth for app themes. Read it before any theme work.
+Nothing here is built yet unless the status table says so. Do not change a decision
+without asking the owner.
+
+## The 6 themes
+
+| # | Theme | When it shows | Colors |
+|---|---|---|---|
+| 1 | **Color** (today's look) | Any day | The user picks one of 3: **Blue** (today's app), **Violet**, **Plum** |
+| 2 | **Forest** | Any day | Its own green colors only |
+| 3 | **Christmas** | 15 – 28 Dec | Its own colors only |
+| 4 | **New Year** | 29 Dec – 4 Jan | Its own colors only |
+| 5 | **Valentine** | 4 – 17 Feb | Its own colors only |
+| 6 | **Thingyan** (water festival) | 3 – 20 Apr | Its own colors only |
+
+- Only the **Color** theme lets the user choose a color (Blue, Violet, Plum). The other
+  5 themes always use their own colors; the color picker is hidden or disabled for them
+  ("not yet" — may come later, do not build it now).
+- Lunar (Chinese) New Year is **not** included. Do not add it.
+- Blue is **not** removed: it is the Blue color of the Color theme.
+
+### Color theme colors (from the preview `themes/color-blue-violet-plum.png`)
+
+| Color | Main / buttons | Money card gradient | Cards behind |
+|---|---|---|---|
+| Blue | `#1b2bff` (today) | `#4fb6ff → #2b62ff → #1426f5` (today) | `#1220c9`, `#0a147a` |
+| Violet | `#6a3df0` | `#9b7bff → #6a3df0 → #4b1fc8` | `#4318b0`, `#2a0e75` |
+| Plum | `#8e2f8f` | `#d9558f → #9a2f8e → #5a1d66` | `#4f1a5a`, `#32133f` |
+
+Matching light tints: Blue `#eef0ff`, Violet `#f0ebff`, Plum `#f7e9f4` (highlight);
+avatars Blue `#d9dbff`, Violet `#e6ddff`, Plum `#f1dcee`. Dark-mode values still to design.
+
+## Seasonal switching
+
+- Each festival theme shows from **10 days before** its day until **3 days after**
+  (Thingyan: 13–16 Apr water days, Myanmar New Year 17 Apr, so 3 – 20 Apr).
+- When two windows overlap, the festival whose day is **closer** wins; on a tie, the
+  **upcoming** one. Example: Christmas and New Year overlap 22 – 28 Dec → Christmas until
+  28 Dec, New Year from 29 Dec.
+- Setting **Seasonal themes (On/Off)**. On: the festival theme replaces the user's theme
+  on its days, then the user's own theme comes back. Off: never switch by itself.
+- The user can also pick any festival theme by hand at any time.
+- Thingyan dates can move a day between years: keep a per-year date table (10 years).
+
+## Open question (ask the owner before building)
+
+- **Default theme for new users:** the owner first said Forest is the default (and blue
+  removed), then said to keep the Color theme with Blue. Which one is the default —
+  Color · Blue, or Forest?
+
+## Where the user changes it
+
+Me → Settings → **Themes & Color**:
+- Theme cards for the 6 themes (festival cards show their dates).
+- Color: 3 circles (Blue, Violet, Plum), only active when the Color theme is chosen.
+- **Seasonal themes** On/Off.
+- **Animations** On/Off (snow, fireworks …). Also off when the phone asks for reduced motion.
+
+Saved in Firebase at `preferences/appearance` = `{ theme, color, seasonal, animations }`,
+and also in the browser so the app opens in the right theme with no flash of blue.
+The phone status-bar color follows the theme.
+
+## Design rules (owner feedback)
+
+- **Do not change the current layout.** Themes change colors and add decoration only.
+  The job is to make the current layout look as beautiful as the owner's sample
+  (`themes/owner-sample-5-themes.webp`).
+- Each festival theme colors the money card, buttons, links, nav, dots, highlights and
+  the limit ring in its own palette (as in the sample).
+- Decoration lives in a **scene at the top** (behind the title and the top of the money
+  card). It must never cover text, amounts or buttons, and never take taps.
+- Cards below stay solid white (dark: solid dark). No see-through cards.
+- Not too busy: no cartoon characters, nothing over buttons or lists. A bank app sample
+  the owner showed was rejected for being "too much, user can't see clearly".
+- Owner rejected my earlier hand-drawn mockups as not beautiful. Use good artwork.
+- Mockups go **one theme at a time**, each approved before building.
+- Dark mode needs its own version of each theme (e.g. Forest at night).
+
+## Artwork
+
+- Owner cannot supply images yet.
+- Use **Fluent Emoji (flat)** by Microsoft, MIT license: npm `@iconify-json/fluent-emoji-flat`
+  (v1.2.6 used). 3,174 color icons (trees, leaves, butterfly, Christmas tree, fireworks,
+  hearts, flowers …). Scenes (sky, hills, skyline) are simple layered SVG shapes.
+- Keep the license notice when the icons ship in the app.
+
+## Status
+
+| Theme | Mockup | Owner OK | Built |
+|---|---|---|---|
+| Color (Blue / Violet / Plum) | `themes/color-blue-violet-plum.png` | Yes (colors) | No |
+| Forest | `themes/forest-mockup.png` (script `forest-mockup.cjs`) | "ok" | No |
+| Christmas | not yet (next) | — | No |
+| New Year | not yet (earlier tries rejected) | — | No |
+| Valentine | not yet | — | No |
+| Thingyan | not yet | — | No |
+
+### Forest mockup notes (to carry into the build)
+
+- Scene: mint sky `#cdeedb → #e6f6ec → #f1f7f3`, soft sun, two hill layers
+  (`#a9dcbf`, `#7cc59c`), evergreen and deciduous trees at the right, a leaf in the wind,
+  a butterfly, two birds; fades into the page `#f1f7f3`.
+- Title color `#0f3d28`. Main green `#138a52` (links `#11804b`), tint `#e2f5ea`.
+- Money card `#3fb57a → #16834f → #0c5a37`; cards behind `#0d5c38`, `#083d26`.
+- Still to fix in the build: Add expense shadow is blue; category icon tints are purple;
+  the green chart color clashes with the theme green (swap it in Forest); hard-coded
+  blues (e.g. "Left" amount) must use theme colors.
+
+## Build order (after the owner approves the mockups)
+
+1. Base: theme and color system in `src/index.css` (theme × color × light/dark), replace
+   hard-coded blues, Themes & Color page, saving, seasonal dates, no-flash start.
+2. Color theme (Blue / Violet / Plum) and Forest.
+3. Festival themes one by one, in date order of the next event.
+4. Tests: `tests/e2e/theme.cjs` (switching, saving, reload, seasonal dates and overlaps,
+   animations off, contrast); run all tests (app-wide change).
