@@ -165,6 +165,23 @@ The phone status-bar color follows the theme.
   `#2a1b1f`. Category card snow: fade to `#2c252b`, back drift `#4a434b`, front drift `#d6dbe2`,
   snow shade `#9aa5b1`; light wire `#7a6652`. "Left" amount stays burgundy on the white box.
 
+### Christmas History (light), approved
+
+- Top: cream scene, pine branches in both corners with berries, a small red bow on the top-left
+  branch, and **classic gold bells with a red bow and holly** hanging between the title and the
+  buttons (idea from an owner reference image), plus a red and a gold bauble.
+- "Spent in …" card: burgundy with the gold inner border (same as Home). Selected "Month" tab
+  and "All" chip: burgundy. Swipe hint arrow: burgundy.
+- Middle rows: **random** pale snowflakes (`#a7bacd`, sizes 10–22px) and small holly sprigs, on
+  about half the rows and some date rows, at random spots, only in the gap between the name (or
+  date) and the amount. Rows with a small gap get none. Decoration sits inside the sliding row so
+  it never covers Delete / Don't count. In the app: random per row but stable (seeded by the
+  row id), not reshuffled on every render.
+- End of the list: a pine garland with red berries and small gold and red baubles across the
+  bottom of the last list card.
+- Files: `christmas/history.png`, `history-middle.png`, `history-end.png`,
+  `history-overview.png`, script `mockup-history.cjs`.
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -176,7 +193,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark) |
+| Christmas | home (light, dark), history (light) |
 
 ## Build order (after the owner approves the mockups)
 
