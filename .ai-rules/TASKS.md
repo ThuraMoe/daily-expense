@@ -440,6 +440,17 @@ The AI must not reuse old code unless the human explicitly says so.
 
 ---
 
+### TASK-030 - Compare: filter By category with chips (owner request, 2026-12-25)
+**Status:** `DONE` (on `new-ui`)
+**Description:** A "Filter" button in the By category heading opens wrapped category chips; choosing some shows only those categories. Nothing above By category changes.
+**Steps:**
+- [x] `src/pages/Compare/CategoryFilter.tsx`: Filter button (shows "Filter · N" when some are chosen) and chip panel ("All" + every category with spending, wrapped, no sideways scroll)
+- [x] Compare: multi-select, list and bars show only the chosen categories, "Showing N of M categories · Show all" line, Escape closes, choices without spending are dropped
+- [x] Checked on phone 360/390 and PC 1440, light and dark, with hidden amounts
+- [ ] Owner checks on phone and PC
+
+---
+
 > Warning: Do not start a task that is not listed here without the user adding it first. If the user asks for something not in this file, ask them to add it before proceeding.
 
 

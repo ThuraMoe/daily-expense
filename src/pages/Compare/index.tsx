@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import {
   get,
@@ -33,6 +33,7 @@ import {
   type CurrencyTotals,
 } from "@/utils/money";
 import Tip from "@/components/Tip";
+import { CategoryFilterButton, CategoryFilterPanel } from "@/pages/Compare/CategoryFilter";
 
 /** Most months the user can compare at once. */
 const MAX_MONTHS = 12;
@@ -269,6 +270,9 @@ const CurrencySwitch = ({
  * Arrows show the change from the month before. Categories with the most spending
  * over all the chosen months come first. No arrow is shown when the month before
  * had nothing to compare with. A month name in the totals table opens that month on Home.
+ * A "Filter" button in the By category heading opens category chips (wrapped, never
+ * scrolled sideways); choosing some shows only those categories, with the bars scaled
+ * to them. The choice is page state only.
  *
  * @returns {JSX.Element} The compare page.
  */
@@ -282,6 +286,9 @@ const Compare = () => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const { currencies } = useCurrencies();
   const [currency, setCurrency] = useState<string>(() => currencies[0]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [chosenCats, setChosenCats] = useState<string[]>([]);
+  const filterButtons = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     if (!currentUser) return;
@@ -380,7 +387,19 @@ const Compare = () => {
     })
     .filter((r) => r.values.some((v) => v >= 0.005))
     .sort((a, b) => b.total - a.total || a.cat.localeCompare(b.cat));
-  const maxValue = Math.max(0, ...catRows.flatMap((r) => r.values));
+  // Category filter: chosen categories that still have spending here; none chosen = all.
+  const catNames = catRows.map((r) => r.cat);
+  const activeCats = chosenCats.filter((c) => catNames.includes(c));
+  const staleChoice = !loading && activeCats.length !== chosenCats.length;
+  const shownRows = activeCats.length ? catRows.filter((r) => activeCats.includes(r.cat)) : catRows;
+  // Drops chosen categories that no longer have spending (months or currency changed).
+  useEffect(() => {
+    if (staleChoice) setChosenCats(activeCats);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staleChoice]);
+  // Phone (and web with more than six months): one card per category, one labelled bar per month.
+  const useTable = months.length <= TABLE_MAX_MONTHS;
+  const maxValue = Math.max(0, ...shownRows.flatMap((r) => r.values));
   const barWidth = (v: number) => `${maxValue ? Math.round((v / maxValue) * 100) : 0}%`;
 
   const chips = (
@@ -524,19 +543,67 @@ const Compare = () => {
     </section>
   );
 
-  const categoryTitle = (
-    <div className="mb-1 flex flex-col gap-0.5 md:flex-row md:items-baseline md:justify-between">
-      <h2 className="text-[21px] font-bold md:text-2xl">By category</h2>
-      <span className="text-sm text-muted-foreground">Arrow shows change from the month before</span>
-    </div>
-  );
+  // Closes the chip panel and puts focus back on the Filter button that is showing.
+  const closeFilter = () => {
+    setFilterOpen(false);
+    Object.values(filterButtons.current).find((b) => b?.offsetParent)?.focus();
+  };
 
-  // Phone (and web with more than six months): one card per category, one labelled bar per month.
-  const useTable = months.length <= TABLE_MAX_MONTHS;
+  // The By category heading with the Filter button, the "Showing N of M" line and the chips.
+  // Drawn twice (phone cards and web table, one hidden by CSS), so ids get a suffix.
+  const categoryTitle = (where: "cards" | "table") => {
+    const inCard = where === "table";
+    const panelId = `compare-cat-filter-${where}`;
+    return (
+      <div
+        className={`flex flex-col gap-0.5 ${filterOpen ? "mb-3" : "mb-1"}`}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && filterOpen) {
+            e.stopPropagation();
+            closeFilter();
+          }
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <h2 className="min-w-0 flex-1 text-[21px] font-bold md:text-2xl">By category</h2>
+          <span className="hidden text-sm text-muted-foreground md:inline">Arrow shows change from the month before</span>
+          <CategoryFilterButton
+            open={filterOpen}
+            count={activeCats.length}
+            panelId={panelId}
+            inCard={inCard}
+            buttonRef={(el) => {
+              filterButtons.current[where] = el;
+            }}
+            onToggle={() => setFilterOpen((o) => !o)}
+          />
+        </div>
+        <span className="text-sm text-muted-foreground md:hidden">Arrow shows change from the month before</span>
+        {activeCats.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            Showing {activeCats.length} of {catRows.length} categories ·{" "}
+            <button type="button" onClick={() => setChosenCats([])} className="font-semibold text-link underline-offset-4 hover:underline">
+              Show all
+            </button>
+          </p>
+        )}
+        {filterOpen && (
+          <CategoryFilterPanel
+            id={panelId}
+            categories={catNames}
+            selected={activeCats}
+            inCard={inCard}
+            onChange={setChosenCats}
+          />
+        )}
+      </div>
+    );
+  };
+
   const categoryCardsPhone = (
     <section className={`flex flex-col gap-3 ${useTable ? "md:hidden" : "md:grid md:grid-cols-2 md:gap-4 xl:grid-cols-3"}`}>
-      <div className="px-1 md:col-span-full">{categoryTitle}</div>
-      {catRows.map((row) => (
+      <div className="px-1 md:col-span-full">{categoryTitle("cards")}</div>
+      {shownRows.map((row) => (
         <article key={row.cat} className="rounded-[24px] bg-card px-4 py-3.5 md:rounded-[28px] md:px-5 md:py-4">
           <div className="mb-2 flex items-center gap-2.5">
             <CategoryIcon category={row.cat} size={34} />
@@ -577,7 +644,7 @@ const Compare = () => {
   const categoryTableWeb = (
     <section className="hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
       {/* Drawn above the header's top padding, which reaches up behind the title. */}
-      <div className="relative z-20">{categoryTitle}</div>
+      <div className="relative z-20">{categoryTitle("table")}</div>
       <div
         className="grid items-center"
         style={{
@@ -599,7 +666,7 @@ const Compare = () => {
             Total
           </span>
         )}
-        {catRows.map((row, r) => (
+        {shownRows.map((row, r) => (
           <div key={row.cat} className="contents">
             <span className={`flex h-[64px] items-center gap-2.5 text-base font-semibold ${r > 0 ? "border-t border-border" : ""}`}>
               <CategoryIcon category={row.cat} size={34} />
