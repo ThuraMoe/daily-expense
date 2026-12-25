@@ -486,7 +486,7 @@ The AI must not reuse old code unless the human explicitly says so.
 ---
 
 ### TASK-034 - Build theme base, Themes & Color page and Christmas theme (owner request, 2026-12-25)
-**Status:** `IN PROGRESS` (built by a separate agent in a git worktree, then merged into `new-ui`)
+**Status:** Merged into `main` (built by a separate agent in a git worktree, merged through `new-ui`; owner check on phone and PC still open)
 **Description:** First build step of TASK-033. Plan and every approved Christmas mockup: `.ai-rules/design/themes.md` and `.ai-rules/design/themes/christmas/`.
 Owner decisions for this step: Color · Blue is the default and must look exactly like today; only **Blue** and **Christmas** are built now; Forest, New Year, Valentine and Thingyan cards show "Coming soon" and cannot be picked; Violet and Plum come later (dark colors not designed yet).
 **Steps:**
