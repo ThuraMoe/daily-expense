@@ -38,7 +38,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
 const Section = ({ title, children, deco }: { title?: string; children: React.ReactNode; deco?: React.ReactNode }) => (
   <div className="flex flex-col gap-1.5">
     {title && <span className="pl-1.5 text-[13px] font-bold text-muted-foreground">{title}</span>}
-    <div className="relative rounded-[24px] bg-card px-4">
+    <div className="xm-host rounded-[24px] bg-card px-4">
       <div className="[&>*:last-child]:border-b-0">{children}</div>
       {deco}
     </div>
@@ -78,7 +78,7 @@ const Row = ({
       <RowDeco seed={`me-${label}`} density={0.34} />
     </>
   );
-  const cls = "relative flex min-h-14 w-full items-center gap-3 border-b border-border py-2 text-left";
+  const cls = "xm-host flex min-h-14 w-full items-center gap-3 border-b border-border py-2 text-left";
   if (to)
     return (
       <Link to={to} className={cls}>
@@ -171,8 +171,8 @@ const Settings = () => {
       <TopBar title="Me" hideAddButton />
 
       <div className="flex flex-col gap-3.5 md:max-w-[640px]">
-        <div className="relative flex items-center gap-3.5 rounded-[26px] bg-card p-4">
-          <div className="relative flex h-14 w-14 flex-none items-center justify-center rounded-full bg-avatar-card text-[22px] font-bold text-avatar-foreground">
+        <div className="xm-host flex items-center gap-3.5 rounded-[26px] bg-card p-4">
+          <div className="xm-host flex h-14 w-14 flex-none items-center justify-center rounded-full bg-avatar-card text-[22px] font-bold text-avatar-foreground">
             {initial}
             <SantaHat />
           </div>

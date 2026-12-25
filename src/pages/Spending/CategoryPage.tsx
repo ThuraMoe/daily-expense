@@ -9,6 +9,7 @@ import { getCategoryColor } from "@/utils/CategoryConfig";
 import { currencyCode, formatMoney } from "@/utils/money";
 import { formatDay } from "@/utils/period";
 import { groupTitles, spendingPath } from "@/utils/titles";
+import { Garland, GoldBorder, RowDeco, SnowCap } from "@/components/theme/Christmas";
 import {
   BackButton,
   CurrencyTabs,
@@ -55,6 +56,20 @@ const CategoryPage = () => {
   const color = getCategoryColor(category);
   const link = { from, to, cur: chosen };
 
+  // Christmas pine garland at the end of the list. With a short list (one title, or one
+  // expense in All) it moves to the bottom of the phone screen, just above the nav.
+  const short = view === "all" ? shown.length <= 1 : titles.length <= 1;
+  const garland = short ? (
+    <>
+      <Garland fixed />
+      <div className="hidden md:block">
+        <Garland />
+      </div>
+    </>
+  ) : (
+    <Garland />
+  );
+
   const tabs = (
     <div role="tablist" aria-label="View" className="grid grid-cols-2 gap-1 rounded-[20px] bg-card p-1.5">
       {(["titles", "all"] as const).map((v) => (
@@ -65,7 +80,7 @@ const CategoryPage = () => {
           aria-selected={view === v}
           onClick={() => change({ view: v })}
           className={`h-11 rounded-[15px] text-base font-bold transition-colors ${
-            view === v ? "bg-inverse text-inverse-foreground" : "text-foreground"
+            view === v ? "bg-selected text-selected-foreground" : "text-foreground"
           }`}
         >
           {v === "titles" ? "By title" : "All"}
@@ -75,7 +90,8 @@ const CategoryPage = () => {
   );
 
   const byTitle = (
-    <ul className="rounded-[26px] bg-card px-5 py-2 md:rounded-[32px] md:px-7">
+    <ul className="xm-host rounded-[26px] bg-card px-5 py-2 md:rounded-[32px] md:px-7">
+      <SnowCap seed={23} />
       {titles.map((t) => {
         const pct = total > 0 ? Math.round((t.total / total) * 100) : 0;
         return (
@@ -85,7 +101,8 @@ const CategoryPage = () => {
               data-title-row={t.key}
               className="flex flex-col gap-1.5 py-3.5"
             >
-              <span className="flex items-baseline justify-between gap-3">
+              <span className="xm-host flex items-baseline justify-between gap-3">
+                <RowDeco seed={t.key} />
                 <span className="min-w-0 truncate text-[17px] font-bold">{t.name}</span>
                 <MaskedAmount className="flex-none text-[17px] font-bold">{formatMoney(t.total, chosen)}</MaskedAmount>
               </span>
@@ -105,11 +122,13 @@ const CategoryPage = () => {
           </li>
         );
       })}
+      {garland}
     </ul>
   );
 
   const all = (
-    <section className="rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-4">
+    <section className="xm-host rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-4">
+      <SnowCap seed={23} />
       {groups.map((g) => (
         <div key={g.date}>
           <h3 className="pb-1 pt-3 text-[15px] font-bold md:text-base">{formatDay(g.date, "medium")}</h3>
@@ -121,8 +140,9 @@ const CategoryPage = () => {
                 type="button"
                 onClick={() => openEditExpense(e)}
                 aria-label={`Edit ${e.name}`}
-                className={`flex h-[60px] w-full items-center gap-3 border-t border-border text-left ${off ? "opacity-45" : ""}`}
+                className={`xm-host flex h-[60px] w-full items-center gap-3 border-t border-border text-left ${off ? "opacity-45" : ""}`}
               >
+                <RowDeco seed={e.id} />
                 <CategoryIcon category={e.category} size={36} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-bold">{e.name}</span>
@@ -138,6 +158,7 @@ const CategoryPage = () => {
           })}
         </div>
       ))}
+      {garland}
     </section>
   );
 
@@ -148,7 +169,7 @@ const CategoryPage = () => {
       <div className="flex w-full max-w-[720px] flex-col gap-3.5 md:gap-4">
         <div className="flex items-center gap-3">
           <CategoryIcon category={category} size={48} />
-          <h1 className="min-w-0 truncate text-[28px] font-bold tracking-[-0.5px] md:text-[34px]">{category}</h1>
+          <h1 className="min-w-0 truncate text-[28px] font-bold tracking-[-0.5px] text-title md:text-[34px]">{category}</h1>
         </div>
 
         <PeriodNav from={from} to={to} onShift={shift} />
@@ -166,7 +187,9 @@ const CategoryPage = () => {
           </p>
         ) : (
           <>
-            <section className="flex flex-col gap-1 rounded-[26px] bg-card px-5 py-4 md:rounded-[32px] md:px-7 md:py-5">
+            <section data-xm-money className="xm-host flex flex-col gap-1 rounded-[26px] bg-card px-5 py-4 md:rounded-[32px] md:px-7 md:py-5">
+              <GoldBorder inset={6} radius={20} />
+              <SnowCap seed={11} />
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[15px] text-muted-foreground">Total spent</span>
                 <CurrencyTabs list={currencies} value={chosen} onChange={(c) => change({ cur: c })} />

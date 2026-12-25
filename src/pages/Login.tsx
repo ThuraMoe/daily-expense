@@ -92,7 +92,7 @@ const Login = () => {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isLoading}
-          className="flex h-[60px] items-center justify-center gap-3 rounded-[22px] bg-inverse text-[17px] font-bold text-inverse-foreground disabled:opacity-60"
+          className="flex h-[60px] items-center justify-center gap-3 rounded-[22px] bg-selected text-[17px] font-bold text-selected-foreground disabled:opacity-60"
         >
           <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white">
             <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">

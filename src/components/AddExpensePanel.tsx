@@ -441,7 +441,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                     aria-checked={selected}
                     onClick={() => setCategory(cat)}
                     className={`flex h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full pl-2.5 pr-3.5 text-sm font-semibold transition-colors md:h-[34px] md:pl-2.5 md:pr-2 md:text-[13px] ${
-                      selected ? "bg-inverse text-inverse-foreground" : "bg-panel text-foreground"
+                      selected ? "bg-selected text-selected-foreground" : "bg-panel text-foreground"
                     }`}
                   >
                     <Icon

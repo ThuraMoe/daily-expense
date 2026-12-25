@@ -45,7 +45,7 @@ const CurrencySwitch = ({ value, onChange }: CurrencySwitchProps) => {
           aria-label={currencyName(c)}
           onClick={() => onChange(c)}
           className={`h-[38px] min-w-10 rounded-[10px] px-1.5 text-[15px] font-bold transition-colors ${
-            selected === c ? "bg-inverse text-inverse-foreground" : "text-foreground"
+            selected === c ? "bg-selected text-selected-foreground" : "text-foreground"
           }`}
         >
           {currencySymbol(c)}

@@ -187,11 +187,27 @@ export const TopScene = ({ variant, routeKey }: { variant: "home" | "page"; rout
       const host = hostRef.current;
       const svg = bellsRef.current;
       const main = host?.parentElement;
-      if (!host || !svg || !main || home) return;
+      if (!host || !main) return;
       const row = Array.from(main.querySelectorAll<HTMLElement>("[data-topbar-row]")).find((e) => e.offsetParent);
+      const mr = host.getBoundingClientRect();
+      // Gold sparkle dots never sit on the title row or a heading in the scene's height.
+      const near = [row, ...Array.from(main.querySelectorAll<HTMLElement>("h1, h2"))].filter(
+        (e): e is HTMLElement => !!e && !!e.offsetParent && e.getBoundingClientRect().top < mr.top + height
+      );
+      const keepOut: Box[] = near.flatMap((e) => {
+        const er = e.getBoundingClientRect();
+        const dx = er.left - mr.left;
+        const dy = er.top - mr.top;
+        return contentBoxes(e).map((b) => ({ left: b.left + dx, top: b.top + dy, right: b.right + dx, bottom: b.bottom + dy }));
+      });
+      for (const c of Array.from(host.querySelectorAll<SVGCircleElement>('circle[fill="#f3d48a"]'))) {
+        const cr = c.getBoundingClientRect();
+        const box = { left: cr.left - mr.left, top: cr.top - mr.top, right: cr.right - mr.left, bottom: cr.bottom - mr.top };
+        c.style.display = hits(box, keepOut, 3) ? "none" : "";
+      }
+      if (!svg || home) return;
       svg.style.display = "none";
       if (!row) return;
-      const mr = host.getBoundingClientRect();
       const rr = row.getBoundingClientRect();
       const boxes = contentBoxes(row).filter((b) => b.bottom - b.top < 80);
       // The row's right edge counts as an end, so a title with nothing to its right still gets bells.
@@ -256,7 +272,7 @@ export const TopScene = ({ variant, routeKey }: { variant: "home" | "page"; rout
  *
  * Soft, bumpy snow with a few short, thin icicles on a card's top edge, from the middle
  * to the right corner (or, with side "left", from the left corner to the middle, as on
- * buttons). Put it inside the card (the card needs `relative`). It measures where the
+ * buttons). Put it inside the card (the card needs `relative` or `xm-host`). It measures where the
  * first text, icon or button starts in that half of the card and stops 3px above it;
  * on a card whose text is close to the top, the snow mostly rises above the card and
  * has no icicles.
@@ -339,7 +355,7 @@ export const GoldBorder = ({ inset = 7, radius = 22 }: { inset?: number; radius?
  * A small pale snowflake or holly sprig at a random spot in the free space of a row
  * (between the name and the amount), on about `density` of the rows. Random per row
  * but stable (seeded by the row's id). Rows with a small gap get none. Put it inside
- * the row (the row needs `relative`).
+ * the row (the row needs `relative` or `xm-host`).
  *
  * @param {string} seed - The row's id.
  * @param {number} density - Share of rows that get a decoration (0 to 1).
@@ -360,8 +376,10 @@ export const RowDeco = ({ seed, density = 0.5, kind = "mixed" }: { seed: string;
         el.innerHTML = "";
         return;
       }
-      const rh = row.getBoundingClientRect().height;
-      const gap = largestGap(contentBoxes(row), 4, rh - 4);
+      const rr = row.getBoundingClientRect();
+      const rh = rr.height;
+      // The row's right edge ends the free space too (rows whose text is all on the left).
+      const gap = largestGap([...contentBoxes(row), { left: rr.width, top: 0, right: rr.width + 1, bottom: rh }], 4, rh - 4);
       const space = gap ? gap.b - gap.a - 32 : 0;
       const pick = r();
       const sizeW = kind === "bells" ? 34 : pick < 0.3 ? 34 * (0.95 + r() * 0.3) : 13 + r() * 9;
@@ -463,7 +481,7 @@ export const Garland = ({ fixed = false }: { fixed?: boolean }) => {
  * middle of the top edge to the right edge with two gold jingle bells (above the chart,
  * right of the title), and a snow scene with snowy fir trees along the bottom (the card
  * gets extra room so nothing covers the legend or the total). The lights twinkle slowly
- * while animations may run. Put it at the end of the card (the card needs `relative`).
+ * while animations may run. Put it at the end of the card (the card needs `relative` or `xm-host`).
  */
 export const CategoryDeco = () => {
   const christmas = useChristmas();
@@ -557,7 +575,7 @@ export const SnowHills = () => {
  * SantaHat
  *
  * A small Santa hat, tilted, on the top-left of a round photo or icon. Put it inside
- * the photo's box (the box needs `relative`).
+ * the photo's box (the box needs `relative` or `xm-host`).
  *
  * @param {string} className - Size and place, e.g. "-left-3 -top-5 w-[46px]".
  */
@@ -580,7 +598,7 @@ export const SantaHat = ({ className = "-left-3 -top-5 w-[46px]" }: { className?
  *
  * The small scene at the top of a panel or box: pine branches at the right, berries,
  * two baubles and small gold bells, between the title and the close button. Put it at
- * the top of the panel (the panel needs `relative`); the panel's content must sit above it.
+ * the top of the panel (the panel needs `relative` or `xm-host`); the panel's content must sit above it.
  */
 export const PanelScene = () => {
   if (!useChristmas()) return null;
@@ -602,7 +620,7 @@ export const PanelScene = () => {
  * FreeFlakes
  *
  * Small snowflakes (7–14px) scattered only in free space of a panel or page: never on
- * text, buttons, fields or cards. Put it inside the area (the area needs `relative`).
+ * text, buttons, fields or cards. Put it inside the area (the area needs `relative` or `xm-host`).
  *
  * @param {number} count - How many flakes at most.
  * @param {number} seed - Changes where they go.

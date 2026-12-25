@@ -8,6 +8,7 @@ import MaskedAmount from "@/components/MaskedAmount";
 import { currencyCode, formatMoney } from "@/utils/money";
 import { formatDay } from "@/utils/period";
 import { groupTitles, titleKey } from "@/utils/titles";
+import { GoldBorder, RowDeco, SnowCap, SnowHills } from "@/components/theme/Christmas";
 import {
   BackButton,
   CurrencyTabs,
@@ -58,7 +59,7 @@ const TitlePage = () => {
         <div className="flex items-center gap-3">
           <CategoryIcon category={category} size={48} />
           <div className="flex min-w-0 flex-col">
-            <h1 className="truncate text-[26px] font-bold leading-tight tracking-[-0.5px] md:text-[32px]">{name}</h1>
+            <h1 className="truncate text-[26px] font-bold leading-tight tracking-[-0.5px] text-title md:text-[32px]">{name}</h1>
             <span className="truncate text-[15px] text-muted-foreground">{category}</span>
           </div>
         </div>
@@ -80,7 +81,9 @@ const TitlePage = () => {
           </p>
         ) : (
           <>
-            <section className="flex flex-col gap-1 rounded-[26px] bg-card px-5 py-4 md:rounded-[32px] md:px-7 md:py-5">
+            <section data-xm-money className="xm-host flex flex-col gap-1 rounded-[26px] bg-card px-5 py-4 md:rounded-[32px] md:px-7 md:py-5">
+              <GoldBorder inset={6} radius={20} />
+              <SnowCap seed={11} />
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[15px] text-muted-foreground">Total spent</span>
                 <CurrencyTabs list={currencies} value={chosen} onChange={(c) => change({ cur: c })} />
@@ -101,7 +104,8 @@ const TitlePage = () => {
               </div>
             </section>
 
-            <section className="rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-4">
+            <section className="xm-host rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-4">
+              <SnowCap seed={23} />
               {groups.map((g) => (
                 <div key={g.date}>
                   <h3 className="pb-1 pt-3 text-[15px] font-bold md:text-base">{formatDay(g.date, "medium")}</h3>
@@ -113,8 +117,9 @@ const TitlePage = () => {
                         type="button"
                         onClick={() => openEditExpense(e)}
                         aria-label={`Edit ${e.name}`}
-                        className={`flex min-h-[60px] w-full items-center gap-3 border-t border-border py-2 text-left ${off ? "opacity-45" : ""}`}
+                        className={`xm-host flex min-h-[60px] w-full items-center gap-3 border-t border-border py-2 text-left ${off ? "opacity-45" : ""}`}
                       >
+                        <RowDeco seed={e.id} />
                         <CategoryIcon category={e.category} size={36} />
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-[15px] font-bold">{e.name}</span>
@@ -128,6 +133,7 @@ const TitlePage = () => {
                 </div>
               ))}
             </section>
+            <SnowHills />
           </>
         )}
       </div>

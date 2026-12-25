@@ -34,6 +34,9 @@ import {
 } from "@/utils/money";
 import Tip from "@/components/Tip";
 import { CategoryFilterButton, CategoryFilterPanel } from "@/pages/Compare/CategoryFilter";
+import { Garland, RowDeco, SnowCap } from "@/components/theme/Christmas";
+import { useAppearance } from "@/context/AppearanceContext";
+import { useTheme } from "@/context/ThemeContext";
 
 /** Most months the user can compare at once. */
 const MAX_MONTHS = 12;
@@ -41,11 +44,20 @@ const MAX_MONTHS = 12;
 /** Above this many months, web shows category cards instead of the table (columns get too narrow). */
 const TABLE_MAX_MONTHS = 6;
 
-/** Colors for earlier months, oldest first; the latest month is always blue. */
+/** Colors for earlier months, newest first; the latest month is always the theme's main color. */
 const MONTH_COLORS = [
   "#c9a400", "#7a00d9", "#0f7a3d", "#e0457b", "#0891b2", "#ea580c",
   "#4f46e5", "#65a30d", "#be185d", "#0d9488", "#a16207",
 ];
+/**
+ * Christmas month colors for earlier months, newest first (the latest month is burgundy,
+ * or bright burgundy in dark): gold, pine, icy blue, rose carry the Christmas look; the
+ * rest stay distinct but muted. See themes.md, "Christmas Compare".
+ */
+const MONTH_COLORS_CHRISTMAS = {
+  light: ["#c9a227", "#2f6b3f", "#5f7f9e", "#d26a7e", "#b8692a", "#7d3f8f", "#7f8f2f", "#7a5440", "#2f7f78", "#a8385a", "#8b9099"],
+  dark: ["#d9b54a", "#4f9a62", "#8aa6c4", "#e48a9b", "#d08548", "#a66bb8", "#a3b24f", "#a07a62", "#4fa69e", "#cf5f80", "#a9aeb7"],
+};
 
 interface ExpenseRecord {
   amount: number | string;
@@ -163,16 +175,17 @@ function subtractTotals(a: CurrencyTotals, b: CurrencyTotals): CurrencyTotals {
 /**
  * monthColor
  *
- * Color dot / bar for a month column: the latest month is blue, earlier ones
- * take the other colors in order.
+ * Color dot / bar for a month column: the latest month takes the theme's main color
+ * (--month-newest: blue in the Color theme), earlier ones take the other colors in order.
  *
  * @param {number} index - Column index (0 = oldest).
  * @param {number} count - Number of columns.
+ * @param {string[]} older - Colors for the earlier months, newest first (per theme).
  * @returns {string} A CSS color.
  */
-function monthColor(index: number, count: number): string {
-  if (index === count - 1) return "var(--link)";
-  return MONTH_COLORS[(count - 1 - index - 1) % MONTH_COLORS.length];
+function monthColor(index: number, count: number, older: string[] = MONTH_COLORS): string {
+  if (index === count - 1) return "var(--month-newest)";
+  return older[(count - 1 - index - 1) % older.length];
 }
 
 /**
@@ -248,7 +261,7 @@ const CurrencySwitch = ({
         disabled={!used.includes(c)}
         aria-label={currencyName(c)}
         className={`h-[42px] min-w-[56px] rounded-[12px] px-3 text-[17px] font-bold transition-colors disabled:opacity-35 ${
-          value === c ? "bg-inverse text-inverse-foreground" : "text-foreground"
+          value === c ? "bg-selected text-selected-foreground" : "text-foreground"
         }`}
       >
         {currencySymbol(c)}
@@ -277,6 +290,9 @@ const CurrencySwitch = ({
  * @returns {JSX.Element} The compare page.
  */
 const Compare = () => {
+  const christmas = useAppearance().active === "christmas";
+  const { theme: mode } = useTheme();
+  const olderColors = christmas ? MONTH_COLORS_CHRISTMAS[mode] : MONTH_COLORS;
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
 
   const [months, setMonths] = useState<string[]>(buildDefaultMonths);
@@ -409,7 +425,7 @@ const Compare = () => {
           key={m}
           className="flex h-[46px] flex-none items-center gap-2 whitespace-nowrap rounded-full bg-card pl-4 pr-2 text-base font-semibold"
         >
-          <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length) }} />
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length, olderColors) }} />
           {formatMonth(m, "short")}
           <button
             type="button"
@@ -447,7 +463,8 @@ const Compare = () => {
   );
 
   const summary = (
-    <section className="rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
+    <section className="xm-host rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
+      <SnowCap seed={11} />
       <h2 className="sr-only">Totals per month, total of all months, and monthly average</h2>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center">
         <span />
@@ -460,8 +477,8 @@ const Compare = () => {
           const left = lefts[i][cur] ?? 0;
           return (
             <div key={m} className="contents">
-              <span className={`flex min-h-[56px] items-center gap-2 border-t border-border text-[15px] font-bold md:text-base ${latest ? "text-link" : ""}`}>
-                <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: monthColor(i, months.length) }} />
+              <span className={`flex min-h-[56px] items-center gap-2 border-t border-border text-[15px] font-bold md:text-base ${latest ? "text-month-newest" : ""}`}>
+                <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: monthColor(i, months.length, olderColors) }} />
                 <span className="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-1.5">
                   <Tip label={`Open ${formatMonth(m)} on Home`}>
                     <Link
@@ -529,8 +546,9 @@ const Compare = () => {
         )}
         {savedPct !== null && (
           <>
-            <span className="col-span-3 flex min-h-[52px] items-center border-t border-border text-[15px] font-semibold md:text-base">
+            <span className="xm-host col-span-3 flex min-h-[52px] items-center border-t border-border text-[15px] font-semibold md:text-base">
               Saved of income{months.length > 1 ? " (total)" : ""}
+              <RowDeco seed="saved" kind="bells" />
             </span>
             <span
               className={`flex min-h-[52px] items-center justify-end border-t border-border pl-3 text-[15px] font-bold md:pl-10 md:text-lg ${savedPct < 0 ? "text-warn" : "text-good"}`}
@@ -603,9 +621,11 @@ const Compare = () => {
   const categoryCardsPhone = (
     <section className={`flex flex-col gap-3 ${useTable ? "md:hidden" : "md:grid md:grid-cols-2 md:gap-4 xl:grid-cols-3"}`}>
       <div className="px-1 md:col-span-full">{categoryTitle("cards")}</div>
-      {shownRows.map((row) => (
-        <article key={row.cat} className="rounded-[24px] bg-card px-4 py-3.5 md:rounded-[28px] md:px-5 md:py-4">
-          <div className="mb-2 flex items-center gap-2.5">
+      {shownRows.map((row, r) => (
+        <article key={row.cat} className="xm-host rounded-[24px] bg-card px-4 py-3.5 md:rounded-[28px] md:px-5 md:py-4">
+          {r === 0 && <SnowCap seed={23} />}
+          <div className="xm-host mb-2 flex items-center gap-2.5">
+            <RowDeco seed={`cmp-${row.cat}`} />
             <CategoryIcon category={row.cat} size={34} />
             <h3 className="min-w-0 flex-1 truncate text-base font-bold">{row.cat}</h3>
             {months.length > 1 && (
@@ -618,11 +638,11 @@ const Compare = () => {
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5">
             {row.values.map((v, i) => (
               <div key={months[i]} className="contents">
-                <span className={`w-[44px] text-[13px] font-semibold ${i === months.length - 1 ? "text-link" : "text-muted-foreground"} ${oneYear ? "" : "w-[68px]"}`}>
+                <span className={`w-[44px] text-[13px] font-semibold ${i === months.length - 1 ? "text-month-newest" : "text-muted-foreground"} ${oneYear ? "" : "w-[68px]"}`}>
                   {label(months[i])}
                 </span>
                 <div className="h-2.5 rounded-full bg-panel">
-                  <div className="h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length) }} />
+                  <div className="h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length, olderColors) }} />
                 </div>
                 <span className="flex min-w-[96px] items-baseline justify-end gap-1.5 text-[15px] font-bold">
                   {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} className="text-[11px]" />}
@@ -631,6 +651,7 @@ const Compare = () => {
               </div>
             ))}
           </div>
+          {r === shownRows.length - 1 && <Garland />}
         </article>
       ))}
     </section>
@@ -642,7 +663,8 @@ const Compare = () => {
   // sticks at -32px and has 32px of card-colored padding on top that fills that gap
   // (the matching -32px margin keeps it in the same place when not stuck).
   const categoryTableWeb = (
-    <section className="hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
+    <section className="xm-host hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
+      <SnowCap seed={23} />
       {/* Drawn above the header's top padding, which reaches up behind the title. */}
       <div className="relative z-20">{categoryTitle("table")}</div>
       <div
@@ -655,9 +677,9 @@ const Compare = () => {
         {months.map((m, i) => (
           <span
             key={m}
-            className={`sticky -top-8 z-10 -mt-8 flex h-[80px] items-center justify-end gap-2 border-b border-border bg-card pl-4 pt-8 text-[15px] font-bold ${i === months.length - 1 ? "text-link" : ""}`}
+            className={`sticky -top-8 z-10 -mt-8 flex h-[80px] items-center justify-end gap-2 border-b border-border bg-card pl-4 pt-8 text-[15px] font-bold ${i === months.length - 1 ? "text-month-newest" : ""}`}
           >
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length) }} />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length, olderColors) }} />
             {formatMonth(m, "short")}
           </span>
         ))}
@@ -679,7 +701,7 @@ const Compare = () => {
                   <Money value={v} currency={cur} className="text-[15px] font-bold" />
                 </div>
                 <div className="h-2 rounded-full bg-panel">
-                  <div className="ml-auto h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length) }} />
+                  <div className="ml-auto h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length, olderColors) }} />
                 </div>
               </div>
             ))}
@@ -691,6 +713,7 @@ const Compare = () => {
           </div>
         ))}
       </div>
+      {shownRows.length > 0 && <Garland />}
     </section>
   );
 

@@ -66,6 +66,8 @@
   --color-over-pill-foreground: var(--over-pill-foreground);
   --color-toast-action: var(--toast-action);
   --color-avatar-card: var(--avatar-card);
+  --color-month-newest: var(--month-newest);
+  --color-income-card-foreground: var(--income-card-foreground);
 }
 
 :root {
@@ -109,6 +111,9 @@
   --ring-over: #ff7a9c;
   --toast-action: #8c9bff;
   --avatar-card: var(--avatar);
+  --month-newest: var(--link);
+  --income-card: var(--inverse);
+  --income-card-foreground: var(--inverse-foreground);
   --donut-1: var(--chart-violet);
   --donut-2: var(--link);
   --donut-3: #c9a400;
@@ -245,6 +250,8 @@
   --ring: #8e1b2c;
   --primary: #8e1b2c;
   --chart-violet: #8e1b2c;
+  --income-card: var(--money-gradient);
+  --income-card-foreground: #ffffff;
   /* Decoration colors */
   --xm-snow-a: #ffffff;
   --xm-snow-b: #f7fafc;
@@ -297,6 +304,7 @@
   --ring: #b8243a;
   --primary: #b8243a;
   --chart-violet: #e0566b;
+  --month-newest: #e0566b;
   --xm-snow-a: #f4f6f9;
   --xm-snow-b: #e6ecf2;
   --xm-snow-c: #c4d0dc;
@@ -324,6 +332,22 @@
   --panel: var(--xm-panel-soft);
   --soft: var(--xm-panel-soft);
   background: var(--xm-sheet);
+}
+/* Elements that hold decoration (snow, garland …) are positioned only in themes that
+   draw it, so Color · Blue renders exactly as before. */
+[data-theme="christmas"] .xm-host {
+  position: relative;
+}
+/* "Total spent" cards (Category and Title pages): the burgundy money card with white text;
+   the selected currency button turns white with a burgundy letter. */
+[data-theme="christmas"] [data-xm-money] {
+  background: var(--money-gradient);
+  color: #ffffff;
+  --foreground: #ffffff;
+  --muted-foreground: rgb(255 255 255 / 0.82);
+  --panel: rgb(255 255 255 / 0.18);
+  --selected: #ffffff;
+  --selected-foreground: #8e1b2c;
 }
 /* The month button at the top of Home: solid (white; dark: wine). */
 [data-theme="christmas"] [data-period-button] {
@@ -370,6 +394,10 @@ html[data-motion="on"] .xm-bulb {
 /* Money card gradient and the cards stacked behind it */
 @utility bg-money {
   background: var(--money-gradient);
+}
+/* Income page top card: black in the Color theme, the money gradient in festival themes */
+@utility bg-income-card {
+  background: var(--income-card);
 }
 @utility bg-money-behind-1 {
   background: var(--money-behind-1);

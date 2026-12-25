@@ -125,7 +125,7 @@ const PhoneBottomBar = () => {
         <button
           type="button"
           onClick={openAddIncome}
-          className="relative h-[60px] rounded-[22px] bg-selected text-lg font-bold text-selected-foreground"
+          className="xm-host h-[60px] rounded-[22px] bg-selected text-lg font-bold text-selected-foreground"
         >
           <SnowCap side="left" rise={0.7} seed={5} />
           Add income

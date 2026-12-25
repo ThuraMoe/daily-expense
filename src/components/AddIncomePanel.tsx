@@ -243,7 +243,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
                 aria-checked={source === s}
                 onClick={() => setSource(s)}
                 className={`h-9 rounded-full px-3.5 text-sm font-semibold ${
-                  source === s ? "bg-inverse text-inverse-foreground" : "bg-panel text-foreground"
+                  source === s ? "bg-selected text-selected-foreground" : "bg-panel text-foreground"
                 }`}
               >
                 {s}
@@ -272,7 +272,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="h-[58px] rounded-[20px] bg-inverse text-lg font-bold text-inverse-foreground disabled:opacity-60 md:h-[54px] md:rounded-[18px] md:text-[17px]"
+            className="h-[58px] rounded-[20px] bg-selected text-lg font-bold text-selected-foreground disabled:opacity-60 md:h-[54px] md:rounded-[18px] md:text-[17px]"
           >
             {saving ? "Saving…" : isEdit ? "Save changes" : (
               <>

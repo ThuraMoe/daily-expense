@@ -90,10 +90,10 @@ function currentMonth(): string {
 /**
  * Card
  *
- * White rounded card used on the dashboard (`relative`, so theme decoration can sit in it).
+ * White rounded card used on the dashboard (`xm-host`: theme decoration can sit in it).
  */
 const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <section className={`relative rounded-[28px] bg-card md:rounded-[32px] ${className}`}>{children}</section>
+  <section className={`xm-host rounded-[28px] bg-card md:rounded-[32px] ${className}`}>{children}</section>
 );
 
 /**
@@ -513,7 +513,7 @@ const Dashboard = () => {
   const stats = (
     <div className={`grid grid-cols-3 gap-2.5 ${isCurrentMonth ? "md:hidden" : "md:gap-3"}`}>
       {statTiles.map((s) => (
-        <div key={s.label} className="relative flex min-w-0 flex-col rounded-[18px] bg-card px-3.5 py-3 md:rounded-[22px] md:px-5 md:py-4">
+        <div key={s.label} className="xm-host flex min-w-0 flex-col rounded-[18px] bg-card px-3.5 py-3 md:rounded-[22px] md:px-5 md:py-4">
           <span className="text-xs text-muted-foreground md:text-sm">{s.label}</span>
           <span className={`truncate text-lg font-bold md:text-[22px] ${s.tone ?? ""}`}>{s.value}</span>
           {s.sub && <span className="text-xs font-semibold text-muted-foreground md:text-[13px]">{s.sub}</span>}

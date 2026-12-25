@@ -220,7 +220,7 @@ const MonthRangePicker = ({
                 onClick={() => onReplace([m])}
                 className={`h-11 rounded-[14px] text-[15px] font-semibold transition-colors ${
                   on
-                    ? "bg-inverse text-inverse-foreground"
+                    ? "bg-selected text-selected-foreground"
                     : `text-foreground hover:bg-panel ${isCurrent ? "border-[1.5px] border-foreground" : ""}`
                 }`}
               >
@@ -348,7 +348,7 @@ const MonthRangePicker = ({
                 <button
                   type="button"
                   onClick={() => onReplace(range)}
-                  className="h-11 flex-1 rounded-[14px] bg-inverse text-[15px] font-bold text-inverse-foreground"
+                  className="h-11 flex-1 rounded-[14px] bg-selected text-[15px] font-bold text-selected-foreground"
                 >
                   Show only these
                 </button>
