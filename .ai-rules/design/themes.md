@@ -165,7 +165,7 @@ The phone status-bar color follows the theme.
   `#2a1b1f`. Category card snow: fade to `#2c252b`, back drift `#4a434b`, front drift `#d6dbe2`,
   snow shade `#9aa5b1`; light wire `#7a6652`. "Left" amount stays burgundy on the white box.
 
-### Christmas History (light), approved
+### Christmas History (light and dark), approved
 
 - Top: cream scene, pine branches in both corners with berries, a small red bow on the top-left
   branch, and **classic gold bells with a red bow and holly** hanging between the title and the
@@ -181,6 +181,11 @@ The phone status-bar color follows the theme.
   bottom of the last list card.
 - Files: `christmas/history.png`, `history-middle.png`, `history-end.png`,
   `history-overview.png`, script `mockup-history.cjs`.
+- **Dark, approved:** same decoration on the dark wine background (`#24100f → #120a0c`), cards
+  `#1f1416`, title cream `#f7e9d6`. Selected "Month" tab and "All" chip burgundy `#b8243a` with
+  white text and a white dot (the app's default makes them white in dark). Nav and links gold
+  `#e8c170`. Snowflakes lighter `#9fb3c8`. Files: `history-dark.png`, `history-dark-middle.png`,
+  `history-dark-end.png`, `history-dark-overview.png`, script `mockup-history-dark.cjs`.
 
 ## Pages per theme (owner request)
 
@@ -193,7 +198,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light) |
+| Christmas | home (light, dark), history (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
