@@ -1,6 +1,13 @@
 // In-memory fake of firebase/database for local testing.
 type Listener = { path: string; q: any; cb: (s: any) => void };
 const W = window as any;
+/**
+ * The seeded look: Color · Blue with seasonal themes off, so the other test scripts keep
+ * testing the normal look even though the fixed date (22 Dec) is in the Christmas window.
+ * theme.cjs turns seasonal on or picks Christmas itself.
+ */
+const SEED_APPEARANCE = { theme: "color", color: "blue", seasonal: false, animations: true };
+
 function seed() {
   const de: any = {};
   let n = 0;
@@ -46,10 +53,16 @@ function seed() {
     inc[m] = { [id()]: { amount: 1800 - b * 100, currency: "$", source: "Salary", date: `${m}-01`, note: "" },
                [id()]: { amount: 120000, currency: "Ks", source: "Freelance", date: `${m}-05`, note: "" } };
   }
-  return { expenses: { users: { test: { "daily-expenses": de, income: inc, preferences: { maskAmounts: false } } } } };
+  return { expenses: { users: { test: { "daily-expenses": de, income: inc, preferences: { maskAmounts: false, appearance: SEED_APPEARANCE } } } } };
 }
 const DB: any = W.__emptyDb ? { expenses: { users: { test: {} } } } : seed();
 W.__DB = DB;
+// Same device as last time: the saved look is in the browser too, so the app starts in it
+// (Color · Blue) instead of the Christmas default before the fake Firebase answers.
+// theme.cjs sets window.__freshDevice to start with nothing saved.
+if (!W.__emptyDb && !W.__freshDevice && !localStorage.getItem("appearance")) {
+  localStorage.setItem("appearance", JSON.stringify(SEED_APPEARANCE));
+}
 const listeners: Listener[] = [];
 let pushN = 0;
 const parts = (p: string) => p.split("/").filter(Boolean);

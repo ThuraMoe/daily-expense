@@ -111,7 +111,7 @@ export function parseAppearance(raw: unknown): Appearance {
 /* ── Seasonal dates ── */
 
 /** A festival: its main days (first and last, "MM-DD") for a year. */
-interface Festival {
+export interface Festival {
   id: ThemeId;
   /** Main days of the festival in that year, as [first, last] "MM-DD". */
   days: (year: number) => [string, string];
@@ -136,7 +136,7 @@ export const THINGYAN_DAYS: Record<number, [string, string]> = {
 };
 
 /** The four festival themes and their main days. */
-const FESTIVALS: Festival[] = [
+export const FESTIVALS: Festival[] = [
   { id: "christmas", days: () => ["12-25", "12-25"] },
   { id: "newyear", days: () => ["01-01", "01-01"] },
   { id: "valentine", days: () => ["02-14", "02-14"] },
@@ -185,13 +185,14 @@ function dateOf(n: number): string {
  * Example: Christmas until 28 Dec, New Year from 29 Dec.
  *
  * @param {string} date - The day, "YYYY-MM-DD".
+ * @param {Festival[]} festivals - The festivals to choose from (the app's list; tests pass their own).
  * @returns {ThemeId | null} The festival theme, or null on an ordinary day.
  */
-export function festivalOn(date: string): ThemeId | null {
+export function festivalOn(date: string, festivals: Festival[] = FESTIVALS): ThemeId | null {
   const today = dayNumber(date);
   const year = Number(date.slice(0, 4));
   let best: { id: ThemeId; distance: number; upcoming: boolean } | null = null;
-  for (const f of FESTIVALS) {
+  for (const f of festivals) {
     // A window can start in the year before (New Year) or end in the next one.
     for (const y of [year - 1, year, year + 1]) {
       const [first, last] = f.days(y).map((md) => dayNumber(`${y}-${md}`));

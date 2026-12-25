@@ -238,6 +238,22 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 ---
 
+## Themes & Color: how it is built (TASK-034, 2026-12-25)
+
+**Decision:**
+- Themes are CSS variables on `<html>`: `data-theme` (`color`, `christmas`) and `data-color` (`blue`), next to the `.dark` class. Color · Blue uses the old values, so it looks exactly as before. New tokens (`selected`, `title`, `subtitle`, `bar`, `money-left`, `over-pill`, `donut-1..4`, `month-newest`, `income-card`, `toast-action`, …) default to today's colors.
+- The look is saved in Firebase `preferences/appearance` = `{ theme, color, seasonal, animations }` and in the browser. A small script in `index.html` sets the theme before the app loads, so there is no flash of blue. It uses the shown theme's dates saved by the app (`appearance-active`); after a festival starts or ends while the app was closed, or on a new device, the first open can show the user's own theme for a moment before the app corrects it.
+- New users: Color · Blue with Seasonal themes **on** and Animations on, so in 15–28 Dec Christmas shows by itself.
+- Seasonal rule, one tested function (`festivalOn` in `src/theme/appearance.ts`): a festival shows from 10 days before its first main day to 3 days after its last; when windows overlap the closer main day wins, on a tie the upcoming one. A festival not built yet (New Year, Valentine, Thingyan) still wins its days, so the user's own theme shows then (for example Color on 29 Dec), not Christmas. Thingyan days per year are a table (13–17 Apr for now; check each year).
+- Picking a theme by hand while a festival is on by the seasonal rule turns Seasonal themes off (with an Undo message); otherwise the festival would keep replacing the choice.
+- Decoration is drawn by components in `src/components/theme/` that render nothing outside Christmas. They measure text and buttons and keep out of them, and never take clicks. Elements that hold decoration use the `xm-host` class, which is `position: relative` only in Christmas.
+- Falling snow runs only with Animations on and no "reduce motion" in the system (`data-motion` on `<html>`); the still decoration stays.
+- The test fake data saves Color · Blue with Seasonal off, so the other test scripts keep testing the normal look on 22 Dec; `theme.cjs` tests the themes.
+
+**Why:** The owner asked for themes that change colors and add decoration only, with Color · Blue exactly as today, no flash at start, and the seasonal switch in one pure function.
+
+---
+
 ---
 
 > Warning: If you think a decision here should be changed, say so and explain why - do not silently reverse it.

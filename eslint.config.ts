@@ -4,7 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist', 'tests'] },
+  // .ai-rules holds design mockup scripts, not app code.
+  { ignores: ['dist', 'tests', '.ai-rules'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
