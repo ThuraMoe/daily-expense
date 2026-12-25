@@ -187,6 +187,24 @@ The phone status-bar color follows the theme.
   `#e8c170`. Snowflakes lighter `#9fb3c8`. Files: `history-dark.png`, `history-dark-middle.png`,
   `history-dark-end.png`, `history-dark-overview.png`, script `mockup-history-dark.cjs`.
 
+### Christmas Compare (light), approved
+
+- Top: cream scene, pine branches in both corners, small red bow top-left, a gold and a red
+  bauble in the gap between the title and the buttons.
+- Selected currency button: burgundy. Newest month (bars, dot, label): burgundy.
+- **Month colors when many months are chosen** (Compare allows up to 12). Today the app uses a
+  fixed list `MONTH_COLORS` in `src/pages/Compare/index.tsx` for older months; each theme needs
+  its own list. Christmas, newest first: burgundy `#8e1b2c` (newest), gold `#c9a227`, pine
+  `#2f6b3f`, icy blue `#5f7f9e`, rose `#d26a7e`, copper `#b8692a`, plum `#7d3f8f`, olive
+  `#7f8f2f`, cocoa `#7a5440`, dark teal `#2f7f78`, dark rose `#a8385a`, silver `#8b9099`.
+  The first five carry the Christmas look; the rest stay distinct but muted.
+- Totals table: small gold bells with a red bow and holly in the gap between "Saved of income
+  (total)" and the percent (measured, never over numbers).
+- Category cards: random snowflakes and holly sprigs in some cards, in the gap between the
+  name and the "Total". A pine garland at the bottom of the last card.
+- Files: `compare.png` (5 months), `compare-middle.png`, `compare-end.png`,
+  `compare-overview.png`, `compare-2-months.png`, script `mockup-compare.cjs`.
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -198,7 +216,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light) |
 
 ## Build order (after the owner approves the mockups)
 
