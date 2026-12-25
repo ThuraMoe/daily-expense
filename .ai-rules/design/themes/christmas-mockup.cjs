@@ -1,4 +1,4 @@
-// Christmas theme mockup: draws the theme over the real Home on the test server and saves xmas5-1.png / xmas5-2.png.
+// Christmas theme mockup: draws the theme over the real Home on the test server and saves xmas6-1.png / xmas6-2.png.
 // Needs: npm run test:server (port 5199), Playwright, and the Fluent Emoji icon set:
 //   npm pack @iconify-json/fluent-emoji-flat && tar xzf iconify-json-fluent-emoji-flat-*.tgz
 //   FLUENT_ICONS=$PWD/package/icons.json node .ai-rules/design/themes/christmas-mockup.cjs
@@ -73,14 +73,30 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
         <path d="M0 ${H-18} Q${w*0.22} ${H-32} ${w*0.48} ${H-18} T${w} ${H-22}" fill="none" stroke="#d3dee8" stroke-width="1.2"/></svg>`;
       catCard.style.position = 'relative'; catCard.style.overflow = 'hidden'; catCard.style.paddingBottom = (parseFloat(getComputedStyle(catCard).paddingBottom) + 86) + 'px';
       catCard.insertAdjacentHTML('beforeend', svg); }
+    if (catCard) { const w = Math.round(catCard.getBoundingClientRect().width);
+      const wireP = (t) => { const x0 = w*0.46, x1 = w + 4; const x = x0 + (x1 - x0)*t; const y = 2 + 34*Math.sin(Math.PI*t*0.92) + 14*t; return [x, y]; };
+      let wire = 'M'; for (let i = 0; i <= 40; i++) { const [x, y] = wireP(i/40); wire += `${x.toFixed(1)} ${y.toFixed(1)} `; }
+      const cols = ['#ff4d5e','#ffd166','#ffe39a','#ff4d5e','#ffd166','#ffe39a','#ff4d5e','#ffd166','#ffe39a'];
+      let bulbs = ''; for (let i = 0; i < 9; i++) { const t = 0.06 + i*0.105; const [x, y] = wireP(t); const c = cols[i]; const rot = (i % 2 ? 14 : -14);
+        bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"><circle cx="0" cy="9" r="9" fill="${c}" opacity=".28"/><rect x="-2.2" y="0" width="4.4" height="4" rx="1" fill="#3b3b3b"/><ellipse cx="0" cy="9" rx="3.6" ry="5.4" fill="${c}"/><ellipse cx="-1.2" cy="7.4" rx="1" ry="1.8" fill="#fff" opacity=".7"/></g>`; }
+      const bell = (x, y, r, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><circle r="${r}" fill="url(#jgold)" stroke="#8a6420" stroke-width=".6"/><path d="M${-r} ${-r*0.05} Q0 ${r*0.28} ${r} ${-r*0.05}" stroke="#a87c2a" stroke-width="1.2" fill="none"/><path d="M${-r} ${-r*0.12} Q0 ${r*0.2} ${r} ${-r*0.12}" stroke="#fff0b8" stroke-width=".8" fill="none" opacity=".8"/><line x1="${-r*0.42}" y1="${r*0.55}" x2="${r*0.42}" y2="${r*0.55}" stroke="#4a320b" stroke-width="${r*0.14}" stroke-linecap="round"/><circle cx="${-r*0.45}" cy="${r*0.55}" r="${r*0.16}" fill="#4a320b"/><circle cx="${r*0.45}" cy="${r*0.55}" r="${r*0.16}" fill="#4a320b"/><ellipse cx="${-r*0.38}" cy="${-r*0.45}" rx="${r*0.3}" ry="${r*0.18}" fill="#fff" opacity=".65"/><rect x="${-r*0.22}" y="${-r-3}" width="${r*0.44}" height="5" rx="2" fill="#b8913c"/></g>`;
+      const leaf = (x, y, rot) => `<path transform="translate(${x} ${y}) rotate(${rot})" d="M0 0 q6 -6 4 -12 q5 1 6 -4 q4 3 8 0 q-1 5 4 7 q-5 3 -3 9 q-6 -2 -9 3 q-3 -5 -10 1Z" fill="#245a31" stroke="#173d22" stroke-width=".6"/>`;
+      const deco = `<svg width="${w}" height="96" viewBox="0 0 ${w} 96" style="position:absolute;left:0;top:0;pointer-events:none;display:block;z-index:2"><defs><radialGradient id="jgold" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#dcb24f"/><stop offset="1" stop-color="#8a6420"/></radialGradient></defs>
+        <path d="${wire}" stroke="#2f3a2f" stroke-width="1.3" fill="none"/>${bulbs}
+        <line x1="${w-46}" y1="0" x2="${w-46}" y2="28" stroke="#8e1b2c" stroke-width="2"/>
+        ${leaf(w-66, 34, -20)}${leaf(w-30, 30, 200)}
+        ${bell(w-58, 50, 12, -18)}${bell(w-34, 52, 12, 16)}
+        <path d="M${w-46} 31 l-7 15 l3 -1 l1 3 Z M${w-46} 31 l7 15 l-3 -1 l-1 3 Z" fill="#a30d25"/><ellipse cx="${w-54}" cy="27" rx="9" ry="5.5" transform="rotate(-20 ${w-54} 27)" fill="#c8102e" stroke="#8e0c20" stroke-width=".8"/><ellipse cx="${w-38}" cy="27" rx="9" ry="5.5" transform="rotate(20 ${w-38} 27)" fill="#c8102e" stroke="#8e0c20" stroke-width=".8"/><circle cx="${w-46}" cy="30" r="3.6" fill="#a30d25"/>
+        <circle cx="${w-48}" cy="38" r="2.6" fill="#d4142e"/><circle cx="${w-43}" cy="39" r="2.6" fill="#b8102a"/></svg>`;
+      catCard.insertAdjacentHTML('beforeend', deco); }
         const sub = h.nextElementSibling; if (sub) { sub.style.color = '#6b4a3a'; }
     for (const e of document.querySelectorAll('main *')) { const cs = getComputedStyle(e);
       if (/rgb\((27, 43, 255|20, 38, 245|43, 98, 255)\)/.test(cs.color)) e.style.color = '#8e1b2c';
       if (/rgba?\((27, 43, 255|20, 38, 245|43, 98, 255)/.test(cs.boxShadow)) e.style.boxShadow = cs.boxShadow.replace(/rgba?\((27, 43, 255|20, 38, 245|43, 98, 255)/g, 'rgba(90, 15, 28'); }
   }, scene);
   await p.waitForTimeout(400);
-  await p.screenshot({ path: 'xmas5-1.png' });
+  await p.screenshot({ path: 'xmas6-1.png' });
   await p.evaluate(() => window.scrollTo(0, 560)); await p.waitForTimeout(300);
-  await p.screenshot({ path: 'xmas5-2.png' });
+  await p.screenshot({ path: 'xmas6-2.png' });
   await b.close();
 })();

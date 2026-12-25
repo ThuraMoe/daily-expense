@@ -116,7 +116,8 @@ The phone status-bar color follows the theme.
 - Scene: cream `#f6efe2 → #faf7f1`; pine branches (needles `#173d22`–`#3b7a45`) in the top-left
   and top-right corners, red berry clusters, hanging gold and burgundy baubles on thin gold
   strings at the right of the title, small gold sparkles. Title area stays clear.
-- Round 5 (current) = round 4 top part unchanged + snow scene in the By category card.
+- Round 5 = round 4 top part unchanged + snow scene in the By category card.
+- Round 6 (current) = round 5 + string lights and jingle bells in the By category card's top-right corner.
 - Title `#3a0f17`, subtitle `#6b4a3a`. Page `#faf7f1`. Month button solid white.
 - Money card burgundy `#b3243a → #8e1b2c → #5a0f1c`, cards behind `#6e1422`, `#470b15`, with a
   thin **gold inner border** (`rgba(233,200,128,.6)`). No icicles.
@@ -125,6 +126,11 @@ The phone status-bar color follows the theme.
   dark greens with white snow and pale blue shade on each layer) at the bottom-right and one
   small tree at the left, a few snowflakes. The card gets extra bottom space so nothing covers
   the legend or the total. Owner: "don't remove anything in the top part" (round 4 top kept).
+- **By category card, top-right corner** (owner request): a string of small lights sagging from
+  the middle of the top edge to the right edge (red `#ff4d5e`, gold `#ffd166`, warm `#ffe39a`
+  bulbs with a soft glow), and two gold jingle bells tied with a red bow and holly leaves in the
+  corner. Kept above the chart and right of the title; no taps. When built, the lights can
+  twinkle slowly (Animations setting).
 - Burgundy accent `#8e1b2c` (tint `#f8e9ea`): Add expense, nav, dots, links, avatar letter.
 - To fix in the build: over-limit ring and "over" pill should be gold on the burgundy card;
   chart has several reds (pick non-red colors in Christmas); Add expense shadow still purple;
