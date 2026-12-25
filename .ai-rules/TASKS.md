@@ -430,6 +430,16 @@ The AI must not reuse old code unless the human explicitly says so.
 
 ---
 
+### TASK-029 - History: tint the row being swiped (owner request, 2026-12-25)
+**Status:** `DONE` (merged into `main` on 2026-12-25)
+**Description:** On phone, the row that is being swiped, peeking or left open gets a light tint so it is clear which row moves.
+**Steps:**
+- [x] SwipeRow: the moving row strip gets a light-blue tint (`bg-highlight`), rounded corners and a faint ring; it fades back once closed
+- [x] Checked in light and dark, with hidden amounts and with a not-counted row
+- [ ] Owner checks on phone
+
+---
+
 > Warning: Do not start a task that is not listed here without the user adding it first. If the user asks for something not in this file, ask them to add it before proceeding.
 
 
