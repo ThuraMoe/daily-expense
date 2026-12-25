@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CircleMinus, CirclePlus, Trash2 } from "lucide-react";
 
 interface SwipeRowProps {
@@ -10,6 +10,12 @@ interface SwipeRowProps {
   onDelete: () => void;
   /** Name, for the hidden buttons' labels. */
   name: string;
+  /** Slide open for a moment by itself, to show that rows can be swiped. */
+  peek?: boolean;
+  /** Called once the peek has finished (or was stopped by a touch). */
+  onPeekEnd?: () => void;
+  /** Called when the user swipes the row themselves. */
+  onSwiped?: () => void;
 }
 
 const OPEN_X = -168; // two 76px buttons, the gap and a little room
@@ -19,16 +25,53 @@ const OPEN_X = -168; // two 76px buttons, the gap and a little room
  *
  * Phone list row: tap to edit; swipe left to show "Don't count" (or "Count") and "Delete"
  * buttons behind the row. Swiping right (or tapping the row) closes it again.
+ * With `peek`, the row slides open by itself for a moment and closes again, so a
+ * new user sees the buttons; a touch during the peek stops it and works as usual.
  *
  * @param {SwipeRowProps} props
  */
-const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name }: SwipeRowProps) => {
+const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name, peek, onPeekEnd, onSwiped }: SwipeRowProps) => {
   const [x, setX] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [peeking, setPeeking] = useState(false);
   const start = useRef<{ x: number; y: number; base: number; moved: boolean; locked: "h" | "v" | null } | null>(null);
+  const peekTimers = useRef<number[]>([]);
+  const peekEndRef = useRef(onPeekEnd);
+  peekEndRef.current = onPeekEnd;
+
+  const stopPeek = () => {
+    if (peekTimers.current.length === 0) return;
+    peekTimers.current.forEach((t) => window.clearTimeout(t));
+    peekTimers.current = [];
+    setPeeking(false);
+    setX(0);
+    peekEndRef.current?.();
+  };
+
+  // Peek: wait a moment, slide open slowly, hold, slide closed.
+  useEffect(() => {
+    if (!peek) return;
+    const at = (ms: number, fn: () => void) => peekTimers.current.push(window.setTimeout(fn, ms));
+    at(700, () => {
+      setPeeking(true);
+      setX(OPEN_X);
+    });
+    at(2100, () => setX(0));
+    at(2700, () => {
+      peekTimers.current = [];
+      setPeeking(false);
+      peekEndRef.current?.();
+    });
+    return () => {
+      peekTimers.current.forEach((t) => window.clearTimeout(t));
+      peekTimers.current = [];
+    };
+  }, [peek]);
 
   const onPointerDown = (e: React.PointerEvent) => {
-    start.current = { x: e.clientX, y: e.clientY, base: x, moved: false, locked: null };
+    const wasPeeking = peekTimers.current.length > 0;
+    stopPeek();
+    start.current = { x: e.clientX, y: e.clientY, base: wasPeeking ? 0 : x, moved: false, locked: null };
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -56,10 +99,11 @@ const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name }: SwipeRowPr
     if (!s) return;
     if (s.moved) {
       setX((cur) => (cur < OPEN_X / 2 ? OPEN_X : 0));
+      onSwiped?.();
       return;
     }
     if (s.locked === "v") return;
-    if (x !== 0) setX(0);
+    if (x !== 0 && s.base !== 0) setX(0);
     else onTap();
   };
 
@@ -109,7 +153,9 @@ const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name }: SwipeRowPr
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`relative select-none bg-card ${dragging ? "" : "transition-transform duration-200"}`}
+        className={`relative select-none bg-card ${
+          dragging ? "" : peeking ? "transition-transform duration-500 ease-out" : "transition-transform duration-200"
+        }`}
         style={{ transform: `translateX(${x}px)`, touchAction: "pan-y" }}
       >
         {children}

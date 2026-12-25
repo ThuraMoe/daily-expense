@@ -3,7 +3,7 @@ import { endAt, getDatabase, onValue, orderByKey, query, ref, remove, startAt, u
 import type { User } from "firebase/auth";
 import { useSearchParams } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
-import { CalendarDays, ChevronLeft, ChevronRight, CircleMinus, CirclePlus, Pencil, Search, Trash2, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, CircleMinus, CirclePlus, Pencil, Search, Trash2, X } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
 import { usePanels, type ExpenseRecord } from "@/context/PanelContext";
@@ -208,6 +208,9 @@ function bigCurrency(t: CurrencyTotals): string {
   return list.find((c) => (t[c] ?? 0) > 0) ?? list[0];
 }
 
+/** Local storage key: "1" once the user has swiped a History row on phone. */
+const SWIPE_HINT_KEY = "swipeHintSeen";
+
 /** Web summary grid by the number of small tiles (other currencies + Top category + Avg per day). */
 const SUMMARY_GRID: Record<number, { grid: string; span: string }> = {
   2: { grid: "md:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr]", span: "md:col-span-2" },
@@ -223,7 +226,9 @@ const SUMMARY_GRID: Record<number, { grid: string; span: string }> = {
  * category, average per day), category chips, and the list grouped by day
  * (by month in Year view). Web rows have Edit / Count in totals / Delete
  * buttons; phone rows open the editor on tap and show the same actions on a
- * left swipe. Rows marked "Not counted" are faded; "Don't count" shows a message with Undo; rows added this session say "New".
+ * left swipe. Until the user has swiped a row once (remembered on the device), a line
+ * above the phone list says so and the first row slides open for a moment on each
+ * visit. Rows marked "Not counted" are faded; "Don't count" shows a message with Undo; rows added this session say "New".
  * The period and search text live in the URL so links can open a given day.
  * Spending limits (while "Show on Home" is on): thin bars inside the blue summary
  * card. Day view shows each currency against its daily limit, Month view against
@@ -237,6 +242,24 @@ const History = () => {
   const { masked } = useMask();
   const { limitFor } = useLimits();
   const { currencies } = useCurrencies();
+  // Phone: has the user swiped a row yet? Until then, show the hint and peek the first row.
+  const [swipeKnown, setSwipeKnown] = useState(() => {
+    try {
+      return localStorage.getItem(SWIPE_HINT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [peekDone, setPeekDone] = useState(false);
+  const learnSwipe = () => {
+    if (swipeKnown) return;
+    setSwipeKnown(true);
+    try {
+      localStorage.setItem(SWIPE_HINT_KEY, "1");
+    } catch {
+      // Only a hint: fine if it cannot be remembered.
+    }
+  };
   const toast = useToast();
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
   const { openEditExpense, newExpenseIds } = usePanels();
@@ -756,7 +779,7 @@ const History = () => {
     );
   };
 
-  const phoneRow = (e: ExpenseRecord) => {
+  const phoneRow = (e: ExpenseRecord, first: boolean) => {
     const off = e.active === false;
     return (
       <div className="border-t border-border md:pointer-fine:hidden lg:hidden">
@@ -766,6 +789,9 @@ const History = () => {
           onTap={() => openEditExpense(e)}
           onToggle={() => toggleActive(e)}
           onDelete={() => setDeleting(e)}
+          peek={first && !swipeKnown && !peekDone}
+          onPeekEnd={() => setPeekDone(true)}
+          onSwiped={learnSwipe}
         >
           <div className={`flex h-[60px] items-center gap-3 ${off ? "opacity-45" : ""}`}>
             <CategoryIcon category={e.category} size={36} />
@@ -825,6 +851,12 @@ const History = () => {
           {summaryWeb}
           {summaryPhone}
           {chips}
+          {groups.length > 0 && !swipeKnown && (
+            <p className="-mb-1 flex items-center justify-center gap-1.5 px-2 text-[13px] font-semibold text-muted-foreground md:pointer-fine:hidden lg:hidden">
+              <ChevronsLeft size={16} className="text-link" />
+              Swipe a row left to delete it or not count it.
+            </p>
+          )}
 
           <section className="rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
             {groups.length === 0 ? (
@@ -864,18 +896,13 @@ const History = () => {
                   {g.items.map((e) => (
                     <div key={e.id}>
                       {webRow(e)}
-                      {phoneRow(e)}
+                      {phoneRow(e, e.id === groups[0].items[0].id)}
                     </div>
                   ))}
                 </div>
               ))
             )}
           </section>
-          {groups.length > 0 && (
-            <p className="px-2 text-center text-[13px] text-muted-foreground md:pointer-fine:hidden lg:hidden">
-              Tap a row to edit. Swipe left to delete or leave it out of totals.
-            </p>
-          )}
         </>
       )}
 

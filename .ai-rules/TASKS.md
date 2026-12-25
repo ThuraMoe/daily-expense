@@ -419,6 +419,15 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Delete `src/legacy` and its line in `tsconfig.json`
 - [x] Docs: AI.md, DECISIONS, PRODUCT_SCOPE and CLAUDE.md no longer talk about Bootstrap or legacy code
 
+### TASK-028 - Phone hints: History swipe and more categories (owner request, 2026-12-25)
+**Status:** `DONE` (merged into `main` on 2026-12-25)
+**Description:** On phone, users could not tell that History rows swipe left (Don't count / Delete), or that Add expense has more categories to scroll. Plan approved in chat ("build with your plan").
+**Steps:**
+- [x] History (phone): the first row slides open for a moment and a line above the list says to swipe; both stop once the user has swiped a row
+- [x] History: old hint at the bottom removed
+- [x] Add expense (phone): "Category · 19" heading, fade and › / ‹ buttons on the category strip
+- [ ] Owner checks on phone
+
 ---
 
 > Warning: Do not start a task that is not listed here without the user adding it first. If the user asks for something not in this file, ask them to add it before proceeding.

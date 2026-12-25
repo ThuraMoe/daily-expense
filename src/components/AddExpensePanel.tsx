@@ -46,7 +46,7 @@ interface AddExpensePanelProps {
  * right with the page still visible. Has a date row (‹ date ›, swipe it on phone)
  * with a date picker (any date change puts the cursor back in Amount), a large amount box with a switch of the user's currencies
  * (just the sign when there is one; remembers the last currency; typing two digits after the point moves the cursor to Name), an optional name (empty = category name), a hidden "+ Note",
- * 13 category chips with Ctrl+letter shortcuts, and "Add to <date>" (Enter).
+ * the category chips (phone: two scrolling rows with a count, an edge fade and ‹ › buttons; PC: Ctrl+letter shortcuts), and "Add to <date>" (Enter).
  * Below the form it lists every expense already on the chosen date (live, and it
  * follows the date arrows and picker); ones added in this panel are marked "Just
  * added" and have × to delete them at once (older ones are deleted in History).
@@ -71,6 +71,25 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
   const [note, setNote] = useState(isEdit ? expense.note ?? "" : "");
   const [showNote, setShowNote] = useState(isEdit && !!expense.note);
   const [category, setCategory] = useState(isEdit ? expense.category : CATEGORIES[0]);
+  // Phone category strip: which ends are reached (no fade or arrow there).
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const [chipEdges, setChipEdges] = useState({ start: true, end: false });
+  const updateChipEdges = () => {
+    const el = chipsRef.current;
+    if (!el) return;
+    const next = { start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 };
+    setChipEdges((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+  };
+  useEffect(() => {
+    updateChipEdges();
+    window.addEventListener("resize", updateChipEdges);
+    return () => window.removeEventListener("resize", updateChipEdges);
+  }, []);
+  /** Scrolls the phone category strip most of a screen left (-1) or right (1). */
+  const scrollChips = (dir: -1 | 1) => {
+    const el = chipsRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.75 });
+  };
   const [saving, setSaving] = useState(false);
   const [amountError, setAmountError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -398,11 +417,18 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
             </button>
           )}
 
-          {/* Category chips: phone = two scrolling rows; web = wrapped with shortcut letters */}
+          {/* Category chips: phone = two scrolling rows (with a count, an edge fade and
+              ‹ › buttons so it is clear there are more); web = wrapped with shortcut letters */}
+          <span className="-mb-1 text-[13px] font-bold text-muted-foreground md:hidden">
+            Category · {CATEGORIES.length}
+          </span>
+          <div className="relative -mx-[18px] md:mx-0">
           <div
+            ref={chipsRef}
+            onScroll={updateChipEdges}
             role="radiogroup"
             aria-label="Category"
-            className="scrollbar-none -mx-[18px] grid auto-cols-max grid-flow-col grid-rows-2 gap-2 overflow-x-auto px-[18px] md:mx-0 md:flex md:flex-wrap md:gap-1.5 md:px-0"
+            className="scrollbar-none grid auto-cols-max grid-flow-col grid-rows-2 gap-2 overflow-x-auto scroll-smooth px-[18px] md:flex md:flex-wrap md:gap-1.5 md:px-0"
           >
             {CATEGORIES.map((cat) => {
               const selected = category === cat;
@@ -436,6 +462,34 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                 </Tip>
               );
             })}
+          </div>
+            {/* Phone: fade and arrow at each edge that still has chips beyond it. */}
+            {!chipEdges.start && (
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex w-14 items-center bg-gradient-to-r from-card from-30% to-transparent pl-1.5 md:hidden">
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label="Previous categories"
+                  onClick={() => scrollChips(-1)}
+                  className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-card shadow-[0_2px_10px_rgba(11,11,18,0.18)]"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+              </div>
+            )}
+            {!chipEdges.end && (
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-end bg-gradient-to-l from-card from-30% to-transparent pr-1.5 md:hidden">
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label="More categories"
+                  onClick={() => scrollChips(1)}
+                  className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-card shadow-[0_2px_10px_rgba(11,11,18,0.18)]"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+            )}
           </div>
 
           {error && (

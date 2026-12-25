@@ -125,7 +125,7 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 - Phone range labels on Home's button are shortened so the top bar fits: "Jul – Dec ’26", "Nov ’25 – Feb ’26"; below 360px "Nov–Feb". The line chart keeps its first and last x labels inside its edges, and its hover bands inside the chart (a range of months used to make the page wider than the phone).
 - Compare keeps its totals (owner: "don't remove what is done in compare"). A month name in its totals table opens that month on Home.
 - Compare totals (owner request, 2026-12-23): under the months, the totals table has a Total row (all chosen months; notes "Dec so far" when the running month is included), a Monthly average row and a "Saved of income" percentage (total left / total income; hidden without income). The average counts only finished months that have income or spending in the chosen currency, so empty months and the running month do not pull it down; the row says "of N months" and is hidden when no month counts. Each category shows its total over the chosen months (card header on phone, a Total column on web), and categories are sorted by that total, most first (was: by the latest month). Still one currency at a time; nothing new is stored.
-- Compare "Add month" (owner request, 2026-12-23) has two tabs. One month: tap to add. Range: tap a first and a last month (across years), then "Add N months" (adds to the months shown) or "Show only these" (replaces them). Quick picks (last 3, 6 or 12 months, this year) replace the months shown. Months already shown have a check mark and are never added twice. A range is at most 12 months; "Add" is off when the total would pass 12. The button stays on at 12 months so the range tab can still replace. The picker is `src/pages/Compare/MonthRangePicker.tsx`; History keeps its own month picker.
+- Compare "Add month" (owner request, 2026-12-23) has two tabs. One month: tap to add. Range: tap a first and a last month (across years), then "Add N months" (adds to the months shown) or "Show only these" (replaces them). Quick picks (last 3, 6 or 12 months, this year) replace the months shown. Months already shown have a check mark and are never added twice. A range is at most 12 months; "Add" is off when the total would pass 12. The button stays on at 12 months so the range tab can still replace. The picker is `src/components/MonthRangePicker.tsx`; History keeps its own month picker.
 - Web top bar (updated 2026-12-23): every page has the eye and light/dark buttons (and Add expense where it fits) at the top right, always on the first line. They had been left out on most pages by mistake; the PRD asks for them on every page. From 1024px the title, the page controls (wrapping in their own space) and the buttons share one row; below 1024px the controls move to a row under the title.
 - Their PC shortcuts are Ctrl+Y, U, A, P, R, F. Ctrl+N/T/W cannot be taken from the browser and Ctrl+C/V/X/Z are kept for editing, so Ctrl+A and Ctrl+Y were used: while the add panel is open they pick a category instead of "select all" and "redo".
 
@@ -194,6 +194,16 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 - Removing a currency deletes nothing. Wherever a period has money in a removed currency, it still shows (its own card on Home, a tile in History, an option in Compare, the switch when editing such an expense).
 - With one currency: one full-width card, no dots, no swipe hint, and Add expense shows the sign only (no switch).
 - No exchange rates: currencies are never added together.
+
+---
+
+## Phone hints for hidden actions (owner request, 2026-12-25, TASK-028)
+
+**Decision:** On phone, History shows a line above the list ("Swipe a row left to delete it or not count it.") and the first row slides open for a moment on each visit, until the user has swiped a row once (remembered on the device, `localStorage.swipeHintSeen`). A touch during the slide stops it and works as a normal tap. Add expense shows "Category · 19" above the chips, and the category strip has an edge fade with a round › (and ‹ once scrolled) button that scrolls most of a screen; each disappears at its end. The buttons add no Tab stop. PC is unchanged (its buttons are always visible).
+
+**Why:** Users could not tell that rows swipe, or that more categories were off screen (6 of 19 show on a phone).
+
+**Not done (on purpose):** putting the most used categories first. It would move the chips under the Ctrl+letter shortcuts; a separate task if wanted.
 
 ---
 
