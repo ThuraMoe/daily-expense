@@ -328,6 +328,29 @@
   --soft: var(--xm-panel-soft);
   background: var(--xm-panel);
 }
+/* Their content sits above the small top scene and the snowflakes. */
+[data-theme="christmas"] :is([data-xm-panel], [data-xm-sheet]) > :not([data-deco]) {
+  position: relative;
+  z-index: 1;
+}
+/* Close buttons get a solid background so the pine scene doesn't show through. */
+[data-theme="christmas"] :is([data-xm-panel], [data-xm-sheet]) [data-xm-solid] {
+  background: var(--xm-panel);
+}
+[data-theme="christmas"] [data-xm-sheet] [data-xm-solid] {
+  background: var(--xm-sheet);
+}
+/* Login: cream (dark: wine) under the glows; content above the small top scene. */
+[data-theme="christmas"] [data-xm-login] {
+  --panel: var(--xm-scene-c);
+}
+[data-theme="christmas"] [data-xm-login] > :not([data-deco]) {
+  z-index: 1;
+}
+/* Add income amount box: pine border (dark: a softer pine than the amounts' green). */
+.dark[data-theme="christmas"] [data-income-amount]:not(.border-warn) {
+  border-color: #4f9a62;
+}
 [data-theme="christmas"] [data-xm-sheet] {
   --panel: var(--xm-panel-soft);
   --soft: var(--xm-panel-soft);
@@ -371,8 +394,9 @@ html[data-motion="on"] .xm-bulb {
 [data-theme="christmas"] main[data-shell] {
   position: relative;
 }
-[data-theme="christmas"] main[data-shell] > *:not([data-xm-behind]) {
-  position: relative;
+/* The page's own blocks paint above the scene. <main> is a flex column, so z-index works
+   without changing their position; boxes that open over the page (fixed) keep their own. */
+[data-theme="christmas"] main[data-shell] > *:not([data-xm-behind]):not(.fixed) {
   z-index: 1;
 }
 

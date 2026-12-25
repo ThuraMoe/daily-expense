@@ -11,6 +11,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import CurrencySwitch from "@/components/CurrencySwitch";
 import { currencyCode, formatMoney, formatTotals, getLastCurrency, saveLastCurrency, sumByCurrency } from "@/utils/money";
 import { formatDay, shiftDay, todayKey } from "@/utils/period";
+import { FreeFlakes, PanelScene, SnowCap } from "@/components/theme/Christmas";
 
 /** Quick picks for the source field. */
 const SOURCE_SUGGESTIONS = ["Salary", "Freelance", "Bonus", "Gift", "Other"];
@@ -169,14 +170,18 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
         aria-modal="true"
         aria-label={isEdit ? "Edit income" : "Add income"}
         onKeyDown={onFormKeyDown}
+        data-xm-panel
         className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-card px-[18px] pb-[max(16px,env(safe-area-inset-bottom))] pt-4 text-foreground animate-in slide-in-from-bottom-8 duration-200 md:inset-y-6 md:left-auto md:right-6 md:w-[440px] md:rounded-[32px] md:p-[26px] md:shadow-panel md:slide-in-from-right-8 md:slide-in-from-bottom-0"
       >
+        <PanelScene />
+        <FreeFlakes count={30} seed={7} />
         <div className="flex flex-col gap-3 md:gap-3.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-[26px] font-bold">{isEdit ? "Edit income" : "Add income"}</h2>
+            <h2 className="text-[26px] font-bold text-title">{isEdit ? "Edit income" : "Add income"}</h2>
             <button
               type="button"
               aria-label="Close"
+              data-xm-solid
               onClick={closePanel}
               className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
             >
@@ -205,7 +210,8 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
           <div>
             <div
               onClick={() => amountRef.current?.focus()}
-              className={`flex h-[76px] items-center gap-2.5 rounded-[22px] border-2 px-3 md:h-16 md:rounded-[18px] ${
+              data-income-amount
+              className={`xm-host flex h-[76px] items-center gap-2.5 rounded-[22px] border-2 px-3 md:h-16 md:rounded-[18px] ${
                 amountError ? "border-warn" : "border-good"
               }`}
             >
@@ -223,6 +229,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
                 }}
                 className="w-0 min-w-0 flex-1 bg-transparent text-right text-[36px] font-bold tracking-[-1px] outline-none placeholder:text-dimmed md:text-[30px]"
               />
+              <SnowCap seed={3} />
             </div>
             {amountError && <p className="mt-1.5 text-sm font-medium text-warn">{amountError}</p>}
           </div>
@@ -272,8 +279,9 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="h-[58px] rounded-[20px] bg-selected text-lg font-bold text-selected-foreground disabled:opacity-60 md:h-[54px] md:rounded-[18px] md:text-[17px]"
+            className="xm-host h-[58px] rounded-[20px] bg-selected text-lg font-bold text-selected-foreground disabled:opacity-60 md:h-[54px] md:rounded-[18px] md:text-[17px]"
           >
+            <SnowCap side="left" seed={13} />
             {saving ? "Saving…" : isEdit ? "Save changes" : (
               <>
                 Add income<span className="hidden md:inline"> · Enter</span>
@@ -299,7 +307,8 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
                   {added.length} {added.length === 1 ? "entry" : "entries"} · {formatTotals(sumByCurrency(added))}
                 </span>
               </div>
-              <ul className="flex flex-col gap-1.5" aria-live="polite">
+              <ul className="xm-host flex flex-col gap-1.5" aria-live="polite">
+                <SnowCap seed={29} />
                 {added.map((item, i) => (
                   <li key={item.id} className={`flex h-14 items-center gap-3 rounded-[18px] px-2.5 ${i === 0 ? "bg-highlight" : "bg-soft"}`}>
                     <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-xl bg-good/15 text-good">
@@ -334,8 +343,9 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
           <button
             type="button"
             onClick={closePanel}
-            className="mt-3 h-14 flex-none rounded-[20px] border-[1.5px] border-foreground text-[17px] font-bold"
+            className="xm-host mt-3 h-14 flex-none rounded-[20px] border-[1.5px] border-foreground text-[17px] font-bold"
           >
+            <SnowCap side="left" seed={19} />
             Done
           </button>
         )}

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import CurrencyPicker from "@/components/CurrencyPicker";
 import { useCurrencies } from "@/context/CurrencyContext";
 import { MAX_CURRENCIES, currencyName, currencySymbol } from "@/utils/money";
+import { FreeFlakes, PanelScene, SnowCap } from "@/components/theme/Christmas";
 
 interface CurrenciesSheetProps {
   open: boolean;
@@ -57,14 +58,18 @@ const CurrenciesSheet = ({ open, onClose }: CurrenciesSheetProps) => {
         role="dialog"
         aria-modal="true"
         aria-label="Currencies"
+        data-xm-sheet
         className="relative flex max-h-[90dvh] w-full flex-col gap-4 rounded-t-[30px] bg-card p-6 pb-[max(24px,env(safe-area-inset-bottom))] md:max-h-[80dvh] md:w-[460px] md:rounded-[30px]"
       >
+        <PanelScene />
+        <FreeFlakes count={16} seed={5} />
         <div className="flex items-center justify-between">
-          <h2 className="text-[22px] font-bold">Currencies</h2>
+          <h2 className="text-[22px] font-bold text-title">Currencies</h2>
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
+            data-xm-solid
             className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
           >
             <X size={18} />
@@ -73,7 +78,8 @@ const CurrenciesSheet = ({ open, onClose }: CurrenciesSheetProps) => {
 
         <ul className="flex flex-col gap-2" aria-label="Your currencies">
           {currencies.map((c, i) => (
-            <li key={c} className="flex items-center gap-2 rounded-[18px] bg-panel py-2 pl-3 pr-2">
+            <li key={c} className="xm-host flex items-center gap-2 rounded-[18px] bg-panel py-2 pl-3 pr-2">
+              {i === 0 && <SnowCap seed={17} />}
               <span className="flex h-10 w-12 flex-none items-center justify-center rounded-xl bg-card text-[15px] font-bold">
                 {currencySymbol(c)}
               </span>

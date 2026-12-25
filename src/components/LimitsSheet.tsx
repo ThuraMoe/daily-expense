@@ -6,6 +6,7 @@ import { useSwipe } from "@/hooks/useSwipe";
 import { useCurrencies } from "@/context/CurrencyContext";
 import { currencyName, currencySymbol, formatMoney } from "@/utils/money";
 import { formatMonth, shiftMonth, todayKey } from "@/utils/period";
+import { FreeFlakes, PanelScene, SnowCap } from "@/components/theme/Christmas";
 
 interface LimitsSheetProps {
   open: boolean;
@@ -164,21 +165,26 @@ const LimitsSheet = ({ open, initialMonth, onClose }: LimitsSheetProps) => {
         role="dialog"
         aria-modal="true"
         aria-label="Spending limits"
+        data-xm-sheet
         className="relative flex max-h-[90dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-[30px] bg-card p-6 pb-[max(24px,env(safe-area-inset-bottom))] md:w-[460px] md:rounded-[30px]"
       >
+        <PanelScene />
+        <FreeFlakes count={16} seed={5} />
         <div className="flex items-center justify-between">
-          <h2 className="text-[22px] font-bold">Spending limits</h2>
+          <h2 className="text-[22px] font-bold text-title">Spending limits</h2>
           <button
             type="button"
             aria-label="Close"
             onClick={close}
+            data-xm-solid
             className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="flex items-center gap-3 rounded-[18px] bg-panel px-4 py-3">
+        <div className="xm-host flex items-center gap-3 rounded-[18px] bg-panel px-4 py-3">
+          <SnowCap seed={17} />
           <span className="flex flex-1 flex-col">
             <span className="text-base font-semibold">Show on Home</span>
             <span className="text-[13px] text-muted-foreground">Off hides them; your numbers stay saved.</span>

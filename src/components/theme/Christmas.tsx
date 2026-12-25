@@ -610,7 +610,8 @@ export const PanelScene = () => {
       width="300"
       height="130"
       viewBox="90 0 300 120"
-      className="pointer-events-none absolute right-0 top-0 z-0"
+      className="pointer-events-none absolute right-0 top-0 z-0 overflow-hidden"
+      style={{ borderTopRightRadius: "inherit" }}
       dangerouslySetInnerHTML={{ __html: panelScene() }}
     />
   );
