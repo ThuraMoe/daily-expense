@@ -108,18 +108,21 @@ The phone status-bar color follows the theme.
 
 ### Christmas mockup notes
 
-- Round 1 green: too close to Forest. Round 2 all red: "too much red". Round 3 (current) follows
-  an owner reference (a bank app's Christmas look, ideas only): **icy blue and white snow
-  scene, red only as an accent**. Owner: "no need green".
-- Scene: light sky `#9fd4f2 → #cfeaf8 → #f3f7fb`, soft white clouds, pale blue pine shapes at
-  the sides, snow hills, snow dots and snowflakes, Christmas tree, gifts, snowman at the right.
-- Title dark navy `#12324a`, subtitle `#3e5a70`. Month button solid white.
-- Money card icy blue `#6cc3ee → #2f8fd0 → #1b5f9e`, cards behind `#2a76b3`, `#1a4f82`,
-  with a **snow cap and icicles** along the top of the front card (decoration only, no taps).
-- Red accent `#d62839` (links `#c81e32`, tint `#fdecee`): Add expense button, nav, dots,
-  "All" link, avatar letter. "Left" amount navy `#1b5f9e`.
-- To fix in the build: the chart has two similar reds (Entertainment / Others); pick a
-  non-red, non-green chart color in Christmas. Add expense shadow is still purple.
+- Round 1 green: too close to Forest. Round 2 all red: "too much red". Round 3 icy blue with
+  icicles on the card: owner disliked the blue and the icicles were "not realistic".
+- Round 4 (current) follows owner reference cards (elegant Christmas greeting cards, ideas
+  only): **cream background, burgundy, gold ornaments, pine branches in the corners**.
+  Green appears only as real pine needles, never as a theme color.
+- Scene: cream `#f6efe2 → #faf7f1`; pine branches (needles `#173d22`–`#3b7a45`) in the top-left
+  and top-right corners, red berry clusters, hanging gold and burgundy baubles on thin gold
+  strings at the right of the title, small gold sparkles. Title area stays clear.
+- Title `#3a0f17`, subtitle `#6b4a3a`. Page `#faf7f1`. Month button solid white.
+- Money card burgundy `#b3243a → #8e1b2c → #5a0f1c`, cards behind `#6e1422`, `#470b15`, with a
+  thin **gold inner border** (`rgba(233,200,128,.6)`). No icicles.
+- Burgundy accent `#8e1b2c` (tint `#f8e9ea`): Add expense, nav, dots, links, avatar letter.
+- To fix in the build: over-limit ring and "over" pill should be gold on the burgundy card;
+  chart has several reds (pick non-red colors in Christmas); Add expense shadow still purple;
+  bottom bar background should be cream.
 - After the owner approves Home, design **every page** for this theme (see "Pages per theme").
 
 ## Pages per theme (owner request)
