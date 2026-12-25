@@ -350,6 +350,22 @@ New page (Me → Look → Themes & Color). Same header as other sub-pages: back 
 - Files: `themes.png`, `themes-end.png`, `themes-color.png`, `themes-overview.png`, and the
   same with `-dark`; scripts `mockup-themes.cjs`, `mockup-themes-dark.cjs` (env `TAB=Color`).
 
+### Christmas Login (light and dark), approved
+
+- Background: cream with a soft gold glow top right and a soft pink glow bottom left
+  (dark: wine with a dim wine and dark green glow).
+- Top: the small pine, bells and baubles scene; a **Santa hat on the app icon**.
+- Sample card stack: burgundy money gradient, back cards `#6e1422` / `#470b15`, thin gold inner
+  line on the front card, snow cap from the middle to the right.
+- Headline burgundy-dark `#3a0f17` (dark: cream `#f7e9d6`).
+- "Continue with Google": black becomes burgundy `#8e1b2c` (dark `#b8243a`); snow on the left.
+- **Snowy ground in the empty space** above the button (owner asked for trees there): a soft
+  snow hill that fades out at the bottom, two decorated Christmas trees, five pine trees,
+  three gifts and a small snowman (Fluent Emoji). It sits between the text and the button and
+  never covers them. Dark: the snow is dimmer (moonlit).
+- Small snowflakes in the free space only. No garland.
+- Files: `login.png`, `login-dark.png`, `login-overview.png`, script `mockup-login.cjs` (DARK=1).
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -361,7 +377,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
