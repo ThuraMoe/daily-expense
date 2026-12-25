@@ -1,4 +1,4 @@
-// Christmas theme mockup: draws the theme over the real Home on the test server and saves xmas4-1.png / xmas4-2.png.
+// Christmas theme mockup: draws the theme over the real Home on the test server and saves xmas5-1.png / xmas5-2.png.
 // Needs: npm run test:server (port 5199), Playwright, and the Fluent Emoji icon set:
 //   npm pack @iconify-json/fluent-emoji-flat && tar xzf iconify-json-fluent-emoji-flat-*.tgz
 //   FLUENT_ICONS=$PWD/package/icons.json node .ai-rules/design/themes/christmas-mockup.cjs
@@ -55,14 +55,32 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
     const icy = (w) => { const L=[7,13,9,17,6,11,15,8,12,5]; let d = `M0 0H${w}V9`; let x = w - 10, k = 0; while (x > 12) { const len = L[k++ % L.length]; const half = 3 + (len > 12 ? 1.5 : 0); d += ` L${x + half} 9 Q${x + 1} ${9 + len * 0.6} ${x} ${9 + len} Q${x - 1} ${9 + len * 0.6} ${x - half} 9`; x -= 13 + (k % 3) * 5; } d += ' L0 9Z'; return `<svg class="fx-ice" width="${w}" height="34" viewBox="0 0 ${w} 34"><path d="${d}" fill="#f4fbff"/><path d="M0 0H${w}V6C${w*0.85} 12 ${w*0.7} 4 ${w*0.55} 9S${w*0.25} 4 ${w*0.12} 10 0 6 0 6Z" fill="#ffffff"/></svg>`; };
     const cards = [...document.querySelectorAll('main div')].filter(e => /rounded-\[28px\]/.test(String(e.className)) && /US Dollar/.test(e.textContent) && e.getBoundingClientRect().top < 260 && e.getBoundingClientRect().width > 250);
     const front = cards[0]; console.log('cards', cards.length); if (front) { front.insertAdjacentHTML('afterbegin', '<div class="fx-gold"></div>'); }
+    const catCard = [...document.querySelectorAll('main section')].find(e => /^By category/.test(e.textContent.trim()) && e.offsetParent);
+    if (catCard) { const w = Math.round(catCard.getBoundingClientRect().width); const H = 118;
+      const scal = (x1, x2, y, n, d) => { let o = ''; const st = (x2 - x1) / n; for (let i = 0; i < n; i++) { const a = x2 - st * i, b = a - st; o += ` Q${((a + b) / 2).toFixed(1)} ${(y + d).toFixed(1)} ${b.toFixed(1)} ${y.toFixed(1)}`; } return o; };
+      const tree = (cx, base, h) => { const L = 6; let o = `<ellipse cx="${cx}" cy="${base+1}" rx="${h*0.34}" ry="3" fill="#c9d7e3" opacity=".7"/><rect x="${cx-3}" y="${base-10}" width="6" height="11" rx="1" fill="#5a3b26"/>`;
+        for (let i = 0; i < L; i++) { const t = i / L; const yb = base - 8 - h * 0.86 * t; const yt = yb - h * 0.3; const ww = h * 0.72 * (1 - t * 0.82); const x1 = cx - ww / 2, x2 = cx + ww / 2;
+          o += `<path d="M${cx} ${yt.toFixed(1)} L${x2.toFixed(1)} ${yb.toFixed(1)}${scal(x1, x2, yb, 4, 4)} Z" fill="${['#1b4527','#1f4d2b','#245a31','#285f35','#2d6a3a','#336f3f'][i]}"/>`;
+          const sy = yt + (yb - yt) * 0.62, sx1 = cx - ww * 0.36, sx2 = cx + ww * 0.36;
+          o += `<path d="M${cx} ${(yt - 1).toFixed(1)} L${(sx2 + 2).toFixed(1)} ${sy.toFixed(1)}${scal(sx1 - 2, sx2 + 2, sy, 3, 5)} Z" fill="#dbe6ee"/>`;
+          o += `<path d="M${cx} ${(yt - 1.5).toFixed(1)} L${sx2.toFixed(1)} ${(sy - 2).toFixed(1)}${scal(sx1, sx2, sy - 2, 3, 4.5)} Z" fill="#ffffff"/>`; }
+        return o + `<circle cx="${cx}" cy="${base - 8 - h * 1.12}" r="2" fill="#fff"/>`; };
+      let dots = ''; let q = 3; const r = () => { q = (q*16807)%2147483647; return (q-1)/2147483646; }; for (let i=0;i<22;i++) { const dx = r()*w, dy = 34 + r()*44; dots += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${(1+r()*1.6).toFixed(1)}" fill="#fff" stroke="#d3dee8" stroke-width=".6"/>`; }
+      const svg = `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" style="position:absolute;left:0;bottom:0;pointer-events:none;display:block"><defs><linearGradient id="snowbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f7" stop-opacity="0"/><stop offset="1" stop-color="#e7eef4"/></linearGradient></defs><rect width="${w}" height="${H}" fill="url(#snowbg)"/>${dots}
+        <path d="M0 ${H-30} Q${w*0.2} ${H-46} ${w*0.42} ${H-30} T${w*0.8} ${H-30} T${w} ${H-42} V${H} H0Z" fill="#dfe8ef"/>
+        ${tree(w-112, H-24, 52)}${tree(w-32, H-26, 60)}${tree(w-70, H-18, 84)}${tree(30, H-20, 44)}
+        <path d="M0 ${H-18} Q${w*0.22} ${H-32} ${w*0.48} ${H-18} T${w} ${H-22} V${H} H0Z" fill="#ffffff"/>
+        <path d="M0 ${H-18} Q${w*0.22} ${H-32} ${w*0.48} ${H-18} T${w} ${H-22}" fill="none" stroke="#d3dee8" stroke-width="1.2"/></svg>`;
+      catCard.style.position = 'relative'; catCard.style.overflow = 'hidden'; catCard.style.paddingBottom = (parseFloat(getComputedStyle(catCard).paddingBottom) + 86) + 'px';
+      catCard.insertAdjacentHTML('beforeend', svg); }
         const sub = h.nextElementSibling; if (sub) { sub.style.color = '#6b4a3a'; }
     for (const e of document.querySelectorAll('main *')) { const cs = getComputedStyle(e);
       if (/rgb\((27, 43, 255|20, 38, 245|43, 98, 255)\)/.test(cs.color)) e.style.color = '#8e1b2c';
       if (/rgba?\((27, 43, 255|20, 38, 245|43, 98, 255)/.test(cs.boxShadow)) e.style.boxShadow = cs.boxShadow.replace(/rgba?\((27, 43, 255|20, 38, 245|43, 98, 255)/g, 'rgba(90, 15, 28'); }
   }, scene);
   await p.waitForTimeout(400);
-  await p.screenshot({ path: 'xmas4-1.png' });
+  await p.screenshot({ path: 'xmas5-1.png' });
   await p.evaluate(() => window.scrollTo(0, 560)); await p.waitForTimeout(300);
-  await p.screenshot({ path: 'xmas4-2.png' });
+  await p.screenshot({ path: 'xmas5-2.png' });
   await b.close();
 })();

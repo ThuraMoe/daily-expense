@@ -110,15 +110,21 @@ The phone status-bar color follows the theme.
 
 - Round 1 green: too close to Forest. Round 2 all red: "too much red". Round 3 icy blue with
   icicles on the card: owner disliked the blue and the icicles were "not realistic".
-- Round 4 (current) follows owner reference cards (elegant Christmas greeting cards, ideas
+- Round 4 follows owner reference cards (elegant Christmas greeting cards, ideas
   only): **cream background, burgundy, gold ornaments, pine branches in the corners**.
   Green appears only as real pine needles, never as a theme color.
 - Scene: cream `#f6efe2 → #faf7f1`; pine branches (needles `#173d22`–`#3b7a45`) in the top-left
   and top-right corners, red berry clusters, hanging gold and burgundy baubles on thin gold
   strings at the right of the title, small gold sparkles. Title area stays clear.
+- Round 5 (current) = round 4 top part unchanged + snow scene in the By category card.
 - Title `#3a0f17`, subtitle `#6b4a3a`. Page `#faf7f1`. Month button solid white.
 - Money card burgundy `#b3243a → #8e1b2c → #5a0f1c`, cards behind `#6e1422`, `#470b15`, with a
   thin **gold inner border** (`rgba(233,200,128,.6)`). No icicles.
+- **By category card** (owner idea from a snowy Christmas flyer): a snow scene along the card's
+  bottom: soft snow-blue fade (`#eef3f7 → #e7eef4`), two snow drifts, snowy fir trees (layered
+  dark greens with white snow and pale blue shade on each layer) at the bottom-right and one
+  small tree at the left, a few snowflakes. The card gets extra bottom space so nothing covers
+  the legend or the total. Owner: "don't remove anything in the top part" (round 4 top kept).
 - Burgundy accent `#8e1b2c` (tint `#f8e9ea`): Add expense, nav, dots, links, avatar letter.
 - To fix in the build: over-limit ring and "over" pill should be gold on the burgundy card;
   chart has several reds (pick non-red colors in Christmas); Add expense shadow still purple;
