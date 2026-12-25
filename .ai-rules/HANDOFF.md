@@ -109,8 +109,9 @@ When starting a new session, the AI must read this file first to understand the 
 | 41 | 2026-12-24 | "Leave out" renamed to "Don't count" everywhere, new circle-minus / plus icons, bigger light-blue swipe button, and a bottom message with Undo after counting or not counting. Merged into `main` | Pick the next task |
 | 42 | 2026-12-24 | Money card redesign: "Spent" label, Income and Left/Over boxes, monthly limit bar inside the card; today's limit and safe pace in the stat tiles; separate limits card removed (Home and History). Merged into `main` | Pick the next task |
 | 43 | 2026-12-24 | Docs only: AI.md (all Firebase paths in use, Radix tooltip, the "why" bug-fix exception, no formatter), PRODUCT_SCOPE (limits as they are now), TASKS (TASK-024 updated, TASK-025 added for the polish done this session). Merged into `main` | Pick the next task |
-| 44 | 2026-12-25 | Choose currencies (TASK-026): any currency, up to 3, on Me → Currencies; new users asked once; existing users keep $, ៛, Ks; old records read as USD, KHR, MMK. Merged into `main` | Owner checks on phone and PC |
+| 44 | 2026-12-25 | Choose currencies (TASK-026): any currency, up to 3, on Me → Currencies; new users asked once; existing users keep $, ៛, Ks; old records read as USD, KHR, MMK. Merged into `main` | Pick the next task |
 | 45 | 2026-12-25 | Old legacy code deleted (TASK-027): `src/legacy`, its tsconfig line, and the Bootstrap / legacy rules in the docs. Merged into `main` | Pick the next task |
+| 46 | 2026-12-25 | Docs only: the owner checked everything on phone and PC on production; every open verify / owner check step in finished tasks is now ticked in TASKS. On `new-ui` only | Merge into `main` when asked; next open task is TASK-021 (AI tips) |
 
 ---
 

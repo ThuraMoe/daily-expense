@@ -132,7 +132,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Handle form validation, loading state, and error state
 - [x] Close modal and refresh list on success
 - [x] Trigger modal from a clearly visible add button in the app shell
-- [ ] Verify modal works on mobile browser
+- [x] Verify modal works on mobile browser
 
 ---
 
@@ -158,7 +158,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Open add expense modal pre-filled with existing expense data
 - [x] Wire up Firebase update call on submit
 - [x] Handle loading and error states
-- [ ] Verify edit works and updates the list correctly
+- [x] Verify edit works and updates the list correctly
 
 ---
 
@@ -261,7 +261,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Show per-category totals per month
 - [x] Show total income, total expense, money left per month
 - [x] Ask human if they want differences highlighted between months
-- [ ] Verify with real data on the Vercel preview (mobile and desktop)
+- [x] Verify with real data on the Vercel preview (mobile and desktop)
 
 **Agreed with human (2026-12-21):**
 - New page at `/compare` with a "Compare" item in the sidebar (`src/pages/Compare/index.tsx`)
@@ -284,7 +284,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Show recent expenses (last 5-10)
 - [x] Add quick-access add expense button
 - [x] Handle empty state (new user with no data)
-- [ ] Verify on mobile and desktop
+- [x] Verify on mobile and desktop
 
 ---
 
@@ -294,10 +294,10 @@ The AI must not reuse old code unless the human explicitly says so.
 **Status:** `DONE` (done inside TASK-023, subtask 12.1: every data page has a loading skeleton and an empty message)
 **Description:** Audit all pages for missing loading and empty states and implement consistently.
 **Steps:**
-- [ ] List all missing loading states across every page
-- [ ] List all missing empty states across every page
-- [ ] Implement using consistent Tailwind components
-- [ ] Verify all async operations have visible feedback
+- [x] List all missing loading states across every page
+- [x] List all missing empty states across every page
+- [x] Implement using consistent Tailwind components
+- [x] Verify all async operations have visible feedback
 
 ---
 
@@ -309,7 +309,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Add toggle button to navigation or settings page — Sun/Moon button in AppShell header
 - [x] Save and load preference from localStorage — handled in `src/context/ThemeContext.tsx`
 - [x] Apply dark mode classes across all Tailwind components — all components use CSS variables; dark vars already defined in `index.css`
-- [ ] Verify dark mode on mobile and desktop
+- [x] Verify dark mode on mobile and desktop
 
 ---
 
@@ -335,7 +335,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Add Eye/EyeOff button to AppShell header next to dark mode toggle
 - [x] Create `src/components/MaskedAmount.tsx` — wraps any amount, applies `blur-sm select-none` when masked
 - [x] Replace all currency amount displays across all pages with `MaskedAmount`
-- [ ] Verify masking works on Dashboard, Expenses, Income, and Category views
+- [x] Verify masking works on Dashboard, Expenses, Income, and Category views
 
 ---
 
@@ -381,7 +381,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Limits per month: set for a month; this month or later carries on until a later month sets its own; a finished month counts for that month only; old single values moved to December 2026
 - [x] Tapping the limit bar on the money card opens the window on the month shown (was a "Change" link on a separate card)
 - [x] Redesign: limits moved into the money card and stat tiles; the separate limits card removed (Home and History)
-- [ ] Owner checks on phone and PC (on production)
+- [x] Owner checks on phone and PC (on production)
 
 ### TASK-025 - Add expense, History and money card polish (owner requests, 2026-12-24)
 **Status:** `DONE` (merged into `main` on 2026-12-24)
@@ -397,7 +397,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] "Leave out" renamed to "Don't count" everywhere, new icons, bigger swipe button, bottom message with Undo
 - [x] Money card: "Spent" label, Income and Left / Over boxes
 - [x] Docs: rules brought up to date (AI.md data paths, tooltip, "why" bug exception; scope; this list)
-- [ ] Owner checks on phone and PC (on production)
+- [x] Owner checks on phone and PC (on production)
 
 ### TASK-026 - Choose currencies (owner request, 2026-12-25)
 **Status:** `DONE` (merged into `main` on 2026-12-25)
@@ -408,7 +408,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] New user is asked once, with the device region's currency picked
 - [x] Me → Currencies: add (search every currency), move up / down, remove; up to 3
 - [x] Add expense / Add income, Home cards, History, Compare and Spending limits follow the user's currencies; a removed currency with money still shows
-- [ ] Owner checks on phone and PC (on production)
+- [x] Owner checks on phone and PC (on production)
 
 ---
 
