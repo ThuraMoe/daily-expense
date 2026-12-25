@@ -220,6 +220,16 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 ---
 
+## Home: limit ring, Top titles, spending pages (owner decision, 2026-12-25, TASK-032)
+
+**Decision:** The money card shows the monthly limit as a ring beside Spent (white under 85%, amber to 100%, pink over), with "Monthly limit" and a left/over pill; no ring without a limit or for a range. Under By category, a sideways "Top titles" row shows each category's top title. Tapping a tile, or a By category row (not the grouped "Others"), opens `/spending/:category` (By title / All); a title opens `/spending/:category/title` (expenses by date, tap to edit). Titles group by trimmed, space-collapsed, lower-case name within a category; the most used spelling is shown.
+
+**Why:** The owner wanted to see repeated expenses per category without mixing it into History, and a clearer limit view (from a sample design). The app saves no time of day, so the title page shows notes instead of times.
+
+**How to apply:** Keep these pages out of the bottom nav (Home stays active there) and without the Add expense button. Delete and "don't count" stay in History.
+
+---
+
 ---
 
 > Warning: If you think a decision here should be changed, say so and explain why - do not silently reverse it.
