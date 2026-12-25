@@ -3,6 +3,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import LimitRing from "@/components/LimitRing";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { GoldBorder, SnowCap } from "@/components/theme/Christmas";
 import { currencyName, currencySymbol, formatMoney, type CurrencyTotals } from "@/utils/money";
 
 /**
@@ -130,7 +131,7 @@ const CardFace = ({
             </span>
             <span
               className={`mt-1.5 max-w-full self-start truncate rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                spent > monthLimit + 0.004 ? "bg-[#ffe3ea] text-[#b0003a]" : "bg-white/20 text-white"
+                spent > monthLimit + 0.004 ? "bg-over-pill text-over-pill-foreground" : "bg-white/20 text-white"
               }`}
             >
               {spent > monthLimit + 0.004 ? (
@@ -170,7 +171,7 @@ const CardFace = ({
         </div>
         {income > 0 && (
           <div
-            className={`flex min-w-0 flex-1 flex-col rounded-2xl bg-white px-3 py-1.5 ${left >= 0 ? "text-[#1426f5]" : "text-[#b0003a]"}`}
+            className={`flex min-w-0 flex-1 flex-col rounded-2xl bg-white px-3 py-1.5 ${left >= 0 ? "text-money-left" : "text-[#b0003a]"}`}
           >
             <span className="text-xs font-semibold opacity-80">{left >= 0 ? "Left" : "Over"}</span>
             <MaskedAmount className={`truncate font-bold ${compact ? "text-base" : "text-[17px]"}`}>
@@ -279,6 +280,8 @@ const CurrencyCards = ({
               <div className={`absolute inset-0 rounded-[inherit] ${BEHIND_BG[1]}`} />
               <div className={`absolute inset-0 rounded-[inherit] bg-money transition-opacity duration-500 ${isFront ? "opacity-100" : "opacity-0"}`} />
               <div className={`absolute inset-0 rounded-[inherit] transition-opacity duration-500 ${BEHIND_BG[0]} ${slot === 1 ? "opacity-100" : "opacity-0"}`} />
+              {/* Christmas: thin gold inner line and snow on the front card (nothing in other themes). */}
+              {isFront && <GoldBorder inset={7} radius={isDesktop ? 23 : 21} />}
 
               {/* Front content */}
               <div
@@ -297,6 +300,7 @@ const CurrencyCards = ({
                   onLimitClick={onLimitClick}
                 />
               </div>
+              {isFront && <SnowCap key={c} seed={11} />}
 
               {/* Edge content when behind: tap to bring forward */}
               {!isFront && (

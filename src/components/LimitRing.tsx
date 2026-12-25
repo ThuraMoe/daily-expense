@@ -1,3 +1,5 @@
+import { useChristmas } from "@/context/AppearanceContext";
+
 /**
  * ringTone
  *
@@ -16,6 +18,8 @@ export function ringTone(spent: number, limit: number): "ok" | "near" | "over" {
 
 /** Arc colour per tone, readable on the blue money gradient. */
 const ARC = { ok: "#ffffff", near: "#ffc04d", over: "#ff7a9c" };
+/** Arc colors in the Christmas theme: warm cream when close, gold when over (on the burgundy card). */
+const ARC_CHRISTMAS = { ok: "#ffffff", near: "#ffd8a0", over: "#e9c46a" };
 
 /** Radius and stroke of the ring, in the 104 × 104 view box. */
 const R = 44;
@@ -38,7 +42,7 @@ interface LimitRingProps {
  *
  * A round progress ring for the monthly limit on the Home money card. The arc
  * starts at the top and fills spent / limit of the circle (full when over), white
- * under 85%, amber up to the limit and pink above it. The centre shows the
+ * under 85%, amber up to the limit and pink above it (Christmas: cream and gold). The centre shows the
  * percentage used, with "of limit" under it when over 100%. The percentage is not
  * money, so it stays visible while amounts are hidden. Tapping it opens the
  * spending limits window.
@@ -47,6 +51,7 @@ interface LimitRingProps {
  */
 const LimitRing = ({ spent, limit, onClick, className = "size-[104px]" }: LimitRingProps) => {
   const tone = ringTone(spent, limit);
+  const christmas = useChristmas();
   const ratio = Math.max(0, spent / limit);
   const pct = Math.round(ratio * 100);
   const dash = Math.min(1, ratio) * CIRC;
@@ -66,7 +71,7 @@ const LimitRing = ({ spent, limit, onClick, className = "size-[104px]" }: LimitR
             cy="52"
             r={R}
             fill="none"
-            stroke={ARC[tone]}
+            stroke={(christmas ? ARC_CHRISTMAS : ARC)[tone]}
             strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={`${dash} ${CIRC}`}

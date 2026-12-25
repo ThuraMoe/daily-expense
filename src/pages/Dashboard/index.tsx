@@ -54,9 +54,10 @@ import { TileLimit } from "@/components/LimitBar";
 import LimitsSheet from "@/components/LimitsSheet";
 import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
+import { CategoryDeco, SnowCap } from "@/components/theme/Christmas";
 
-/** Donut colors for the top 3 categories and "Others". */
-const DONUT_COLORS = ["var(--chart-violet)", "var(--link)", "#c9a400", "var(--warn)"];
+/** Donut colors for the top 3 categories and "Others" (theme colors; see --donut-* in index.css). */
+const DONUT_COLORS = ["var(--donut-1)", "var(--donut-2)", "var(--donut-3)", "var(--donut-4)"];
 
 type RawDay = Record<string, Omit<ExpenseRecord, "id" | "date">>;
 
@@ -89,10 +90,10 @@ function currentMonth(): string {
 /**
  * Card
  *
- * White rounded card used on the dashboard.
+ * White rounded card used on the dashboard (`relative`, so theme decoration can sit in it).
  */
 const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <section className={`rounded-[28px] bg-card md:rounded-[32px] ${className}`}>{children}</section>
+  <section className={`relative rounded-[28px] bg-card md:rounded-[32px] ${className}`}>{children}</section>
 );
 
 /**
@@ -422,10 +423,10 @@ const Dashboard = () => {
 
   const heading = (
     <div className="flex flex-col gap-0.5">
-      <h2 className="text-[28px] font-bold tracking-[-0.5px] md:text-[32px]">
+      <h2 className="text-[28px] font-bold tracking-[-0.5px] text-title md:text-[32px]">
         {isRange ? periodName : month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month, "name") : formatMonth(month)} spending
       </h2>
-      <span className="flex flex-wrap items-baseline gap-x-3 text-[15px] text-muted-foreground">
+      <span className="flex flex-wrap items-baseline gap-x-3 text-[15px] text-subtitle">
         {cards.length > 1 && (
           <>
             <span className="md:hidden">Swipe cards for each currency</span>
@@ -512,11 +513,12 @@ const Dashboard = () => {
   const stats = (
     <div className={`grid grid-cols-3 gap-2.5 ${isCurrentMonth ? "md:hidden" : "md:gap-3"}`}>
       {statTiles.map((s) => (
-        <div key={s.label} className="flex min-w-0 flex-col rounded-[18px] bg-card px-3.5 py-3 md:rounded-[22px] md:px-5 md:py-4">
+        <div key={s.label} className="relative flex min-w-0 flex-col rounded-[18px] bg-card px-3.5 py-3 md:rounded-[22px] md:px-5 md:py-4">
           <span className="text-xs text-muted-foreground md:text-sm">{s.label}</span>
           <span className={`truncate text-lg font-bold md:text-[22px] ${s.tone ?? ""}`}>{s.value}</span>
           {s.sub && <span className="text-xs font-semibold text-muted-foreground md:text-[13px]">{s.sub}</span>}
           {s.extra}
+          {s.label === "Days left" && <SnowCap seed={23} />}
         </div>
       ))}
     </div>
@@ -634,6 +636,7 @@ const Dashboard = () => {
           Total <MaskedAmount>{formatMoney(donutTotal, front)}</MaskedAmount> in {currencySymbol(front)}
         </span>
       )}
+      <CategoryDeco />
     </Card>
   );
 
@@ -706,6 +709,7 @@ const Dashboard = () => {
           })}
         </ul>
       )}
+      <SnowCap seed={37} />
     </Card>
   );
 

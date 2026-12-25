@@ -55,6 +55,17 @@
   --color-avatar: var(--avatar);
   --color-avatar-foreground: var(--avatar-foreground);
   --color-dimmed: var(--dimmed);
+  /* Theme tokens (Themes & Color): each defaults to today's look in the Color · Blue theme */
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-title: var(--title);
+  --color-subtitle: var(--subtitle);
+  --color-bar: var(--bar);
+  --color-money-left: var(--money-left);
+  --color-over-pill: var(--over-pill);
+  --color-over-pill-foreground: var(--over-pill-foreground);
+  --color-toast-action: var(--toast-action);
+  --color-avatar-card: var(--avatar-card);
 }
 
 :root {
@@ -84,6 +95,26 @@
   --tile-alpha: 10%;
   --login-glow-a: #e2e0ff;
   --login-glow-b: #f6dcf2;
+
+  /* Theme tokens. Color · Blue keeps today's look; other themes set their own below. */
+  --selected: var(--inverse);
+  --selected-foreground: var(--inverse-foreground);
+  --title: var(--foreground);
+  --subtitle: var(--muted-foreground);
+  --bar: var(--panel);
+  --money-left: #1426f5;
+  --over-pill: #ffe3ea;
+  --over-pill-foreground: #b0003a;
+  --ring-near: #ffc04d;
+  --ring-over: #ff7a9c;
+  --toast-action: #8c9bff;
+  --avatar-card: var(--avatar);
+  --donut-1: var(--chart-violet);
+  --donut-2: var(--link);
+  --donut-3: #c9a400;
+  --donut-4: var(--warn);
+  --money-shadow: rgba(27, 43, 255, 0.25);
+  --button-shadow: rgba(27, 43, 255, 0.3);
 
   /* shadcn token names, mapped to the design spec so existing components keep working */
   --background: var(--panel);
@@ -141,6 +172,7 @@
   --tile-alpha: 20%;
   --login-glow-a: #2a2466;
   --login-glow-b: #3b1f43;
+  --toast-action: var(--blue);
 
   --background: var(--panel);
   --foreground: #f2f2f7;
@@ -175,6 +207,151 @@
   --sidebar-ring: var(--blue);
 }
 
+/* ── Christmas theme (TASK-034; mockups in .ai-rules/design/themes/christmas/) ──
+   Cream, burgundy and gold; green only as real pine. Light, then dark (Christmas night). */
+[data-theme="christmas"] {
+  --page: #fffdf8;
+  --blue: #8e1b2c;
+  --link: #8e1b2c;
+  --highlight: #f8e9ea;
+  --avatar: #ffffff;
+  --avatar-foreground: #8e1b2c;
+  --avatar-card: #f8e9ea;
+  --good: #2f6b3f;
+  --money-gradient: linear-gradient(140deg, #b3243a 0%, #8e1b2c 50%, #5a0f1c 100%);
+  --money-behind-1: #6e1422;
+  --money-behind-2: #470b15;
+  --glow-main: #faf7f1;
+  --glow-phone: #faf7f1;
+  --login-glow-a: #f3e2c4;
+  --login-glow-b: #f4dfe2;
+  --selected: #8e1b2c;
+  --selected-foreground: #ffffff;
+  --title: #3a0f17;
+  --subtitle: #6b4a3a;
+  --bar: #faf7f1;
+  --money-left: #8e1b2c;
+  --over-pill: #f6dd9c;
+  --over-pill-foreground: #5a0f1c;
+  --ring-near: #ffd8a0;
+  --ring-over: #e9c46a;
+  --toast-action: #e8c170;
+  --donut-1: #8e1b2c;
+  --donut-2: #c9a227;
+  --donut-3: #2f6b3f;
+  --donut-4: #5f7f9e;
+  --money-shadow: rgba(90, 15, 28, 0.25);
+  --button-shadow: rgba(90, 15, 28, 0.3);
+  --ring: #8e1b2c;
+  --primary: #8e1b2c;
+  --chart-violet: #8e1b2c;
+  /* Decoration colors */
+  --xm-snow-a: #ffffff;
+  --xm-snow-b: #f7fafc;
+  --xm-snow-c: #dfe8f0;
+  --xm-snow-stroke: #b9c8d6;
+  --xm-snow-shadow: rgba(60, 90, 120, 0.28);
+  --xm-flake: #a7bacd;
+  --xm-scene-a: #f6efe2;
+  --xm-scene-b: #f8f3ea;
+  --xm-scene-c: #faf7f1;
+  --xm-spark-opacity: 0.3;
+  --xm-month-button: #ffffff;
+  --xm-panel: #faf7f1;
+  --xm-panel-field: #f1ebe0;
+  --xm-panel-soft: #f3ede3;
+  --xm-sheet: #faf7f1;
+}
+.dark[data-theme="christmas"] {
+  --page: #120a0c;
+  --panel: #120a0c;
+  --card: #1f1416;
+  --popover: #1f1416;
+  --border: #33242a;
+  --input: #33242a;
+  --sidebar-border: #33242a;
+  --sidebar-accent: #1f1416;
+  --blue: #b8243a;
+  --link: #e8c170;
+  --highlight: #3a1a20;
+  --avatar: #3a1a20;
+  --avatar-foreground: #f0c36d;
+  --avatar-card: #3a1a20;
+  --good: #6fbf83;
+  --glow-main: #120a0c;
+  --glow-phone: #120a0c;
+  --login-glow-a: #3a1a20;
+  --login-glow-b: #24301f;
+  --chart-1: #e8c170;
+  --selected: #b8243a;
+  --selected-foreground: #ffffff;
+  --title: #f7e9d6;
+  --subtitle: #c9a98f;
+  --bar: #120a0c;
+  --money-left: #8e1b2c;
+  --toast-action: #b8243a;
+  --donut-1: #e0566b;
+  --donut-2: #d9b54a;
+  --donut-3: #4f9a62;
+  --donut-4: #8aa6c4;
+  --ring: #b8243a;
+  --primary: #b8243a;
+  --chart-violet: #e0566b;
+  --xm-snow-a: #f4f6f9;
+  --xm-snow-b: #e6ecf2;
+  --xm-snow-c: #c4d0dc;
+  --xm-snow-stroke: #aebccb;
+  --xm-snow-shadow: rgba(0, 0, 0, 0.45);
+  --xm-flake: #9fb3c8;
+  --xm-scene-a: #24100f;
+  --xm-scene-b: #170b0c;
+  --xm-scene-c: #120a0c;
+  --xm-spark-opacity: 0.45;
+  --xm-month-button: #2a1b1f;
+  --xm-panel: #120a0c;
+  --xm-panel-field: #2a1b1f;
+  --xm-panel-soft: #2a1b1f;
+  --xm-sheet: #1f1416;
+}
+/* Panels and boxes that slide up (Add expense, Add income, Spending limits, Currencies):
+   cream (dark: wine) with warm fields. */
+[data-theme="christmas"] [data-xm-panel] {
+  --panel: var(--xm-panel-field);
+  --soft: var(--xm-panel-soft);
+  background: var(--xm-panel);
+}
+[data-theme="christmas"] [data-xm-sheet] {
+  --panel: var(--xm-panel-soft);
+  --soft: var(--xm-panel-soft);
+  background: var(--xm-sheet);
+}
+/* The month button at the top of Home: solid (white; dark: wine). */
+[data-theme="christmas"] [data-period-button] {
+  background: var(--xm-month-button);
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(0, 30, 40, 0.18);
+}
+/* The lights on the Home "By category" card twinkle slowly while animations may run. */
+@keyframes xm-twinkle {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+html[data-motion="on"] .xm-bulb {
+  animation: xm-twinkle 1.8s ease-in-out infinite alternate;
+}
+/* The top scene sits behind the page; everything in the page stays above it. */
+[data-theme="christmas"] main[data-shell] {
+  position: relative;
+}
+[data-theme="christmas"] main[data-shell] > *:not([data-xm-behind]) {
+  position: relative;
+  z-index: 1;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -201,10 +378,10 @@
   background: var(--money-behind-2);
 }
 @utility shadow-money {
-  box-shadow: 0 18px 40px rgba(27, 43, 255, 0.25);
+  box-shadow: 0 18px 40px var(--money-shadow);
 }
 @utility shadow-blue-button {
-  box-shadow: 0 10px 24px rgba(27, 43, 255, 0.3);
+  box-shadow: 0 10px 24px var(--button-shadow);
 }
 @utility shadow-panel {
   box-shadow: 0 20px 50px rgba(11, 11, 18, 0.1);
@@ -245,5 +422,32 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Falling snow (Christmas, Animations on): a few soft flakes drift down behind the page. */
+@keyframes xm-fall {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+  to {
+    transform: translate3d(var(--xm-drift, 20px), 112vh, 0);
+  }
+}
+@keyframes xm-sway {
+  0%,
+  100% {
+    margin-left: 0;
+  }
+  50% {
+    margin-left: 14px;
+  }
+}
+html:not([data-motion="on"]) [data-xm-falling] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-xm-falling] {
+    display: none;
   }
 }
