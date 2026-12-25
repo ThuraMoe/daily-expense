@@ -294,6 +294,21 @@ The phone status-bar color follows the theme.
 - Files: `add-expense.png`, `add-expense-dark.png`, `add-expense-overview.png`, script
   `mockup-add-expense.cjs` (DARK=1 for dark).
 
+### Christmas Add income (light and dark), approved
+
+- Same look as Add expense: cream / wine panel, small bells and pine at the top, burgundy
+  selected currency and "Add income" button, "+ Note" burgundy (dark: gold), small snowflakes
+  in free space only, no garland.
+- Snow: amount box from the middle to the right; "Add income" and "Done" buttons from the
+  left to the middle.
+- **Amount box border stays green** (income meaning) but uses pine green `#2f6b3f`
+  (dark `#4f9a62`) so it fits Christmas.
+- **Snow height also respects the space above a card.** The code measures text and controls
+  just above the card (inside the panel) and keeps the snow mounds below them. Example: the
+  "Add income" button sits close to "+ Note", so its snow is low and flat.
+- Files: `add-income.png`, `add-income-dark.png`, `add-income-overview.png`, script
+  `mockup-add-income.cjs` (DARK=1 for dark).
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -305,7 +320,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark) |
 
 ## Build order (after the owner approves the mockups)
 
