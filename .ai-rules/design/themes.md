@@ -212,6 +212,22 @@ The phone status-bar color follows the theme.
   `#cf5f80`, silver `#a9aeb7`. Files: `compare-dark.png`, `compare-dark-middle.png`,
   `compare-dark-end.png`, `compare-dark-overview.png`, script `mockup-compare-dark.cjs`.
 
+### Christmas Me (light), approved
+
+- Top: same cream scene as Home, with the gold bells, red bow and baubles in the gap between
+  the "Me" title and the buttons.
+- **Snow on card tops:** soft, bumpy snow with a blue-grey shadow and a few short, thin,
+  see-through icicles. It runs **only from the middle of the top edge to the right corner**
+  (the owner asked for this, not the whole top), and only on the profile card and the Look
+  card. It never covers text.
+- Profile photo: a small Santa hat; the photo circle gets a light pink fill so it shows on
+  the white card.
+- New row **"Themes & Color"** as the first row of the Look card, showing the active theme
+  name with two small color dots. It opens the Themes & Color page (needs its own mockup).
+- Selected "Auto" button: burgundy. Random snowflakes and holly in about one row in three,
+  in the gap between the label and the value. Pine garland at the bottom of the App card.
+- Files: `me.png`, `me-end.png`, `me-overview.png`, script `mockup-me.cjs`.
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
@@ -223,7 +239,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 | Theme | Saved pages |
 |---|---|
 | Forest | home (light, dark, dark fireflies preview) |
-| Christmas | home (light, dark), history (light, dark), compare (light, dark) |
+| Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light) |
 
 ## Build order (after the owner approves the mockups)
 
