@@ -210,6 +210,16 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 ---
 
+## Browser tests in the repo (owner decision, 2026-12-25, TASK-031)
+
+**Decision:** Browser tests live in `tests/e2e/`: plain Node scripts that drive the real app in headless Chromium with Playwright, against a test server (`npm run test:server`, port 5199) that swaps Firebase for fakes in `tests/e2e/mocks/` (sample data, date fixed to 22 Dec 2026). Each script prints `N passed, M failed`. Screenshot-only helper scripts are not kept. Playwright is not an app dependency.
+
+**Why:** The owner wants to see which checks were made for each change. Before this, the scripts lived only in a private scratch folder.
+
+**How to apply:** Each new feature or fix adds or updates a script and its README row. Small changes run only the scripts for that area; changes across the whole app run all of them. This replaces the old "no test files" rule.
+
+---
+
 ---
 
 > Warning: If you think a decision here should be changed, say so and explain why - do not silently reverse it.

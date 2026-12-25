@@ -114,7 +114,8 @@ When starting a new session, the AI must read this file first to understand the 
 | 46 | 2026-12-25 | Docs only: the owner checked everything on phone and PC on production; every open verify / owner check step in finished tasks is now ticked in TASKS. Merged into `main` | Pick the next task (TASK-021, AI tips, is the only one left) |
 | 47 | 2026-12-25 | Phone hints (TASK-028): History says to swipe and peeks the first row until the user swipes once; Add expense shows "Category · 19", an edge fade and ‹ › buttons on the category strip. Merged into `main` | Owner checks on phone; then the Compare category focus and Home top titles plans |
 | 48 | 2026-12-25 | History (phone): the row being swiped or peeking gets a light tint so it is clear which row moves (TASK-029). Merged into `main` | Owner checks on phone; then the Compare category focus and Home top titles plans |
-| 49 | 2026-12-25 | Compare: "Filter" button in By category opens wrapped category chips (multi-select, no sideways scroll); the list shows only the chosen ones (TASK-030). On `new-ui` only | Merge into `main` when asked; owner checks |
+| 49 | 2026-12-25 | Compare: "Filter" button in By category opens wrapped category chips (multi-select, no sideways scroll); the list shows only the chosen ones (TASK-030). Merged into `main` | Owner checks on phone and PC |
+| 50 | 2026-12-25 | Browser tests added to the repo in `tests/e2e/` (TASK-031): 19 Playwright scripts, fake Firebase, `npm run test:server`, README with what each checks; rules changed from "no test files". Merged into `main` | Owner checks on phone and PC; then the Home top titles plan |
 
 ---
 

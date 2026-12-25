@@ -33,7 +33,7 @@ Read a PRD file and generate a detailed, step-by-step task list the AI will use 
 
 ## Constraints (from this project)
 
-- No test files — this project has no automated tests
+- Tests: add or update a browser test script in `tests/e2e/` (see its README); no unit tests
 - No service layer — Firebase calls go directly in components
 - All new components use Tailwind CSS only
 - Match the JSDoc comment style from `.ai-rules/AI.md`

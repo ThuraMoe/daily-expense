@@ -30,7 +30,7 @@ Work through a task list file one subtask at a time. Show a clear diff before ea
 - All new UI uses Tailwind CSS only
 - Firebase calls go directly in components — no service layer abstraction
 - JSDoc comments required on every component and exported function (see `.ai-rules/AI.md`)
-- No test files
+- Tests only as browser scripts in `tests/e2e/` (see its README)
 - Do not modify `.env` or Firebase credentials
 - Do not change dev port without updating both `vite.config.ts` and `docker-compose.yml`
 

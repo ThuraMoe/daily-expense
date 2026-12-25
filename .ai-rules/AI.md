@@ -128,8 +128,9 @@ export const formatCurrency = (amount, currency) => { ... }
 
 ## Testing
 
-- There are no automated tests in this project.
-- Do not generate test files, test utilities, or testing library configs unless explicitly asked.
+- Browser tests live in `tests/e2e/` (owner decision, 2026-12-25): plain Node scripts that drive the real app in headless Chromium with Playwright, against a test server (`npm run test:server`, port 5199) that swaps Firebase for the fakes in `tests/e2e/mocks/`. Each prints `N passed, M failed`. See `tests/e2e/README.md`.
+- Add or update a script there for each new feature or fix, and add it to the README table. Small changes run only the scripts for that area; changes across the whole app run all of them.
+- No unit-test framework (Jest, Vitest) and no test files inside `src/`. Playwright is not an app dependency (install it with `npm install --no-save playwright`).
 
 ## Change Control
 
