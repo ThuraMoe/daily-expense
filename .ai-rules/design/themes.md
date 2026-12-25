@@ -108,13 +108,24 @@ The phone status-bar color follows the theme.
 
 ### Christmas mockup notes
 
+- Owner: the first Christmas green looked too much like Forest, so Christmas uses **red** as its
+  main color (Forest keeps green). Mockup shows Forest and Christmas side by side.
 - Scene: night sky `#0b3242 → #145a63 → #3f8f8a`, falling snow dots and snowflakes, two snowy
   hills (`#e8f2f3`, white), a cottage with garden, a big Christmas tree with a warm glow, a gift,
-  a small snowman, two pines at the left; fades into the page `#f2f6f4`.
+  a small snowman, two pines at the left; fades into the page `#f6f3f2`.
 - Title white with a soft shadow; subtitle `#d8ece9`. The month button must be solid white on
-  this dark sky (it is see-through today). Avatar letter red `#c62a3a`.
-- Main green `#0f7a4f`, tint `#e3f3ea`. Money card `#2a9d6b → #127a4e → #0a4a32`; cards behind
-  `#0b5137`, `#07331f`. Chart green swapped for red `#c62a3a`.
+  this dark sky (it is see-through today). Avatar letter red.
+- Main red `#c8102e` (links `#b80f2a`), tint `#fdeaec`. Money card `#e8434f → #c8102e → #7d0a1c`;
+  cards behind `#8e0c20`, `#5c0714`. Chart red swapped for green `#1f7a4d`.
+- To fix in the build: the over-limit ring and "over" pill are pink on a red card and stand out
+  less; use gold (`#ffd166`) for the over-limit ring in Christmas.
+- After the owner approves Home, design **every page** for this theme (see "Pages per theme").
+
+## Pages per theme (owner request)
+
+After the owner approves a theme's Home, make a mockup of every page and save each page as its
+own file: `.ai-rules/design/themes/<theme>/<page>.png` for home, history, compare, me,
+add-expense, login, category, title. List them here when done.
 
 ## Build order (after the owner approves the mockups)
 
