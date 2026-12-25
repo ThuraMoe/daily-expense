@@ -8,32 +8,109 @@ They never touch real data. The test server swaps Firebase for fake versions in
 `mocks/` with sample expenses, income and limits for December 2026, and the date
 is fixed to 22 December 2026. The fake data resets on every page load.
 
-## How to run
+## Before you start (once per computer)
 
-1. Once: install Playwright and its browser (not part of the app's packages):
+You need Node.js 20 or newer. Check with:
 
-   ```bash
-   npm install --no-save playwright
-   ```
+```bash
+node --version
+```
 
-   ```bash
-   npx playwright install chromium
-   ```
+**Step 1.** Open a terminal in the project folder (the one with `package.json`).
 
-2. Start the test server in one terminal (http://localhost:5199):
+**Step 2.** Install the app's packages, if you have not already:
 
-   ```bash
-   npm run test:server
-   ```
+```bash
+npm install
+```
 
-3. In another terminal, run one script, for example:
+**Step 3.** Install Playwright. It is not one of the app's packages, so `--no-save`
+keeps `package.json` unchanged. Run this again after each `npm install`, which
+removes it:
 
-   ```bash
-   node tests/e2e/hint.cjs
-   ```
+```bash
+npm install --no-save playwright
+```
 
-   Each script prints `N passed, M failed`, and a `FAIL …` line for each failed check.
-   Screenshots go to `tests/e2e/screenshots/` (not committed).
+**Step 4.** Download the browser Playwright uses (about 150 MB, once):
+
+```bash
+npx playwright install chromium
+```
+
+## Run the tests
+
+**Step 1. Start the test server.** Keep this terminal open while you test:
+
+```bash
+npm run test:server
+```
+
+Wait until it prints `Local: http://localhost:5199/`. The test server runs the
+app from `src/` with fake Firebase, so nothing is read from or saved to your real
+data. You can open http://localhost:5199 in your own browser to look around; the
+fake data comes back on every reload.
+
+**Step 2. Open a second terminal** in the project folder.
+
+**Step 3. Run one script.** For example, the History swipe hints:
+
+```bash
+node tests/e2e/hint.cjs
+```
+
+**Step 4. Read the result.** The last lines look like this:
+
+```
+no errors
+41 passed, 0 failed
+```
+
+- `no errors` means the page showed no JavaScript errors. Otherwise it lists them.
+- `N passed, M failed` counts the checks. Each failed check also prints a line
+  starting with `FAIL` that says what was expected.
+- Some scripts save screenshots in `tests/e2e/screenshots/` (not committed). Open
+  them to see what the test saw.
+
+**Step 5. Run more scripts.** Pick the ones for the part of the app you changed
+(see the table below). To run every script one after another:
+
+```bash
+for f in tests/e2e/*.cjs; do echo "== $f"; node "$f" | tail -2; done
+```
+
+This takes about 15 to 20 minutes; `all.cjs` alone takes 5 to 8.
+
+**Step 6. Stop the test server** with Ctrl+C in its terminal.
+
+## When something goes wrong
+
+- **`Cannot find module 'playwright'`:** do "Before you start", step 3, again.
+- **`Executable doesn't exist` or a browser download message:** do step 4 again.
+- **`connect ECONNREFUSED 127.0.0.1:5199` or a timeout at the start:** the test
+  server is not running. Do "Run the tests", step 1, and wait for the `Local:` line.
+- **`Port 5199 is in use`:** a test server is already running. Use it, or stop it first.
+- **A check fails:** read its `FAIL` line, open the screenshots, and open
+  http://localhost:5199 in your browser to try the same steps by hand. If the app
+  changed on purpose (a new label, a moved button), update the check in the script.
+
+## Add a test for a new feature
+
+1. Copy the closest script, for example `dec.cjs` (short) or `hint.cjs` (phone
+   swipes), to a new name such as `myfeature.cjs`.
+2. Keep the top: the `ok()` helper, `chromium.launch()`, and
+   `p.clock.setFixedTime(new Date('2026-12-22T10:00:00'))` so dates match the fake data.
+3. Find things the way a user would: `p.getByRole('button', { name: 'Filter' })`,
+   `p.getByText('…')`, `p.getByLabel('Amount')`.
+4. Check what should be true with `ok(condition, 'what it means')`.
+5. Try phone sizes (360 and 390px, `hasTouch: true, isMobile: true`) and PC
+   (1440px), and dark mode with `colorScheme: 'dark'` where the look matters.
+6. Keep the last two lines that print the errors and `N passed, M failed`.
+7. Run it until it passes, then add a row for it to the table below.
+
+The fake data is in `mocks/mock-db.ts` (`seed()`). A script can start with an
+empty account (a new user) by running
+`await p.addInitScript(() => { window.__emptyDb = true; })` before opening the page.
 
 Small changes run only the scripts for that area. Changes across the whole app
 run all of them.

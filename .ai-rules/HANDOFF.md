@@ -116,6 +116,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 48 | 2026-12-25 | History (phone): the row being swiped or peeking gets a light tint so it is clear which row moves (TASK-029). Merged into `main` | Owner checks on phone; then the Compare category focus and Home top titles plans |
 | 49 | 2026-12-25 | Compare: "Filter" button in By category opens wrapped category chips (multi-select, no sideways scroll); the list shows only the chosen ones (TASK-030). Merged into `main` | Owner checks on phone and PC |
 | 50 | 2026-12-25 | Browser tests added to the repo in `tests/e2e/` (TASK-031): 19 Playwright scripts, fake Firebase, `npm run test:server`, README with what each checks; rules changed from "no test files". Merged into `main` | Owner checks on phone and PC; then the Home top titles plan |
+| 51 | 2026-12-25 | Test README rewritten step by step (setup, run, read results, problems, add a test); lint error fixed by removing the unused `tailwind.config.js` (built CSS identical). Merged into `main` | Owner checks Compare filter; then the Home top titles plan |
 
 ---
 
