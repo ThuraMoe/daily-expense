@@ -1,0 +1,84 @@
+// In-memory fake of firebase/database for local testing.
+type Listener = { path: string; q: any; cb: (s: any) => void };
+const W = window as any;
+function seed() {
+  const de: any = {};
+  let n = 0;
+  const id = () => `-N${String(1000000 + n++).padStart(9, "0")}`;
+  const cats = ["Groceries","Dining Out","Snacks","Drink","Transport","Entertainment","Bill","Personal Care","Healthcare","Family","Friends","Trip","Others"];
+  const today = new Date();
+  for (let back = 75; back >= 0; back--) {
+    if (back % 7 === 3) continue; // leave some missing days
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const day: any = {};
+    const count = 1 + ((back * 7) % 4);
+    for (let i = 0; i < count; i++) {
+      const cat = cats[(back * 3 + i * 5) % cats.length];
+      const cur = (back + i) % 9 === 0 ? "៛" : (back + i) % 11 === 0 ? "Ks" : "$";
+      const amt = cur === "$" ? Math.round(((back * 13 + i * 7) % 40 + 2.5) * 100) / 100 : cur === "៛" ? 4000 + (back % 5) * 1000 : 3000 + (i % 3) * 2000;
+      const rec: any = { name: cat === "Drink" ? "Coffee" : cat, amount: amt, currency: cur, category: cat, date: key, note: "" };
+      if (!((back + i) % 13 === 0)) rec.active = (back + i) % 17 !== 0;
+      day[id()] = rec;
+    }
+    de[key] = day;
+  }
+  const inc: any = {};
+  for (let b = 0; b < 3; b++) {
+    const d = new Date(today.getFullYear(), today.getMonth() - b, 1);
+    const m = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+    inc[m] = { [id()]: { amount: 1800 - b * 100, currency: "$", source: "Salary", date: `${m}-01`, note: "" },
+               [id()]: { amount: 120000, currency: "Ks", source: "Freelance", date: `${m}-05`, note: "" } };
+  }
+  return { expenses: { users: { test: { "daily-expenses": de, income: inc, preferences: { maskAmounts: false } } } } };
+}
+const DB: any = W.__emptyDb ? { expenses: { users: { test: {} } } } : seed();
+W.__DB = DB;
+const listeners: Listener[] = [];
+let pushN = 0;
+const parts = (p: string) => p.split("/").filter(Boolean);
+function getAt(p: string) { let o = DB; for (const k of parts(p)) { if (o == null) return null; o = o[k]; } return o ?? null; }
+function setAt(p: string, v: any) {
+  const ks = parts(p); let o = DB;
+  for (const k of ks.slice(0, -1)) { if (o[k] == null || typeof o[k] !== "object") o[k] = {}; o = o[k]; }
+  const last = ks[ks.length - 1];
+  if (v === null || v === undefined) delete o[last]; else o[last] = JSON.parse(JSON.stringify(v));
+  prune(DB);
+}
+function prune(o: any) { if (o && typeof o === "object") for (const k of Object.keys(o)) { prune(o[k]); if (o[k] && typeof o[k] === "object" && Object.keys(o[k]).length === 0) delete o[k]; } }
+class Snap {
+  constructor(public key: string | null, private v: any) {}
+  val() { return this.v === undefined ? null : JSON.parse(JSON.stringify(this.v)); }
+  exists() { return this.v !== null && this.v !== undefined; }
+  forEach(cb: (s: Snap) => any) { if (this.v && typeof this.v === "object") for (const k of Object.keys(this.v).sort()) { if (cb(new Snap(k, this.v[k])) === true) break; } return false; }
+}
+function read(q: any) {
+  let v = getAt(q.path);
+  if (v && typeof v === "object" && (q.start || q.end)) {
+    const out: any = {};
+    for (const k of Object.keys(v).sort()) if ((!q.start || k >= q.start) && (!q.end || k <= q.end)) out[k] = v[k];
+    v = Object.keys(out).length ? out : null;
+  }
+  return new Snap(parts(q.path).pop() ?? null, v);
+}
+function notify() { for (const l of [...listeners]) l.cb(read(l.q)); }
+const delay = () => new Promise((r) => setTimeout(r, W.__delay ?? 120));
+export const getDatabase = () => ({});
+export const ref = (_db: any, path = "") => ({ path, key: parts(path).pop() ?? null });
+export const orderByKey = () => ({});
+export const limitToFirst = (n: number) => ({ limit: n });
+export const startAt = (v: string) => ({ start: v });
+export const endAt = (v: string) => ({ end: v });
+export const query = (r: any, ...c: any[]) => Object.assign({}, r, ...c);
+export const get = async (q: any) => { await delay(); if (W.__fail) throw new Error("boom"); return read(q); };
+export const onValue = (q: any, cb: any, err?: any) => {
+  const l = { path: q.path, q, cb };
+  setTimeout(() => { if (W.__fail) { err?.(new Error("boom")); return; } listeners.push(l); cb(read(q)); }, W.__delay ?? 120);
+  return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); };
+};
+export const push = (r: any) => { const key = `-Z${String(Date.now())}${String(pushN++).padStart(4, "0")}`; return { path: `${r.path}/${key}`, key }; };
+export const set = async (r: any, v: any) => { await delay(); setAt(r.path, v); notify(); };
+export const update = async (r: any, v: any) => { await delay(); for (const [k, val] of Object.entries(v)) setAt(`${r.path}/${k}`, val); notify(); };
+export const remove = async (r: any) => { await delay(); setAt(r.path, null); notify(); };
+export const child = (r: any, p: string) => ({ path: `${r.path}/${p}`, key: p });
+export type DataSnapshot = Snap;
