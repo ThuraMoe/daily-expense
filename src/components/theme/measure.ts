@@ -45,10 +45,11 @@ export function contentBoxes(host: HTMLElement, withBackgrounds = false): Box[] 
     if (r.width < 1 || r.height < 1) return;
     out.push({ left: r.left - hr.left, top: r.top - hr.top, right: r.right - hr.left, bottom: r.bottom - hr.top });
   };
-  for (const el of Array.from(host.querySelectorAll<HTMLElement>("*"))) {
+  // The host itself too: a heading or label can hold its text directly.
+  for (const el of [host, ...Array.from(host.querySelectorAll<HTMLElement>("*"))]) {
     if (el.closest("[data-deco]")) continue;
     const tag = el.tagName;
-    if (tag === "svg" || tag === "IMG" || tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+    if (el !== host && (tag === "svg" || tag === "IMG" || tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT")) {
       add(el.getBoundingClientRect());
       continue;
     }

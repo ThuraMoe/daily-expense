@@ -182,49 +182,65 @@ export const TopScene = ({ variant, routeKey }: { variant: "home" | "page"; rout
   const height = home ? 270 : 150;
 
   // Bells: in the widest free space of the title row (between the title and the buttons).
-  useRemeasure(
-    () => {
-      const host = hostRef.current;
-      const svg = bellsRef.current;
-      const main = host?.parentElement;
-      if (!host || !main) return;
-      const row = Array.from(main.querySelectorAll<HTMLElement>("[data-topbar-row]")).find((e) => e.offsetParent);
-      const mr = host.getBoundingClientRect();
-      // Gold sparkle dots never sit on the title row or a heading in the scene's height.
-      const near = [row, ...Array.from(main.querySelectorAll<HTMLElement>("h1, h2"))].filter(
-        (e): e is HTMLElement => !!e && !!e.offsetParent && e.getBoundingClientRect().top < mr.top + height
-      );
-      const keepOut: Box[] = near.flatMap((e) => {
-        const er = e.getBoundingClientRect();
-        const dx = er.left - mr.left;
-        const dy = er.top - mr.top;
-        return contentBoxes(e).map((b) => ({ left: b.left + dx, top: b.top + dy, right: b.right + dx, bottom: b.bottom + dy }));
-      });
-      for (const c of Array.from(host.querySelectorAll<SVGCircleElement>('circle[fill="#f3d48a"]'))) {
-        const cr = c.getBoundingClientRect();
-        const box = { left: cr.left - mr.left, top: cr.top - mr.top, right: cr.right - mr.left, bottom: cr.bottom - mr.top };
-        c.style.display = hits(box, keepOut, 3) ? "none" : "";
-      }
-      if (!svg || home) return;
-      svg.style.display = "none";
-      if (!row) return;
-      const rr = row.getBoundingClientRect();
-      const boxes = contentBoxes(row).filter((b) => b.bottom - b.top < 80);
-      // The row's right edge counts as an end, so a title with nothing to its right still gets bells.
-      boxes.push({ left: rr.width, top: 0, right: rr.width + 1, bottom: rr.height });
-      const gap = largestGap(boxes, 0, rr.height);
-      if (!gap || gap.b - gap.a < 58) return;
-      const scale = Math.min(1, (gap.b - gap.a - 8) / 84);
-      const cx = rr.left - mr.left + (gap.a + gap.b) / 2;
-      svg.style.display = "block";
-      svg.style.left = `${cx - 45 * scale}px`;
-      svg.style.top = `${Math.max(0, rr.top - mr.top - 12)}px`;
-      svg.style.width = `${90 * scale}px`;
-      svg.style.height = `${80 * scale}px`;
-    },
-    () => hostRef.current?.parentElement,
-    christmas
-  );
+  const measure = () => {
+    const host = hostRef.current;
+    const svg = bellsRef.current;
+    const main = host?.parentElement;
+    if (!host || !main) return;
+    const row = Array.from(main.querySelectorAll<HTMLElement>("[data-topbar-row]")).find((e) => e.offsetParent);
+    const mr = host.getBoundingClientRect();
+    // Gold sparkle dots never sit on the title row or a heading in the scene's height.
+    const near = [row, ...Array.from(main.querySelectorAll<HTMLElement>("h1, h2"))].filter(
+      (e): e is HTMLElement => !!e && !!e.offsetParent && e.getBoundingClientRect().top < mr.top + height
+    );
+    const keepOut: Box[] = near.flatMap((e) => {
+      const er = e.getBoundingClientRect();
+      const dx = er.left - mr.left;
+      const dy = er.top - mr.top;
+      return contentBoxes(e).map((b) => ({ left: b.left + dx, top: b.top + dy, right: b.right + dx, bottom: b.bottom + dy }));
+    });
+    for (const c of Array.from(host.querySelectorAll<SVGCircleElement>('circle[fill="#f3d48a"]'))) {
+      const cr = c.getBoundingClientRect();
+      const box = { left: cr.left - mr.left, top: cr.top - mr.top, right: cr.right - mr.left, bottom: cr.bottom - mr.top };
+      c.style.display = hits(box, keepOut, 3) ? "none" : "";
+    }
+    if (!svg || home) return;
+    svg.style.display = "none";
+    if (!row) return;
+    const rr = row.getBoundingClientRect();
+    const boxes = contentBoxes(row).filter((b) => b.bottom - b.top < 80);
+    // The row's right edge counts as an end, so a title with nothing to its right still gets bells.
+    boxes.push({ left: rr.width, top: 0, right: rr.width + 1, bottom: rr.height });
+    const gap = largestGap(boxes, 0, rr.height);
+    if (!gap || gap.b - gap.a < 58) return;
+    const scale = Math.min(1, (gap.b - gap.a - 8) / 84);
+    const cx = rr.left - mr.left + (gap.a + gap.b) / 2;
+    svg.style.display = "block";
+    svg.style.left = `${cx - 45 * scale}px`;
+    svg.style.top = `${Math.max(0, rr.top - mr.top - 12)}px`;
+    svg.style.width = `${90 * scale}px`;
+    svg.style.height = `${80 * scale}px`;
+  };
+  useRemeasure(measure, () => hostRef.current?.parentElement, christmas);
+
+  // The page's heading often appears after its data loads, without the page changing size:
+  // measure again (once per frame at most) when the page's content changes.
+  const remeasure = useRef(measure);
+  remeasure.current = measure;
+  useEffect(() => {
+    const main = hostRef.current?.parentElement;
+    if (!christmas || !main) return;
+    let frame = 0;
+    const mo = new MutationObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => remeasure.current());
+    });
+    mo.observe(main, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [christmas, routeKey]);
 
   if (!christmas) return null;
   return (
