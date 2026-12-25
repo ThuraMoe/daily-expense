@@ -232,6 +232,25 @@ The phone status-bar color follows the theme.
   (moonlit, `#f4f6f9 → #c4d0dc`) with a darker shadow so it stands out on dark cards.
   Files: `me-dark.png`, `me-dark-end.png`, `me-dark-overview.png`, script `mockup-me-dark.cjs`.
 
+### Christmas snow on card tops (all pages), approved
+
+- The owner asked for the Me page snow on Home, History and Compare too, light and dark.
+- Same look everywhere: soft, bumpy snow with a shadow and a few short, thin, see-through
+  icicles, **only from the middle of the card's top edge to the right corner**.
+- Cards with snow:
+  - Home: the big money card ("US Dollar"), the "Days left" tile, the "Today" card.
+  - History: the big "Spent in December" card, the first day card.
+  - Compare: the totals table card, the first category card.
+  - Me: the profile card, the Look card.
+- **Never covers text, amounts or buttons.** The code measures where the first text, icon or
+  button starts in the right half of each card, and the snow and icicles stop 3px above it.
+  On a card whose text sits close to the top edge, the snow mostly rises above the card and
+  has no icicles.
+- Light: snow `#ffffff → #dfe8f0`, outline `#b9c8d6`, soft blue-grey shadow. Dark (moonlit):
+  `#f4f6f9 → #c4d0dc`, outline `#aebccb`, darker shadow.
+- The Home, History and Compare images and scripts in `themes/christmas/` were redrawn with
+  the snow (the 2-month Compare image too).
+
 ## Pages per theme (owner request)
 
 After the owner approves a theme's Home, make a mockup of every page, light and dark, and save
