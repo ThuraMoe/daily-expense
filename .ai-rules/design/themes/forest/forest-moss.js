@@ -59,7 +59,7 @@ window.forestGrass = (cards, dark) => {
       for (const k of [-1, 1]) { g.fillStyle = col[0]; g.beginPath(); g.ellipse(k * 2.6, -1.4, 2.8, 2, k * -.5, 0, 7); g.fill(); g.fillStyle = col[1]; g.beginPath(); g.ellipse(k * 1.9, 1.5, 1.8, 1.4, k * .5, 0, 7); g.fill();
         g.fillStyle = 'rgba(60,40,20,.5)'; g.beginPath(); g.arc(k * 3.4, -2, .45, 0, 7); g.fill(); }
       g.strokeStyle = '#3a2a1a'; g.lineWidth = .7; g.beginPath(); g.moveTo(0, -2.4); g.lineTo(0, 2.6); g.stroke(); g.lineWidth = .3; g.beginPath(); g.moveTo(0, -2.4); g.quadraticCurveTo(-.6, -4, -1.4, -4.6); g.moveTo(0, -2.4); g.quadraticCurveTo(.6, -4, 1.4, -4.6); g.stroke(); g.restore(); };
-    if (dark) { for (let i = 0; i < (r.width > 200 ? 2 : 1); i++) { const x = side ? W - pw * (.15 + rnd() * .6) : pw * (.15 + rnd() * .6); const t = top(x); if (t < 8) continue; firefly(x, Math.max(5, H - t - 2 - rnd() * 4)); } }
+    if (dark) { for (let i = 0; i < (r.width > 200 ? 4 : 2); i++) { const x = side ? W - pw * (.15 + rnd() * .6) : pw * (.15 + rnd() * .6); const t = top(x); if (t < 8) continue; firefly(x, Math.max(5, H - t - 2 - rnd() * 4)); } }
     else { const pick = (idx * 5 + 1) % 3; // 0 ladybug, 1 butterfly, 2 both on wide cards
       if ((pick === 0 || pick === 2) && tc > 8) ladybug(cx0, H - tc + 2.5, (rnd() - .5) * 1.2);
       if (pick !== 0 || r.width > 200) { const bx = side ? W - pw * (.45 + rnd() * .3) : pw * (.45 + rnd() * .3), room = L(bx);
