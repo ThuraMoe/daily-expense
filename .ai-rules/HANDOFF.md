@@ -123,6 +123,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 55 | 2026-12-26 | Forest Home mockup redone (TASK-033): painted misty deep-green fir forest, no cartoon, no animation; birds and butterflies by the title (light), branch with songbirds / owls in By category, 🌙 moon with moonlight on the money card (dark), low moss in the emptier bottom corner of each card with a ladybug or butterfly (light) or fireflies (dark). Saved in `.ai-rules/design/themes/forest/`, notes in `themes.md`. Nothing built | Forest mockups for the rest of the pages, light and dark |
 | 56 | 2026-12-26 | Forest History mockup (light and dark) approved: theme-green pills, readable hint text, solid dark cards, moss at the end of the list, more fireflies at night. Generic script `forest/page.cjs` for the other pages | Next Forest page: Compare |
 | 57 | 2026-12-26 | Forest Compare mockup (light and dark) approved: forest bugs in random places on the category cards instead of moss (`forest-bugs.js`), frosted strip behind titles on the dark trees (light) | Next Forest page: Me |
+| 58 | 2026-12-26 | Forest Me mockup (light and dark) approved: no moss; birds perched on card tops (owls at night) and small bugs inside (`forestBirds`, `page.cjs ... critters`); Themes & Color row shows "Forest" | Next Forest page: Category |
 
 ---
 

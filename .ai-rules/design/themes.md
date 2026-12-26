@@ -142,6 +142,11 @@ misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`
   Each card's bug goes to a **different random place** (a 3 × 3 grid of zones, not reusing the zones of
   the cards just before), never over text, numbers or bars; about 7 cards in 10 get one. The summary
   card keeps its corner moss. "By category" and its note get the frosted strip in light mode.
+- **Me:** approved 2026-12-26 (light and dark). **No moss** on any card (owner: "Some birds and insect. Not
+  grass."). Small songbirds perch on the top edge of every other card (one or two; at night an owl with
+  glowing eyes), only where nothing is above it (`forestBirds` in `forest/forest-bugs.js`), plus one
+  small bug inside the cards as on Compare. The Themes & Color row reads "Forest" with green dots.
+  Mockup: `node page.cjs /settings <light|dark> me critters`.
 - **Still to fix in the build:** Add expense shadow is blue; the Groceries icon tile is purple;
   the green chart color must not clash with the theme green; hard-coded blues must use theme colors.
 
@@ -424,7 +429,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 
 | Theme | Saved pages |
 |---|---|
-| Forest | home (light, dark), history (light, dark), compare (light, dark) |
+| Forest | home (light, dark), history (light, dark), compare (light, dark), me (light, dark) |
 | Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark), spending limits box (light, dark), currencies box (light, dark) |
 
 ## Build order (after the owner approves the mockups)
