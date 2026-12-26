@@ -5,7 +5,7 @@
 window.forestBugs = (cards, dark) => {
   let sd = 4242; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
   const kinds = dark ? ['firefly', 'firefly', 'moth', 'fireflies'] : ['ladybug', 'beetle', 'butterfly', 'moth', 'dragonfly', 'caterpillar', 'snail', 'ant'];
-  let ki = Math.floor(rnd() * kinds.length);
+  let ki = Math.floor(rnd() * kinds.length); const used = [];
   const paint = (g, kind) => { // drawn in a 24 x 20 box, centre (12, 10)
     g.lineCap = 'round'; g.lineJoin = 'round';
     const legs = (x, y, n, sp, len, col) => { g.strokeStyle = col; g.lineWidth = .5; for (let i = 0; i < n; i++) for (const k of [-1, 1]) { const yy = y + (i - (n - 1) / 2) * sp; g.beginPath(); g.moveTo(x, yy); g.quadraticCurveTo(x + k * len * .6, yy - .6, x + k * len, yy + .8 + i * .3); g.stroke(); } };
@@ -40,17 +40,21 @@ window.forestBugs = (cards, dark) => {
   };
   cards.forEach((c, idx) => {
     if (rnd() < .3) return; // not every card
-    const r = c.getBoundingClientRect(); const K = 1.3, BW = Math.round(24 * K), BH = Math.round(20 * K), pad = 8;
-    const obs = [...c.querySelectorAll('*')].filter(e => e.tagName !== 'CANVAS' && ((e.children.length === 0 && e.textContent.trim()) || e.tagName === 'svg' || e.tagName === 'IMG'
+    const r = c.getBoundingClientRect(); const K = 1.3, BW = Math.round(24 * K), BH = Math.round(20 * K), pad = 5;
+    const obs = [...c.querySelectorAll('*')].filter(e => e.tagName !== 'CANVAS' && (e.tagName === 'svg' || e.tagName === 'IMG'
       || (getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)' && e.getBoundingClientRect().width * e.getBoundingClientRect().height < r.width * r.height * .3))).map(e => e.getBoundingClientRect()).filter(q => q.width > 0);
+    // text by its real glyph boxes (a title's element can be much wider than its words)
     const tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let tn; while ((tn = tw.nextNode())) { if (!tn.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(tn); for (const q of rg.getClientRects()) if (q.width > 0) obs.push(q); }
     const spots = []; for (let y = r.top + 10; y + BH < r.bottom - 10; y += 3) for (let x = r.left + 14; x + BW < r.right - 14; x += 3) {
       if (!obs.some(q => x < q.right + pad && x + BW > q.left - pad && y < q.bottom + pad && y + BH > q.top - pad)) spots.push([x, y]); }
     if (!spots.length) return;
-    // prefer the roomiest spots: far from text, icons and bars
-    const gapTo = ([x, y]) => { const cx = x + BW / 2, cy = y + BH / 2; let m = 1e9; for (const q of obs) { const dx = Math.max(q.left - cx, 0, cx - q.right), dy = Math.max(q.top - cy, 0, cy - q.bottom); m = Math.min(m, Math.hypot(dx, dy)); } return m; };
-    spots.sort((a, b) => gapTo(b) - gapTo(a)); const best = spots.slice(0, Math.max(1, Math.ceil(spots.length * .15)));
-    const [x, y] = best[Math.floor(rnd() * best.length)]; const kind = kinds[ki++ % kinds.length];
+    // a different part of the card each time: spots are grouped into a 3 x 3 grid of zones,
+    // and each card uses a zone the previous cards did not, picked at random
+    const zone = ([x, y]) => Math.min(2, Math.floor((y - r.top) / r.height * 3)) * 3 + Math.min(2, Math.floor((x - r.left) / r.width * 3));
+    const zones = {}; for (const sp of spots) (zones[zone(sp)] = zones[zone(sp)] || []).push(sp);
+    let keys = Object.keys(zones).filter(z => !used.includes(+z)); if (!keys.length) { used.length = 0; keys = Object.keys(zones); }
+    const zk = keys[Math.floor(rnd() * keys.length)]; used.push(+zk); if (used.length > 4) used.shift(); const pool = zones[zk];
+    const [x, y] = pool[Math.floor(rnd() * pool.length)]; const kind = kinds[ki++ % kinds.length];
     const S = 3, cv = document.createElement('canvas'); cv.width = BW * S; cv.height = BH * S; const g = cv.getContext('2d'); g.scale(S * K, S * K); paint(g, kind);
     cv.style.cssText = `position:absolute;left:${x - r.left}px;top:${y - r.top}px;width:${BW}px;height:${BH}px;pointer-events:none;z-index:2`;
     if (getComputedStyle(c).position === 'static') c.style.position = 'relative'; c.appendChild(cv);
