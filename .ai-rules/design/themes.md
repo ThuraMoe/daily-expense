@@ -127,6 +127,15 @@ misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`
 - **Tried and rejected inside the cards** (do not bring back): grass tufts, coconut palms, neat
   flower vines, painted clematis/jessamine/hydrangea vines, wild vines, orchids (corner and
   hanging), a pine branch with cones, ferns with mushrooms, tall meadow grass along the whole bottom.
+- **Other pages** (script `forest/page.cjs <route> <light|dark> <name>`): same background, colors and
+  corner moss. Selected pills (Month, All) in theme green (`#1f5a3c` light, `#2e7a52` dark) instead of
+  black or white. Small hint text that sits straight on the forest (e.g. "Swipe a row left…") is pale
+  with a soft shadow so it stays readable. Dark cards are fully solid (`#0c1610`), or the swipe
+  actions show through History rows. The far flock only goes where the space right of the title is
+  empty (not on History: the buttons are there). The last list card gets a little extra room at the
+  bottom for the moss (like the Christmas garland). **Dark: many fireflies** among the trees behind
+  the cards (owner asked for more), up to four over the moss on wide cards.
+- **History:** approved 2026-12-26 (light and dark).
 - **Still to fix in the build:** Add expense shadow is blue; the Groceries icon tile is purple;
   the green chart color must not clash with the theme green; hard-coded blues must use theme colors.
 
@@ -409,7 +418,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 
 | Theme | Saved pages |
 |---|---|
-| Forest | home (light, dark) |
+| Forest | home (light, dark), history (light, dark) |
 | Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark), spending limits box (light, dark), currencies box (light, dark) |
 
 ## Build order (after the owner approves the mockups)
