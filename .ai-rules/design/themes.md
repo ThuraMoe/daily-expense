@@ -136,6 +136,12 @@ misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`
   bottom for the moss (like the Christmas garland). **Dark: many fireflies** among the trees behind
   the cards (owner asked for more), up to four over the moss on wide cards.
 - **History:** approved 2026-12-26 (light and dark).
+- **Compare:** approved 2026-12-26 (light and dark). The category cards get **no moss** (owner: not on
+  each category card); instead a small forest bug in an empty spot (`forest/forest-bugs.js`): ladybug,
+  green beetle, butterfly, moth, dragonfly, caterpillar, snail, ant; at night fireflies and a pale moth.
+  Each card's bug goes to a **different random place** (a 3 × 3 grid of zones, not reusing the zones of
+  the cards just before), never over text, numbers or bars; about 7 cards in 10 get one. The summary
+  card keeps its corner moss. "By category" and its note get the frosted strip in light mode.
 - **Still to fix in the build:** Add expense shadow is blue; the Groceries icon tile is purple;
   the green chart color must not clash with the theme green; hard-coded blues must use theme colors.
 
@@ -418,7 +424,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 
 | Theme | Saved pages |
 |---|---|
-| Forest | home (light, dark), history (light, dark) |
+| Forest | home (light, dark), history (light, dark), compare (light, dark) |
 | Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark), spending limits box (light, dark), currencies box (light, dark) |
 
 ## Build order (after the owner approves the mockups)
