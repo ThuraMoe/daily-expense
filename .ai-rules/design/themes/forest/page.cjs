@@ -53,6 +53,12 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}`;
         const big = parseFloat(getComputedStyle(e).fontSize) > 17; const t = document.createElement('span'); t.textContent = e.textContent;
         t.style.cssText = `background:rgba(241,245,242,.84);backdrop-filter:blur(6px);-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:${big ? 10 : 8}px;padding:${big ? '1px 10px' : '2px 8px'};margin-left:${big ? -10 : -8}px;color:${big ? '#13281b' : '#3d4f44'}`;
         e.textContent = ''; e.appendChild(t); } }
+    // the Themes & Color row shows the chosen theme: Forest, with green swatches
+    for (const e of m.querySelectorAll('*')) { if (e.children.length || e.textContent.trim() !== 'Themes & Color' || !e.offsetParent) continue;
+      let row = e; while (row && row.getBoundingClientRect().width < 280) row = row.parentElement; if (!row) continue;
+      { const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); let t; while ((t = tw.nextNode())) if (t.textContent.trim() === 'Color') t.textContent = t.textContent.replace('Color', 'Forest'); }
+      for (const k of row.querySelectorAll('*')) {
+        const q = k.getBoundingClientRect(); if (q.width > 4 && q.width < 18 && q.height < 18 && getComputedStyle(k).backgroundColor !== 'rgba(0, 0, 0, 0)') k.style.backgroundColor = k.previousElementSibling ? '#6fae7f' : '#1f5a3c'; } }
     // a little room under the last list card so the moss has somewhere to grow (like the Christmas garland)
     const lists = [...m.querySelectorAll('section')].filter(e => e.offsetParent && e.getBoundingClientRect().height > 300); const last = lists[lists.length - 1];
     if (last) last.style.paddingBottom = (parseFloat(getComputedStyle(last).paddingBottom) + 26) + 'px';
