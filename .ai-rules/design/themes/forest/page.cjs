@@ -46,6 +46,13 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}`;
       if ((!dark && /^rgb\((1[0-9]|2[0-9]|[0-9]), (1[0-9]|2[0-9]|[0-9]), (1[0-9]|2[0-9]|[0-9])\)$/.test(bg)) || (dark && /^rgb\(2[3-5][0-9], 2[3-5][0-9], 2[3-5][0-9]\)$/.test(bg) && t.length < 14)) { bt.style.background = dark ? '#2e7a52' : '#1f5a3c'; bt.style.color = '#fff'; for (const k of bt.querySelectorAll('*')) { k.style.color = '#fff'; if (getComputedStyle(k).backgroundColor !== 'rgba(0, 0, 0, 0)' && k.getBoundingClientRect().width < 14) k.style.background = '#fff'; } } }
     // small hint text sitting straight on the forest: keep it readable
     for (const e of document.querySelectorAll('main p, main span, main div')) { if (!e.offsetParent || e.children.length > 2 || !/Swipe a row/.test(e.textContent) || e.textContent.length > 80) continue; e.style.color = dark ? '#cfe0d4' : '#f2f6f3'; e.style.textShadow = '0 1px 3px rgba(0,0,0,.65)'; for (const k of e.querySelectorAll('*')) k.style.color = e.style.color; }
+    // light: section titles and notes lower down sit on the dark trees; give them a soft frosted backdrop so they stay readable
+    if (!dark) { const first = [...m.querySelectorAll('h1, h2')].find(e => e.offsetParent);
+      for (const e of m.querySelectorAll('h2, h3, p, div, span')) { if (!e.offsetParent || e.children.length || !e.textContent.trim() || e === first || e.closest('button, a') || e.getBoundingClientRect().top < 360) continue;
+        let inCard = false; for (let a = e.parentElement; a && a !== m; a = a.parentElement) if (getComputedStyle(a).backgroundColor !== 'rgba(0, 0, 0, 0)') { inCard = true; break; } if (inCard || /Swipe a row/.test(e.textContent)) continue;
+        const big = parseFloat(getComputedStyle(e).fontSize) > 17; const t = document.createElement('span'); t.textContent = e.textContent;
+        t.style.cssText = `background:rgba(241,245,242,.84);backdrop-filter:blur(6px);-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:${big ? 10 : 8}px;padding:${big ? '1px 10px' : '2px 8px'};margin-left:${big ? -10 : -8}px;color:${big ? '#13281b' : '#3d4f44'}`;
+        e.textContent = ''; e.appendChild(t); } }
     // a little room under the last list card so the moss has somewhere to grow (like the Christmas garland)
     const lists = [...m.querySelectorAll('section')].filter(e => e.offsetParent && e.getBoundingClientRect().height > 300); const last = lists[lists.length - 1];
     if (last) last.style.paddingBottom = (parseFloat(getComputedStyle(last).paddingBottom) + 26) + 'px';
