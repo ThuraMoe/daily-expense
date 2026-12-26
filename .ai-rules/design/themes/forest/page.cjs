@@ -60,12 +60,14 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}`;
     if (!dark) { const h = [...document.querySelectorAll('main h1, main h2')].find(e => e.offsetParent); if (h) { const rg = document.createRange(); rg.selectNodeContents(h); const tr = rg.getBoundingClientRect(), mr = m.getBoundingClientRect();
       const busy = [...m.querySelectorAll('button, a, svg')].some(e => { const q = e.getBoundingClientRect(); return e.offsetParent && q.right > mr.right - 160 && q.bottom > tr.top - 60 && q.top < tr.bottom + 10; }); if (mr.right - tr.right > 150 && !busy) { const x = document.createElement('div'); x.style.cssText = `position:absolute;right:8px;top:${tr.top - mr.top - 60}px;z-index:2;pointer-events:none`; x.innerHTML = top; m.appendChild(x); } } }
   }, [scene, dark, img('forest-deco-top.png', 150), flies]);
-  await p.addScriptTag({ path: D + 'forest-moss.js' });
+  await p.addScriptTag({ path: D + 'forest-moss.js' }); await p.addScriptTag({ path: D + 'forest-bugs.js' });
   await p.evaluate((dark) => {
     const cards = [...document.querySelectorAll('main *')].filter(e => { if (!e.offsetParent) return false; const cs = getComputedStyle(e), r = e.getBoundingClientRect();
       return parseFloat(cs.borderTopLeftRadius) >= 14 && r.width >= 100 && r.height >= 70 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none'; });
     const top = cards.filter(c => !cards.some(o => o !== c && o.contains(c)));
-    window.forestGrass(top, dark);
+    // busy cards (Compare's category cards: a "Total" with month bars) get a forest bug instead of moss
+    const busy = (c) => [...c.querySelectorAll('*')].some(e => e.children.length === 0 && /^Total$/.test(e.textContent.trim()));
+    window.forestGrass(top.filter(c => !busy(c)), dark); window.forestBugs(top.filter(busy), dark);
   }, dark);
   await p.waitForTimeout(400);
   const sfx = dark ? '-dark' : '';
