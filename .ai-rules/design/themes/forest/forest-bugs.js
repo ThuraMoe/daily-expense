@@ -1,7 +1,7 @@
 // Forest theme: small forest bugs resting in an empty spot of a card (used instead of moss on busy cards,
 // e.g. Compare's category cards). Light: ladybug, green beetle, butterfly, moth, dragonfly, caterpillar, snail, ant.
 // Dark: fireflies and a pale moth. Each bug is a tiny canvas placed where nothing else is (text, icons, bars),
-// so it never covers anything. Not every card gets one.
+// so it never covers anything. Not every card gets one. Also forestBirds (below): birds perched on card tops.
 window.forestBugs = (cards, dark) => {
   let sd = 4242; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
   const kinds = dark ? ['firefly', 'firefly', 'moth', 'fireflies'] : ['ladybug', 'beetle', 'butterfly', 'moth', 'dragonfly', 'caterpillar', 'snail', 'ant'];
@@ -58,5 +58,47 @@ window.forestBugs = (cards, dark) => {
     const S = 3, cv = document.createElement('canvas'); cv.width = BW * S; cv.height = BH * S; const g = cv.getContext('2d'); g.scale(S * K, S * K); paint(g, kind);
     cv.style.cssText = `position:absolute;left:${x - r.left}px;top:${y - r.top}px;width:${BW}px;height:${BH}px;pointer-events:none;z-index:2`;
     if (getComputedStyle(c).position === 'static') c.style.position = 'relative'; c.appendChild(cv);
+  });
+};
+
+// Birds perched on the top edge of a card (light: small songbirds; dark: owls with glowing eyes).
+// A bird only goes where the space above the card is free (no section label, no other card), every other card.
+window.forestBirds = (cards, dark) => {
+  let sd = 777; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+  const bird = (g, x, y, s, dir, dark) => { g.save(); g.translate(x, y); g.scale(dir * s / 10, s / 10);
+    const back = dark ? '#34403a' : '#4a4a3c', belly = dark ? '#5a5444' : '#b58d63';
+    g.fillStyle = back; g.beginPath(); g.moveTo(6, -3); g.lineTo(17, 5); g.lineTo(15, 7); g.lineTo(5, 2); g.fill();           // tail
+    g.beginPath(); g.ellipse(0, -2, 8.5, 5.6, -.35, 0, 7); g.fill();                                                          // body
+    const bg = g.createLinearGradient(0, -2, -3, 5); bg.addColorStop(0, back); bg.addColorStop(1, belly); g.fillStyle = bg;
+    g.beginPath(); g.ellipse(-2.5, 0, 6, 4.2, -.2, 0, 7); g.fill();                                                           // breast
+    g.fillStyle = back; g.beginPath(); g.arc(-7, -6.5, 4, 0, 7); g.fill();                                                    // head
+    g.fillStyle = dark ? '#2d2a22' : '#c99b6a'; g.beginPath(); g.arc(-8.6, -5, 2, 0, 7); g.fill();                            // cheek
+    g.fillStyle = '#2a2219'; g.beginPath(); g.moveTo(-10.6, -7); g.lineTo(-14, -6); g.lineTo(-10.6, -5.2); g.fill();           // beak
+    g.fillStyle = '#0d0b08'; g.beginPath(); g.arc(-8, -7.4, .8, 0, 7); g.fill();                                              // eye
+    g.strokeStyle = dark ? '#121611' : '#2f2b22'; g.lineWidth = .9; g.beginPath(); g.moveTo(2, -4.5); g.quadraticCurveTo(-1, -1, 4, 1.5); g.stroke(); // wing line
+    g.strokeStyle = '#3a3026'; g.lineWidth = .8; g.beginPath(); g.moveTo(-1, 3); g.lineTo(-1.5, 6.5); g.moveTo(1.5, 3); g.lineTo(1.5, 6.5); g.stroke(); g.restore(); };
+  const owl = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s / 10, s / 10);
+    const bd = g.createLinearGradient(0, -16, 0, 6); bd.addColorStop(0, '#4b4638'); bd.addColorStop(1, '#2c2a22'); g.fillStyle = bd;
+    g.beginPath(); g.moveTo(0, -17); g.bezierCurveTo(9, -17, 10, -6, 8, 2); g.bezierCurveTo(6, 7, -6, 7, -8, 2); g.bezierCurveTo(-10, -6, -9, -17, 0, -17); g.fill();
+    g.beginPath(); g.moveTo(-7, -14); g.lineTo(-8.5, -20); g.lineTo(-3.5, -16); g.moveTo(7, -14); g.lineTo(8.5, -20); g.lineTo(3.5, -16); g.fill();          // ear tufts
+    g.fillStyle = '#6b6450'; g.beginPath(); g.ellipse(-3.4, -11, 3.6, 3.4, 0, 0, 7); g.ellipse(3.4, -11, 3.6, 3.4, 0, 0, 7); g.fill();                       // face disc
+    g.strokeStyle = 'rgba(120,110,85,.6)'; g.lineWidth = .5; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-4 + i * 1.6, -3); g.lineTo(-4.6 + i * 1.6, 1); g.stroke(); } // breast streaks
+    for (const ex of [-3.4, 3.4]) { const gl = g.createRadialGradient(ex, -11, 0, ex, -11, 7); gl.addColorStop(0, 'rgba(255,214,90,.75)'); gl.addColorStop(1, 'rgba(255,190,60,0)'); g.fillStyle = gl; g.beginPath(); g.arc(ex, -11, 7, 0, 7); g.fill();
+      g.fillStyle = '#ffcf4a'; g.beginPath(); g.arc(ex, -11, 2.1, 0, 7); g.fill(); g.fillStyle = '#1a1206'; g.beginPath(); g.arc(ex, -11, 1, 0, 7); g.fill(); g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(ex + .6, -11.7, .45, 0, 7); g.fill(); }
+    g.fillStyle = '#c9a24a'; g.beginPath(); g.moveTo(-1, -9.2); g.lineTo(1, -9.2); g.lineTo(0, -7); g.fill();                                                   // beak
+    g.strokeStyle = '#8a7a50'; g.lineWidth = .8; for (const fx of [-2.5, 2.5]) { g.beginPath(); g.moveTo(fx - 1, 6); g.lineTo(fx - 1.2, 8); g.moveTo(fx + 1, 6); g.lineTo(fx + 1.2, 8); g.stroke(); } g.restore(); };
+  const all = [...document.querySelectorAll('main *')].filter(e => e.offsetParent && e.children.length === 0 && e.textContent.trim()).map(e => { const rg = document.createRange(); rg.selectNodeContents(e); return rg.getBoundingClientRect(); })
+    .concat([...document.querySelectorAll('main button, main a, main svg, main input')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()));
+  const boxes = cards.map(c => c.getBoundingClientRect());
+  const pick = rnd() < .5 ? 0 : 1; // every other card, starting with the first or the second
+  cards.forEach((c, idx) => { if (idx % 2 !== pick) return;
+    const r = c.getBoundingClientRect(); const W = 44, H = dark ? 38 : 32;
+    const tries = []; for (let k = 0; k < 24; k++) tries.push(r.left + 24 + rnd() * (r.width - 48 - W));
+    const x = tries.find(x => { const y0 = r.top - H, y1 = r.top; return !all.some(q => q.right > x - 4 && q.left < x + W + 4 && q.bottom > y0 + 4 && q.top < y1) && !boxes.some((b, j) => j !== idx && b.right > x && b.left < x + W && b.bottom > y0 && b.top < y1); });
+    if (x === undefined) return;
+    const S = 3, cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const g = cv.getContext('2d'); g.scale(S, S); g.lineCap = 'round';
+    if (dark) owl(g, W / 2, H - 9.5, 11); else { const two = rnd() < .35; bird(g, two ? W / 2 - 8 : W / 2, H - 7.2, 11, rnd() < .5 ? 1 : -1, false); if (two) bird(g, W / 2 + 11, H - 6.6, 9, -1, false); }
+    cv.style.cssText = `position:absolute;left:${x - r.left}px;top:${-H + 2}px;width:${W}px;height:${H}px;pointer-events:none;z-index:3`;
+    if (getComputedStyle(c).position === 'static') c.style.position = 'relative'; c.style.overflow = 'visible'; c.appendChild(cv);
   });
 };

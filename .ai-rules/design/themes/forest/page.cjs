@@ -1,11 +1,11 @@
 // Forest theme mockup for any page except Home (light or dark): draws the theme over the real page on the test server.
 // Same forest background, colors and corner moss as Home; selected pills in theme green; dark: fireflies behind the cards.
 // Needs: npm run test:server (port 5199), Playwright, and the PNGs from gen-forest.cjs / gen-deco.cjs.
-// Usage (from this folder): node page.cjs <route> <light|dark> <name>    e.g. node page.cjs /history dark history
+// Usage (from this folder): node page.cjs <route> <light|dark> <name> [moss|critters]    e.g. node page.cjs /history dark history
 // Writes <name>.png (top), <name>-middle.png and <name>-end.png when the page is long (dark: <name>-dark*.png).
 const { chromium } = require('playwright');
 const D = __dirname + '/';
-const [route = '/history', mode = 'light', name = 'history'] = process.argv.slice(2); const dark = mode === 'dark';
+const [route = '/history', mode = 'light', name = 'history', deco = 'moss'] = process.argv.slice(2); const dark = mode === 'dark'; // deco: moss | critters (birds on card tops, bugs inside, no moss)
 const img = (f, w) => `<img src="data:image/png;base64,${require('fs').readFileSync(D + f).toString('base64')}" style="display:block;${w ? 'width:' + w + 'px' : 'width:100%;height:100%;object-fit:cover;object-position:top'}">`;
 const scene = img(dark ? 'forest-bg-dark.png' : 'forest-bg-light.png');
 // dark: many fireflies drifting among the trees, behind the cards (so never over text)
@@ -67,14 +67,15 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}`;
       const busy = [...m.querySelectorAll('button, a, svg')].some(e => { const q = e.getBoundingClientRect(); return e.offsetParent && q.right > mr.right - 160 && q.bottom > tr.top - 60 && q.top < tr.bottom + 10; }); if (mr.right - tr.right > 150 && !busy) { const x = document.createElement('div'); x.style.cssText = `position:absolute;right:8px;top:${tr.top - mr.top - 60}px;z-index:2;pointer-events:none`; x.innerHTML = top; m.appendChild(x); } } }
   }, [scene, dark, img('forest-deco-top.png', 150), flies]);
   await p.addScriptTag({ path: D + 'forest-moss.js' }); await p.addScriptTag({ path: D + 'forest-bugs.js' });
-  await p.evaluate((dark) => {
+  await p.evaluate(([dark, deco]) => {
     const cards = [...document.querySelectorAll('main *')].filter(e => { if (!e.offsetParent) return false; const cs = getComputedStyle(e), r = e.getBoundingClientRect();
       return parseFloat(cs.borderTopLeftRadius) >= 14 && r.width >= 100 && r.height >= 70 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none'; });
     const top = cards.filter(c => !cards.some(o => o !== c && o.contains(c)));
     // busy cards (Compare's category cards: a "Total" with month bars) get a forest bug instead of moss
     const busy = (c) => [...c.querySelectorAll('*')].some(e => e.children.length === 0 && /^Total$/.test(e.textContent.trim()));
-    window.forestGrass(top.filter(c => !busy(c)), dark); window.forestBugs(top.filter(busy), dark);
-  }, dark);
+    if (deco === 'critters') { window.forestBugs(top, dark); window.forestBirds(top, dark); }
+    else { window.forestGrass(top.filter(c => !busy(c)), dark); window.forestBugs(top.filter(busy), dark); }
+  }, [dark, deco]);
   await p.waitForTimeout(400);
   const sfx = dark ? '-dark' : '';
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
