@@ -479,6 +479,7 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Color preview (Blue / Violet / Plum) and Forest mockup approved
 - [x] Owner answers: default theme for new users (Color · Blue)
 - [x] Mockups: Christmas (all pages, light and dark)
+- [x] Mockups: Forest Home redone as a painted deep forest (light and dark, 2026-12-26)
 - [ ] Mockups: Forest (rest of the pages), New Year, Valentine, Thingyan (one at a time)
 - [ ] Build base system, then themes (base + Christmas: TASK-034)
 - [ ] Tests `tests/e2e/theme.cjs`; all tests rerun

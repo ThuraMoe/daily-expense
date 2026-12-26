@@ -89,7 +89,7 @@ The phone status-bar color follows the theme.
 | Theme | Mockup | Owner OK | Built |
 |---|---|---|---|
 | Color (Blue / Violet / Plum) | `themes/color-blue-violet-plum.png` | Yes (colors) | Blue: yes (TASK-034, unchanged look). Violet, Plum: no ("Coming soon") |
-| Forest | Home light + dark in `themes/forest/` | Home: yes (light and dark) | No ("Coming soon" card) |
+| Forest | Home light + dark in `themes/forest/` (painted deep forest, redone 2026-12-26) | Home: yes (light and dark) | No ("Coming soon" card) |
 | Christmas | Home light + dark in `themes/christmas/` | Home: yes ("perfect", light and dark) | Yes (TASK-034, branch `theme-build`): every page, light and dark |
 | New Year | not yet (earlier tries rejected) | — | No ("Coming soon" card; its dates already count in the overlap rule) |
 | Valentine | not yet | — | No ("Coming soon" card) |
@@ -97,35 +97,38 @@ The phone status-bar color follows the theme.
 
 ### Forest mockup notes (to carry into the build)
 
-- Scene: mint sky `#cdeedb → #e6f6ec → #f1f7f3`, soft sun, two hill layers
-  (`#a9dcbf`, `#7cc59c`), evergreen and deciduous trees at the right, a leaf in the wind,
-  a butterfly, two birds; fades into the page `#f1f7f3`.
-- Title color `#0f3d28`. Main green `#138a52` (links `#11804b`), tint `#e2f5ea`.
-- Money card `#3fb57a → #16834f → #0c5a37`; cards behind `#0d5c38`, `#083d26`.
-- Still to fix in the build: Add expense shadow is blue; category icon tints are purple;
-  the green chart color clashes with the theme green (swap it in Forest); hard-coded
-  blues (e.g. "Left" amount) must use theme colors.
+Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
+(mint sky, hills, meadow with flowers). The owner wants a calm, natural, painted deep forest:
+misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`:
+`gen-forest.cjs` (background PNGs), `gen-deco.cjs` (bird/owl PNGs), `forest-moss.js` (corner moss),
+`mockup.cjs` / `mockup-dark.cjs` (Home screenshots), `home*.png`.
 
-- **Added after owner request:** By category card gets a meadow along its bottom (grass, tulips,
-  blossoms, hibiscus, clover, mushroom, herb, ladybug, three trees, a butterfly) and birds, a
-  fluttering leaf and a butterfly in its top-right corner. The empty bottom-right of the "Today"
-  and "Avg / day" tiles gets a small flower and sprout. "Days left" stays plain (it has text).
-  Builder: `forest/forest-deco.js`.
-- **Dark (Forest at night):** night sky `#0a1f24 → #0f2a22 → #0c1411`, stars, crescent moon with
-  a soft glow, dark hills `#163a2a` / `#1d4a33`, trees dimmed, fireflies `#fff3a8` at the right.
-  Title `#e6f4ec`. Tokens: main `#27a866`, links `#6fd6a0`, tint `#173a2a`, page `#0c1411`,
-  cards `#17211c`, border `#26332c`; money card `#2f9e68 → #147447 → #0a4a2e`, behind `#0b4d30`,
-  `#06311e`. Meadow and flowers dimmed. The "Left" amount on the white box must stay dark green
-  (`#0f6b40`), not the light link green. At night there are **no butterflies or birds**; **fireflies** instead (owner decision).
-- **Fireflies (dark Forest, CSS animation)**, preview `forest/home-dark-fireflies.html` (open in a
-  browser, scroll inside the phone). Each firefly: a 2–3px pale core `#f6ffc4` with a yellow-green
-  glow (box-shadow `rgba(232,255,140,.95)`, `rgba(200,245,80,.45)`, `rgba(170,230,60,.16)`).
-  Blink like real ones: dark most of the time, a ~1s glow with a small flicker, then fade
-  (`blink` keyframes 0–58% off, peak ~66–76%, off by 90%), each on its own 3–6.5s cycle and delay.
-  Slow drift of ±14px over 9–16s, ease-in-out, alternate, each with its own path. Places: 7 right
-  of the title among the hills, 1 by the left tree, 3 in the By category card's top-right corner,
-  7 over its meadow. Never over text or amounts. `prefers-reduced-motion` or the Animations
-  setting off: no movement, a faint steady glow.
+- **Background:** a painted photo-like misty fir forest covers the whole page behind the cards
+  (`forest-bg-light.png`: foggy daylight; `forest-bg-dark.png`: a night corridor of firs).
+  No animation (owner decision).
+- **Light tokens:** main `#1f5a3c`, links `#1d5638`, tint `#e3ece6`, title `#13281b`;
+  money card `#2f6c4a → #1b4732 → #0e2a1d`.
+- **Dark tokens:** main `#2e7a52`, links `#8cc9a3`, tint `#17281e`, title `#e6efe8`,
+  cards `rgba(12,22,16,.95)`, border `#213328`; money card `#2c6a48 → #18412d → #0c2519`,
+  behind `#10301f`, `#091d13`. The "Left" amount on the white box stays dark green (`#1b4732`).
+- **Top of the page (light):** a far flock of small birds and two muted brown butterflies in the
+  empty space right of the title (`forest-deco-top.png`).
+- **Moon (dark):** a small cream 🌙 crescent just past the money card's top-right corner (not
+  touching it), with a soft glow, faint rays falling down-left and a gentle sheen on the card's
+  top-right. Never over text.
+- **By category card, top right:** a dead branch with two songbirds and butterflies (light) or two
+  owls with glowing amber eyes and dim fireflies (dark) (`forest-deco-card*.png`).
+- **Corner moss:** low cushion moss (like the owner's moss photos: many small star-shaped tufts,
+  deep green, a few dew drops) in **one bottom corner per card**, the corner with more empty space
+  (random when both are free). Tallest at the corner, fading out toward the middle; its height
+  follows the free space, so it never covers text, numbers or icons. Not a full line along the
+  bottom. Light: a small ladybug on the moss or an orange-brown butterfly just above it.
+  Dark: a firefly or two. The money card stack gets no moss.
+- **Tried and rejected inside the cards** (do not bring back): grass tufts, coconut palms, neat
+  flower vines, painted clematis/jessamine/hydrangea vines, wild vines, orchids (corner and
+  hanging), a pine branch with cones, ferns with mushrooms, tall meadow grass along the whole bottom.
+- **Still to fix in the build:** Add expense shadow is blue; the Groceries icon tile is purple;
+  the green chart color must not clash with the theme green; hard-coded blues must use theme colors.
 
 ### Christmas mockup notes
 
@@ -406,7 +409,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 
 | Theme | Saved pages |
 |---|---|
-| Forest | home (light, dark, dark fireflies preview) |
+| Forest | home (light, dark) |
 | Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark), spending limits box (light, dark), currencies box (light, dark) |
 
 ## Build order (after the owner approves the mockups)
