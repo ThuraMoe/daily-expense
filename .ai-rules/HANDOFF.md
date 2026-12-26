@@ -124,6 +124,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 56 | 2026-12-26 | Forest History mockup (light and dark) approved: theme-green pills, readable hint text, solid dark cards, moss at the end of the list, more fireflies at night. Generic script `forest/page.cjs` for the other pages | Next Forest page: Compare |
 | 57 | 2026-12-26 | Forest Compare mockup (light and dark) approved: forest bugs in random places on the category cards instead of moss (`forest-bugs.js`), frosted strip behind titles on the dark trees (light) | Next Forest page: Me |
 | 58 | 2026-12-26 | Forest Me mockup (light and dark) approved: no moss; birds perched on card tops (owls at night) and small bugs inside (`forestBirds`, `page.cjs ... critters`); Themes & Color row shows "Forest" | Next Forest page: Category |
+| 59 | 2026-12-26 | Forest Category mockup (light and dark) approved: Dining Out, November; birds and bugs, no moss | Next Forest page: Title |
 
 ---
 

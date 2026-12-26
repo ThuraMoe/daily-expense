@@ -147,6 +147,10 @@ misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`
   glowing eyes), only where nothing is above it (`forestBirds` in `forest/forest-bugs.js`), plus one
   small bug inside the cards as on Compare. The Themes & Color row reads "Forest" with green dots.
   Mockup: `node page.cjs /settings <light|dark> me critters`.
+- **Category:** approved 2026-12-26 (light and dark), shown with Dining Out in November (the test data has
+  only one title per category in December). Birds and bugs as on Me, no moss; a bird only where the gap
+  above a card is big enough. Category icon tiles and bars keep the category's own color for now.
+  Mockup: `node page.cjs '/spending/Dining%20Out?from=2026-11&to=2026-11&cur=USD' <light|dark> category critters`.
 - **Still to fix in the build:** Add expense shadow is blue; the Groceries icon tile is purple;
   the green chart color must not clash with the theme green; hard-coded blues must use theme colors.
 
@@ -429,7 +433,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 
 | Theme | Saved pages |
 |---|---|
-| Forest | home (light, dark), history (light, dark), compare (light, dark), me (light, dark) |
+| Forest | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark) |
 | Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark), spending limits box (light, dark), currencies box (light, dark) |
 
 ## Build order (after the owner approves the mockups)
