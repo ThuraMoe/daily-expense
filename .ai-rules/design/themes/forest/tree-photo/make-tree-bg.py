@@ -1,9 +1,9 @@
 """Forest theme, CANDIDATE background (not chosen yet): the owner's "big tree" photo.
 
-The photo is a phone screenshot of someone else's social media post, so it is NOT kept in this
-(public) repo. Ask the owner to send it again, then run:
+The photo is a phone screenshot of a social media post the owner sent (tree-source.png, kept here
+at the owner's request). Run from this folder:
 
-    python3 -I make-tree-bg.py <screenshot.png> <out-dir>
+    python3 -I make-tree-bg.py tree-source.png .
 
 It writes tree-bg-light.png and tree-bg-dark.png (780 x 1688, the phone at 2x) into <out-dir>:
   light: shady deep-green forest with soft sunbeams from one sun past the top right corner
