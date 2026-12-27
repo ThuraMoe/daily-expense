@@ -97,6 +97,15 @@ The phone status-bar color follows the theme.
 
 ### Forest mockup notes (to carry into the build)
 
+> **Open choice: Forest background (owner, 2026-12-27).** A second background is saved as a
+> **temporary candidate**: the owner's "big tree" photo (looks like a rain tree), light = shady deep
+> green with soft sunbeams from the top right, dark = the same photo at night; both looks approved.
+> Recipe: `forest/tree-photo/make-tree-bg.py` (the photo itself is someone else's post, so it is not
+> in this public repo; the owner sends it again). On the photo, the page title, its note and the month
+> pill get a frosted strip in light mode. **Before Forest is final, show the owner every Forest page
+> twice, on the painted fir forest and on the tree photo, side by side, light and dark; the owner
+> chooses again.** Until then the pages below stay on the painted fir forest.
+
 Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
 (mint sky, hills, meadow with flowers). The owner wants a calm, natural, painted deep forest:
 misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`:
