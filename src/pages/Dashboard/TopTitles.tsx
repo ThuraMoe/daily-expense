@@ -75,6 +75,7 @@ const TopTitles = ({ expenses, currency, from, to }: TopTitlesProps) => {
                 to={spendingPath(r.category, { from, to, cur: currency })}
                 aria-label={`${r.category}: top title ${r.top.name}`}
                 data-top-title={r.category}
+                data-inner-card
                 className="flex w-[158px] flex-none snap-start flex-col gap-1 rounded-[20px] bg-panel p-3 transition-colors hover:bg-panel/70 md:w-[210px] md:p-4"
               >
                 <span className="flex min-w-0 items-center gap-2">
