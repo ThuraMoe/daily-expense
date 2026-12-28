@@ -8,9 +8,12 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/context/AuthContext";
+import { useAppearance } from "@/context/AppearanceContext";
+import { useSwipe } from "@/hooks/useSwipe";
 import { PanelProvider, usePanels } from "@/context/PanelContext";
 import PanelHost from "@/layout/PanelHost";
 import { formatDay } from "@/utils/period";
@@ -105,6 +108,90 @@ const NavRail = () => {
   );
 };
 
+/** How often (ms) the phone Add button gives its small shake, a hint that it can be swiped. */
+const ADD_SHAKE_EVERY = 30_000;
+
+/**
+ * SwipeAddButton
+ *
+ * The big phone button above the tab bar, as a stack of two: "Add expense" in front and
+ * "Add income" peeking out behind it on the right, tilted a little (or the other way round).
+ * A left or right swipe swaps them; a tap opens the one in front. Every 30 seconds the stack
+ * gives a small shake as a hint that it can be swiped (not when the phone asks for reduced
+ * motion or Animations is off). The choice is not remembered: each page starts on its own
+ * (Add income on Income, Add expense elsewhere). Each theme keeps its own button looks.
+ *
+ * @param {"expense" | "income"} start - The button in front when the page opens.
+ * @param {string} expenseLabel - "Add expense", or "Add expense to <day>" on a History day.
+ * @param {() => void} onExpense - Opens the add expense panel.
+ * @param {() => void} onIncome - Opens the add income panel.
+ */
+const SwipeAddButton = ({
+  start,
+  expenseLabel,
+  onExpense,
+  onIncome,
+}: {
+  start: "expense" | "income";
+  expenseLabel: string;
+  onExpense: () => void;
+  onIncome: () => void;
+}) => {
+  const [mode, setMode] = useState<"expense" | "income">(start);
+  const { motion } = useAppearance();
+  const [shake, setShake] = useState(false);
+  const swipe = useSwipe(() => setMode((m) => (m === "expense" ? "income" : "expense")));
+
+  // The swipe hint: a short shake every 30 seconds.
+  useEffect(() => {
+    if (!motion) return;
+    let off = 0;
+    const timer = window.setInterval(() => {
+      setShake(true);
+      off = window.setTimeout(() => setShake(false), 700);
+    }, ADD_SHAKE_EVERY);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(off);
+    };
+  }, [motion]);
+
+  const other = mode === "expense" ? "income" : "expense";
+  // Each kind keeps the colors it had as its own button: expense = theme blue, income = selected.
+  const look = (m: "expense" | "income") =>
+    m === "expense" ? "bg-blue text-white shadow-blue-button" : "bg-selected text-selected-foreground";
+  const label = mode === "expense" ? expenseLabel : "Add income";
+
+  return (
+    <div className={`relative mb-1.5 h-[60px] ${shake ? "add-shake" : ""}`}>
+      {/* The other button, behind and tilted, showing on the right. */}
+      <div
+        aria-hidden="true"
+        data-glossy
+        data-add-mode={other}
+        className={`pointer-events-none absolute inset-y-[3px] left-4 right-0 origin-left rotate-[2.2deg] rounded-[22px] ${look(other)}`}
+      />
+      <button
+        type="button"
+        {...swipe.bind}
+        onClick={mode === "expense" ? onExpense : onIncome}
+        data-glossy
+        data-add-mode={mode}
+        {...{ "aria-description": `Swipe sideways for ${mode === "expense" ? "Add income" : "Add expense"}` }}
+        className={`xm-host relative mr-[18px] flex h-[60px] w-[calc(100%-18px)] touch-pan-y select-none items-center justify-center rounded-[22px] text-lg font-bold ${look(mode)}`}
+      >
+        {mode === "income" && <SnowCap side="left" rise={0.7} seed={5} />}
+        {/* New Year: a small sparkle left and right of the label (nothing in other themes). */}
+        <NySpark size={40} seed={21} onButton className="absolute left-[5%] top-1/2 -translate-y-1/2" />
+        <NySpark size={40} seed={33} onButton className="absolute right-[5%] top-1/2 -translate-y-1/2" />
+        <span className="relative" style={swipe.contentStyle}>
+          {label}
+        </span>
+      </button>
+    </div>
+  );
+};
+
 /**
  * PhoneBottomBar
  *
@@ -123,29 +210,14 @@ const PhoneBottomBar = () => {
 
   return (
     <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-bar px-[18px] pb-[max(6px,env(safe-area-inset-bottom))] pt-3 md:hidden">
-      {isIncome && (
-        <button
-          type="button"
-          onClick={openAddIncome}
-          data-glossy
-          className="xm-host h-[60px] rounded-[22px] bg-selected text-lg font-bold text-selected-foreground"
-        >
-          <SnowCap side="left" rise={0.7} seed={5} />
-          Add income
-        </button>
-      )}
-      {showAdd && !isIncome && (
-        <button
-          type="button"
-          onClick={() => openAddExpense(dayDate)}
-          data-glossy
-          className="relative h-[60px] rounded-[22px] bg-blue text-lg font-bold text-white shadow-blue-button"
-        >
-          {/* New Year: a small sparkle left and right of the label (nothing in other themes). */}
-          <NySpark size={40} seed={21} onButton className="absolute left-[6%] top-1/2 -translate-y-1/2" />
-          <NySpark size={40} seed={33} onButton className="absolute right-[6%] top-1/2 -translate-y-1/2" />
-          {dayDate ? `Add expense to ${formatDay(dayDate, "short")}` : "Add expense"}
-        </button>
+      {showAdd && (
+        <SwipeAddButton
+          key={pathname}
+          start={isIncome ? "income" : "expense"}
+          expenseLabel={dayDate ? `Add expense to ${formatDay(dayDate, "short")}` : "Add expense"}
+          onExpense={() => openAddExpense(dayDate)}
+          onIncome={openAddIncome}
+        />
       )}
       <nav aria-label="Main" className="grid grid-cols-4">
         {TAB_ITEMS.map((item) => {

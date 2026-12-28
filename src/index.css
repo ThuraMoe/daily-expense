@@ -1001,6 +1001,32 @@ html:not(.dark)[data-theme="newyear"] main section[data-ny-host].bg-card {
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
+/* Phone Add button (a stack of Add expense and Add income): a short shake every 30 seconds
+   as a hint that it can be swiped (only while animations may run; see SwipeAddButton). */
+@keyframes add-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  15% { transform: translateX(-4px) rotate(-1.6deg); }
+  35% { transform: translateX(4px) rotate(1.4deg); }
+  55% { transform: translateX(-3px) rotate(-0.9deg); }
+  75% { transform: translateX(2px) rotate(0.5deg); }
+}
+.add-shake {
+  animation: add-shake 650ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .add-shake {
+    animation: none;
+  }
+}
+/* New Year: Add income is deep purple with gold text, so it stands apart from the purple Add expense. */
+[data-theme="newyear"] [data-add-mode="income"][data-glossy] {
+  background-image: linear-gradient(135deg, #4a2a8a, #2e1760);
+  color: #ffd77a;
+}
+.dark[data-theme="newyear"] [data-add-mode="income"][data-glossy] {
+  background-image: linear-gradient(135deg, #3a2468, #22124a);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
