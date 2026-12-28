@@ -1,0 +1,103 @@
+// Forest theme, glass style: mockup for any page except Home (light or dark), drawn over the real page on the test server.
+// Same backgrounds, glass cards, fir branches, glossy button and floating menu bar as the glass Home.
+// Usage: node page.cjs <route> <light|dark> <name> <outdir>   ->  <name>[-dark].png, -middle.png, -end.png
+const { chromium } = require('playwright');
+const G = '/home/user/daily-expense/.ai-rules/design/themes/forest/glass/';
+const [route = '/history', mode = 'light', name = 'history', out = __dirname] = process.argv.slice(2); const dark = mode === 'dark';
+const scene = `<img src="data:image/png;base64,${require('fs').readFileSync(G + (dark ? 'glass-bg-dark.png' : 'glass-bg-light.png')).toString('base64')}" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block">`;
+const gold = dark ? 'linear-gradient(135deg,#7e5c1d 0%,#6e5019 40%,#5c4314 70%,#47340f 100%)' : 'linear-gradient(135deg,#9a7024 0%,#8f6a22 40%,#7e5c1d 70%,#6a4c18 100%)';
+const css = `
+:root,.dark{--blue:${dark ? '#2e7a52' : '#1f5a3c'};--link:${dark ? '#9fd6b2' : '#1d5638'};--highlight:${dark ? '#17281e' : '#e3ece6'};--avatar:${dark ? '#1c3226' : '#dde8e0'};--avatar-foreground:${dark ? '#9ed6b2' : '#1d5638'};
+ --money-gradient:${gold};--money-behind-1:${dark ? '#4f3a12' : '#7a5a1d'};--money-behind-2:${dark ? '#3a2b0d' : '#5e4416'};
+ --page:transparent;--glow-phone:transparent;--glow-main:transparent;--card:${dark ? '#13211a' : '#eef3ea'};--panel:${dark ? '#0f1a14' : '#e8efe3'};
+ --donut-1:#d48fb3;--donut-2:#8eb69b;--donut-3:#ecc36b;--donut-4:#eb7f78;--ring-over:#ee8a7f;--ring-near:#ecc36b;}
+#fx-scene{position:fixed;inset:0;z-index:0;pointer-events:none} body,#root{background:${dark ? '#0a130d' : '#f6f2e7'}}
+main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
+.fx-glass{background:${dark ? 'rgba(14,28,20,.56)' : 'rgba(255,253,246,.64)'} !important;-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);
+  border:1px solid ${dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.7)'} !important;box-shadow:inset 0 1px 0 ${dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.85)'},0 8px 26px ${dark ? 'rgba(0,0,0,.35)' : 'rgba(40,50,25,.14)'} !important;--muted-foreground:${dark ? '#b9c7bd' : '#46534a'}}
+.fx-glass .fx-inner{background:${dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.5)'} !important}
+.fx-spray{${dark ? 'filter:brightness(.6) saturate(.85)' : ''}}
+.fx-glass-btn{background:linear-gradient(180deg,#36805a 0%,#24623f 50%,#1e5638 100%) !important;border:1px solid rgba(255,255,255,.22) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 5px rgba(0,0,0,.12),0 6px 16px rgba(31,90,60,.28) !important;position:relative;overflow:hidden;color:#fff !important}
+.fx-glass-btn::before{content:'';position:absolute;left:6%;right:6%;top:1px;height:38%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0));pointer-events:none}
+.fx-bar-wrap{background:transparent !important;box-shadow:none !important;border-top:0 !important}
+.fx-bar-wrap::before{content:'';position:absolute;left:10px;right:10px;bottom:4px;top:var(--bar-top);z-index:-1;background:${dark ? 'rgba(13,24,18,.97)' : 'rgba(240,243,236,.97)'};-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  border:1px solid ${dark ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.75)'};border-radius:30px;box-shadow:inset 0 1px 0 ${dark ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.8)'},0 8px 24px ${dark ? 'rgba(0,0,0,.4)' : 'rgba(40,50,25,.16)'}}
+`;
+(async () => {
+  const b = await chromium.launch();
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: dark ? 'dark' : 'light' });
+  const p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+  await p.addInitScript(() => { let db; Object.defineProperty(window, '__DB', { configurable: true, get: () => db, set: (v) => { db = v;
+    db.expenses.users.test.preferences.limits = { show: true, months: { '2026-12': { usd: { month: { v: 600 } } } } }; } }); });
+  await p.clock.setFixedTime(new Date('2026-12-22T10:00:00'));
+  await p.goto('http://localhost:5199' + route); await p.waitForTimeout(4500);
+  await p.addStyleTag({ content: css });
+  await p.addScriptTag({ path: G + 'fir-branches.js' });
+  await p.evaluate(([s, dark]) => {
+    const m = document.querySelector('main'); const d = document.createElement('div'); d.id = 'fx-scene'; d.innerHTML = s; m.prepend(d);
+    const solid = (e) => { const bg = getComputedStyle(e).backgroundColor; return bg !== 'rgba(0, 0, 0, 0)' && getComputedStyle(e).backgroundImage === 'none'; };
+    // page titles on the photo
+    for (const h of m.querySelectorAll('h1, h2')) { if (!h.offsetParent) continue; let inCard = false; for (let e = h.parentElement; e && e !== m; e = e.parentElement) if (solid(e)) { inCard = true; break; } if (!inCard) h.style.color = dark ? '#f1f5ef' : '#13281b'; }
+    // blue accents to theme green
+    const blues = /rgb\((27, 43, 255|20, 38, 245|43, 98, 255|77, 91, 255|154, 163, 255)\)/, blueSh = /rgba?\((27, 43, 255|20, 38, 245|43, 98, 255|77, 91, 255)/g;
+    for (const e of m.querySelectorAll('*')) { const cs = getComputedStyle(e);
+      if (blues.test(cs.color)) e.style.color = dark ? '#9fd6b2' : '#1d5638';
+      if (blues.test(cs.backgroundColor)) e.style.backgroundColor = dark ? '#2e7a52' : '#1f5a3c';
+      if (blueSh.test(cs.boxShadow)) e.style.boxShadow = cs.boxShadow.replace(blueSh, 'rgba(10, 30, 20'); }
+    // selected pills (black in light, white in dark) to theme green
+    for (const bt of m.querySelectorAll('button')) { if (!bt.offsetParent) continue; const bg = getComputedStyle(bt).backgroundColor; const t = bt.textContent.trim();
+      if ((!dark && /^rgb\(([0-2]?[0-9]), ([0-2]?[0-9]), ([0-2]?[0-9])\)$/.test(bg)) || (dark && /^rgb\(2[3-5][0-9], 2[3-5][0-9], 2[3-5][0-9]\)$/.test(bg) && t.length < 14)) { bt.style.background = dark ? '#2e7a52' : '#1f5a3c'; bt.style.color = '#fff'; bt.dataset.fxSel = 1; } }
+    // selected segment marks (black in light, white in dark, often a sliding box behind the buttons) to theme green
+    for (const e of m.querySelectorAll('*')) { if (!e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.width > 220 || r.height < 28 || r.height > 64) continue;
+      const bg = getComputedStyle(e).backgroundColor; const hit = dark ? /^rgb\(2[3-5][0-9], 2[3-5][0-9], 2[3-5][0-9]\)$/.test(bg) : /^rgb\(([0-2]?[0-9]), ([0-2]?[0-9]), ([0-2]?[0-9])\)$/.test(bg);
+      if (!hit || e.closest('.fx-glass-btn')) continue; e.style.background = dark ? '#2e7a52' : '#1f5a3c'; e.dataset.fxSel = 1; e.querySelectorAll('*').forEach(k => k.style.color = '#fff'); e.style.color = '#fff'; }
+    // glass on every card: top-level rounded boxes with a solid fill; boxes inside them become soft inner glass
+    const boxes = [...m.querySelectorAll('*')].filter(e => { if (!e.offsetParent || e.closest('#fx-scene')) return false; const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      return parseFloat(cs.borderTopLeftRadius) >= 12 && r.width >= 60 && r.height >= 36 && solid(e) && !/gradient/.test(cs.backgroundImage) && !/rgb\((31, 90, 60|46, 122, 82)\)/.test(cs.backgroundColor) && !e.dataset.fxSel; });
+    const top = boxes.filter(c => !boxes.some(o => o !== c && o.contains(c)));
+    top.forEach(c => { c.classList.add('fx-glass'); if (c.getBoundingClientRect().height > 1500) c.style.setProperty('background', dark ? 'rgba(14,28,20,.74)' : 'rgba(255,253,246,.76)', 'important'); });  // very tall cards: the browser drops the blur, so a bit more tint boxes.filter(c => !top.includes(c)).forEach(c => c.classList.add('fx-inner'));
+    // rows that just repeat the card colour (History's swipe rows) become clear, so the card's glass shows through evenly;
+    // the swipe actions behind them stay hidden until a swipe
+    const cardCol = dark ? 'rgb(19, 33, 26)' : 'rgb(238, 243, 234)';
+    for (const c of top) for (const e of c.querySelectorAll('*')) { if (!(e.classList.contains('bg-card') || getComputedStyle(e).backgroundColor === cardCol) || e.classList.contains('fx-inner') || e.classList.contains('fx-glass') || parseFloat(getComputedStyle(e).borderTopLeftRadius) >= 12) continue;
+      e.style.background = 'transparent'; for (const sib of e.parentElement.children) if (sib !== e && getComputedStyle(sib).position === 'absolute') sib.style.visibility = 'hidden'; }
+    // small round buttons (header) glass too
+    for (const bt of document.querySelectorAll('header button, main > * button')) { const r = bt.getBoundingClientRect(); if (bt.offsetParent && !bt.dataset.fxSel && r.width <= 56 && r.height <= 56 && solid(bt) && !/rgb\((31, 90, 60|46, 122, 82)\)/.test(getComputedStyle(bt).backgroundColor)) bt.classList.add('fx-glass'); }
+    // fir branches in card corners (only on cards big enough), each kept clear of words, numbers, charts and boxes
+    let seed = 7; top.filter(c => c.getBoundingClientRect().height >= 90 && c.getBoundingClientRect().width >= 150).forEach(c => {
+      const r = c.getBoundingClientRect(), big = r.width > 280 && r.height > 200;
+      window.placeSprays(c, big ? [['tr', 120, true], ['br', 100, false], ['bl', 90, false]] : [['br', 70, false], ['tr', 64, false]], seed += 13); });
+    // floating button and floating round menu bar
+    const btn = [...document.querySelectorAll('button, a')].find(e => /^Add expense$/.test(e.textContent.trim()) && e.offsetParent);
+    if (btn) { btn.classList.add('fx-glass-btn'); for (let q = btn.parentElement; q && q !== document.body; q = q.parentElement) { const cs = getComputedStyle(q); if (cs.position === 'fixed' || cs.position === 'sticky') {
+      const nav = q.querySelector('nav'); if (nav) { q.classList.add('fx-bar-wrap'); q.style.setProperty('--bar-top', (nav.getBoundingClientRect().top - q.getBoundingClientRect().top - 2) + 'px'); } break; } } }
+    else { const nav = [...document.querySelectorAll('nav')].find(n => n.offsetParent && n.getBoundingClientRect().top > 600); if (nav) { let q = nav; while (q.parentElement && getComputedStyle(q).position !== 'fixed') q = q.parentElement; q.classList.add('fx-bar-wrap'); q.style.setProperty('--bar-top', (nav.getBoundingClientRect().top - q.getBoundingClientRect().top - 2) + 'px'); } }
+    // small hints sitting straight on the photo get a frosted chip so they stay readable
+    for (const e of m.querySelectorAll('p, span, div')) { if (!e.offsetParent || e.children.length > 2 || !/Swipe a row/.test(e.textContent) || e.textContent.length > 80) continue;
+      let inCard = false; for (let a = e.parentElement; a && a !== m; a = a.parentElement) if (a.classList.contains('fx-glass')) { inCard = true; break; } if (inCard) continue;
+      e.style.cssText += `;background:${dark ? 'rgba(14,28,20,.6)' : 'rgba(255,253,246,.7)'};-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:3px 12px;width:fit-content;margin-left:auto;margin-right:auto;color:${dark ? '#d5e3d9' : '#2f3d33'}`; }
+    // section titles and notes sitting straight on the photo get a frosted chip so they stay readable
+    const firstH = [...m.querySelectorAll('h1, h2')].find(e => e.offsetParent);
+    for (const e of m.querySelectorAll('h2, h3, p, span, div')) { if (!e.offsetParent || e === firstH || e.closest('.fx-glass, button, a, header, .fx-bar-wrap') || e.dataset.fxChip) continue;
+      { let g = false; for (let a = e; a && a !== m; a = a.parentElement) if (/gradient/.test(getComputedStyle(a).backgroundImage) || (a !== e && parseFloat(getComputedStyle(a).borderTopLeftRadius) >= 12 && getComputedStyle(a).backgroundColor !== 'rgba(0, 0, 0, 0)')) { g = true; break; } if (g) continue; }
+      const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (!own || e.getBoundingClientRect().top < 110 || /Swipe a row/.test(e.textContent)) continue;
+      if (e.closest('[data-fx-chip]')) continue; e.dataset.fxChip = 1;
+      e.style.cssText += `;background:${dark ? 'rgba(14,28,20,.55)' : 'rgba(255,253,246,.72)'};-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:10px;padding:1px 10px;width:fit-content;margin-left:-10px;color:${dark ? '#e2ece5' : '#1f2d24'}`; }
+    // the Themes & Color row shows Forest
+    for (const e of m.querySelectorAll('*')) { if (e.children.length || e.textContent.trim() !== 'Themes & Color' || !e.offsetParent) continue;
+      let row = e; while (row && row.getBoundingClientRect().width < 280) row = row.parentElement; if (!row) continue;
+      const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); let t; while ((t = tw.nextNode())) if (t.textContent.trim() === 'Color') t.textContent = t.textContent.replace('Color', 'Forest'); }
+  }, [scene, dark]);
+  await p.waitForTimeout(400);
+  if (process.env.DBG) console.log(await p.evaluate(() => { const e = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'Entertainment' && e.offsetParent); const o = []; for (let q = e; q && q.tagName !== 'MAIN'; q = q.parentElement) o.push(q.className.toString().slice(0, 40) + ' bg=' + getComputedStyle(q).backgroundColor); return o.slice(0, 6).join('\n'); }));
+  const sfx = dark ? '-dark' : '';
+  const H = await p.evaluate(() => document.documentElement.scrollHeight);
+  await p.screenshot({ path: `${out}/${name}${sfx}.png` });
+  if (H > 844 * 1.4) {
+    await p.evaluate((y) => window.scrollTo(0, y), Math.round((H - 844) / 2)); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/${name}${sfx}-middle.png` });
+    await p.evaluate((y) => window.scrollTo(0, y), H); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/${name}${sfx}-end.png` });
+  } else if (H > 900) { await p.evaluate((y) => window.scrollTo(0, y), H); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/${name}${sfx}-end.png` }); }
+  console.log(name, mode, 'height', H);
+  await b.close();
+})();

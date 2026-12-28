@@ -138,7 +138,12 @@ The phone status-bar color follows the theme.
 > - **Menu bar:** a floating frosted bar, round at all corners, set in from the sides and the bottom.
 > - **Chart colours:** softer pink, sage, honey and coral.
 > - Home: `home-overview.png`, `home-dark-overview.png` (+ single screens). Mockups: `mockup.cjs`,
->   `mockup-dark.cjs`. **Next: redo History, Compare, Me and Category in this style, light and dark.**
+>   `mockup-dark.cjs`.
+> - History, Compare, Me, Category (approved 2026-12-28): `<page>-overview.png` (light screens, then dark)
+>   and the single screens; made by `page.cjs <route> <light|dark> <name> <outdir>`. Other details: selected
+>   pills and segments in theme green; section titles and notes that sit on the photo get a small frosted
+>   chip; History's swipe rows are clear so the list is one even glass card (the swipe actions stay hidden
+>   until a swipe); very tall cards get a little more tint because the browser drops the blur on them.
 > - **Both background photos came from the owner; their rights are not confirmed. Confirm before shipping.**
 
 Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
