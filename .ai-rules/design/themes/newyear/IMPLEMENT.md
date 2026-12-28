@@ -32,6 +32,7 @@ The New Year theme shows from **29 Dec to 4 Jan**. The owner wants it live **thi
 | `reference/asset-crops/` | Pieces cut from the ChatGPT picture (see "About the asset crops" below). |
 | `mockups/home-phone.webp` | Home on a phone, 390 wide. Light is the top row, dark is the bottom row. Left to right: top of the page, middle, bottom. |
 | `mockups/home-pc-1280.webp`, `home-pc-1440.webp`, `home-pc-1920.webp` | Home on PC. Light is the top row, dark is the bottom row. The left picture is the top of the page; the right picture is scrolled down. |
+| `mockups/screens/` | The same Home mockups, one file per screen, for side-by-side checks: `phone-390-{light,dark}-{top,middle,bottom}.webp` and `pc-{1280,1440,1920}-{light,dark}-{top,scrolled}.webp`. |
 | `tools/mockup.cjs` | The script that made the mockups. It holds every exact value. |
 | `tools/firework.cjs` | Draws a firework that looks real, as SVG. |
 | `tools/great-vibes.woff2` | The handwriting font for "Happy New Year 2027" (Great Vibes, SIL Open Font License). |
@@ -60,6 +61,18 @@ node .ai-rules/design/themes/newyear/tools/mockup.cjs light /tmp/ny-light.png
 ```bash
 VW=1440 VH=900 node .ai-rules/design/themes/newyear/tools/mockup.cjs dark /tmp/ny-pc-dark.png
 ```
+
+## Owner approval: compare with the mockups, then ask
+
+The Home mockups in `mockups/` are the approved target. **The owner approves every step from a side-by-side picture.** Don't approve anything yourself.
+
+1. Take screenshots of your work at the same sizes and scroll places as the files in `mockups/screens/` (phone 390: top, middle and bottom; PC 1280, 1440 and 1920: top and scrolled), in light and dark. For screenshots of the app itself, use the test server with fake data, the same as the mockup script, so the numbers match.
+2. Put each of your screenshots next to its mockup: the mockup on the left, yours on the right, with a label on each. Make one overview picture for light and one for dark.
+3. Write a short list of every difference you see, card by card: colour, position, size, decoration, anything missing or extra. Say which ones are on purpose and why.
+4. Send the overviews and the list to the owner. Ask: "Is this OK, or what should change?"
+5. Wait for the owner's OK before you merge or start the next step. If the owner asks for a change, fix it and compare again.
+
+For pages that have no mockup from me (Part 1), your own approved drawing becomes the target. Compare the app with it in the same way.
 
 ---
 
