@@ -24,8 +24,18 @@ When starting a new session, the AI must read this file first to understand the 
 
 ## Current State
 
-**Last updated:** 2026-12-23
-**Active task:** none (TASK-023 UI Redesign is done and merged into `main`)
+**Last updated:** 2026-12-28
+**Active task:** TASK-033 Themes: build the Forest theme in the app (work on `new-ui`)
+
+**Forest theme: final decisions (2026-12-28, owner approved). These override any older line in the Session Log:**
+- Style: the "glass" style. Mockups are in `.ai-rules/design/themes/forest/glass/`; the build guide is `.ai-rules/design/themes/forest/IMPLEMENT.md`.
+- **Money card: moss green, final** (light `#6b8f5c → #3a5a34`, dark `#4d6e45 → #2b4428`; exact values are in the guide). The sunlight gold is rejected. Older log rows that say "money card colour is temporary" are out of date.
+- Background photos (light and dark): final, and the owner confirmed they may be used. The originals are in `glass/originals/`.
+- Login page: designed (`glass/login-overview.png`).
+- Not designed yet: the edit expense popup, Add to home screen, Compare's Filter, and the PC (wide screen) layout. Ask the owner before inventing these.
+- Next: build Forest in the app from the guide. Show a plan first and wait for the owner's OK.
+
+**Earlier state (2026-12-23):** TASK-023 UI Redesign is done and merged into `main`.
 
 **What was done last session:**
 - Worked through the whole redesign task list (`.ai-rules/tasks/tasks-prd-ui-redesign.md`) on `new-ui`, one commit per part: bug fixes, theme (Onest, light/dark/auto), icon rail and phone tabs, the new add expense panel and date picker, dashboard with money cards and SVG charts, History (replaces Expenses), Compare restyle, Income page and income panel, Me page, AI tips placeholder, login, and add to home screen.
