@@ -483,7 +483,9 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Mockups: Forest glass style chosen for light and dark, Home done (2026-12-28)
 - [x] Mockups: Forest History, Compare, Me, Category in the glass style (light and dark, 2026-12-28)
 - [x] Mockups: Forest popups and detail pages in the glass style (light and dark, 2026-12-28)
-- [ ] Mockups: New Year, Valentine, Thingyan (one at a time)
+- [x] Mockups: New Year Home, light and dark, phone and PC (2026-12-28), guide `design/themes/newyear/IMPLEMENT.md`
+- [ ] New Year: Duet draws the other pages and builds it in the app (live 29 Dec – 4 Jan)
+- [ ] Mockups: Valentine, Thingyan (one at a time)
 - [x] Build base system, then themes (base + Christmas: TASK-034)
 - [x] Build Forest (glass style) in the app, light and dark, from `design/themes/forest/IMPLEMENT.md` (2026-12-28, on `new-ui`)
 - [ ] Owner check of Forest on phone and PC
