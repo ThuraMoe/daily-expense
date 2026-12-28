@@ -1,7 +1,7 @@
 // Themes & Color (TASK-034): seasonal dates and overlaps, picking a theme, saving to the
 // browser and Firebase, reload without a flash of the wrong theme, Animations off and
-// reduced motion, "Coming soon" themes and colors that cannot be picked, and the
-// Color · Blue look staying as it was.
+// reduced motion, "Coming soon" themes and colors that cannot be picked, the
+// Color · Blue look staying as it was, and the Forest theme (glass style).
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:5199';
 let pass = 0, fail = 0;
@@ -70,7 +70,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
         byHand: m.activeTheme(A({ theme: 'christmas', seasonal: false }), '2026-07-01'),
       };
       const span = m.activeSpan(A({}), '2026-12-22');
-      const parsed = [m.parseAppearance({ theme: 'forest', color: 'violet' }), m.parseAppearance('junk'), m.parseAppearance({ theme: 'christmas', seasonal: false, animations: false })];
+      const parsed = [m.parseAppearance({ theme: 'newyear', color: 'violet' }), m.parseAppearance('junk'), m.parseAppearance({ theme: 'christmas', seasonal: false, animations: false }), m.parseAppearance({ theme: 'forest' })];
       return { on, tie, act, span, parsed, def: m.DEFAULT_APPEARANCE };
     });
     const want = { '2026-12-14': null, '2026-12-15': 'christmas', '2026-12-22': 'christmas', '2026-12-28': 'christmas', '2026-12-29': 'newyear',
@@ -89,6 +89,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     ok(r.parsed[0].theme === 'color' && r.parsed[0].color === 'blue', 'saved themes / colors not built yet fall back to Color · Blue');
     ok(r.parsed[1].theme === 'color' && r.parsed[1].seasonal === true, 'bad saved value gives the default');
     ok(r.parsed[2].theme === 'christmas' && r.parsed[2].seasonal === false && r.parsed[2].animations === false, 'saved choices are kept');
+    ok(r.parsed[3].theme === 'forest', 'Forest is built: a saved Forest is kept');
     await c.close();
   }
 
@@ -131,11 +132,12 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     const tile = (n) => p.getByRole('radio', { name: new RegExp('^' + n) });
     ok(await tile('Color').getAttribute('aria-checked') === 'true', 'Color tile checked');
     // Coming soon themes cannot be picked.
-    for (const n of ['Forest', 'New Year', 'Valentine', 'Thingyan']) {
+    for (const n of ['New Year', 'Valentine', 'Thingyan']) {
       ok(await tile(n).getAttribute('aria-disabled') === 'true' && /coming soon/i.test(await tile(n).getAttribute('aria-label')), `${n}: coming soon`);
     }
-    await tile('Forest').click({ force: true }); await p.waitForTimeout(300);
-    ok(await html(p, 'theme') === 'color' && (await saved(p)).fb.theme === 'color', 'tapping Forest changes nothing');
+    ok(await tile('Forest').getAttribute('aria-disabled') === 'false', 'Forest: can be picked');
+    await tile('New Year').click({ force: true }); await p.waitForTimeout(300);
+    ok(await html(p, 'theme') === 'color' && (await saved(p)).fb.theme === 'color', 'tapping New Year changes nothing');
     await tile('Christmas').click(); await p.waitForTimeout(500);
     ok(await html(p, 'theme') === 'christmas', 'picked Christmas: shown');
     ok(await tile('Christmas').getAttribute('aria-checked') === 'true', 'Christmas tile checked');
@@ -237,6 +239,80 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
       return t && !e.contains(t) && t.closest('[data-deco]');
     }).map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 20)));
     ok(covered.length === 0, `${tag}: decoration covers ${covered.join(', ')}`);
+    await c.close();
+  }
+
+  // 8. Forest (glass style): pick it, saved, no flash on reload; photo, glass cards, moss money
+  // card, glossy Add expense, floating menu bar, fir branches that never cover text or buttons.
+  {
+    const { c, p } = await open('/settings/themes', { init: [persist, watchFirstPaint] });
+    const tile = (n) => p.getByRole('radio', { name: new RegExp('^' + n) });
+    await tile('Forest').click(); await p.waitForTimeout(500);
+    ok(await html(p, 'theme') === 'forest', 'picked Forest: shown');
+    ok(await tile('Forest').getAttribute('aria-checked') === 'true', 'Forest tile checked');
+    const s = await saved(p);
+    ok(s.fb && s.fb.theme === 'forest' && s.ls && s.ls.theme === 'forest', `Forest saved ${JSON.stringify(s.fb)}`);
+    ok(await meta(p) === '#f6f2e7,#0a130d', `Forest status bar colors ${await meta(p)}`);
+    await p.reload(); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => window.__themeAtBody) === 'forest', `reload: Forest before the app loads (${await p.evaluate(() => window.__themeAtBody)})`);
+    await c.close();
+  }
+  const forestInit = () => {
+    const a = { theme: 'forest', color: 'blue', seasonal: false, animations: true };
+    localStorage.setItem('appearance', JSON.stringify(a));
+    let db;
+    Object.defineProperty(window, '__DB', { configurable: true, get: () => db, set: (v) => { db = v; db.expenses.users.test.preferences.appearance = a; } });
+  };
+  for (const [scheme, w, h] of [['light', 390, 844], ['dark', 390, 844], ['light', 1440, 900]]) {
+    const { c, p } = await open('/', { init: [forestInit], scheme, w, h });
+    const tag = `Forest ${scheme} ${w}`;
+    ok(await html(p, 'theme') === 'forest', `${tag}: data-theme forest`);
+    ok(await p.evaluate(() => /bg-(light|dark)(-wide)?-?.*\.webp/.test(getComputedStyle(document.body, '::before').backgroundImage)), `${tag}: forest photo behind the page`);
+    const glass = await p.locator('main section.bg-card').first().evaluate((e) => getComputedStyle(e).backdropFilter);
+    ok(/blur/.test(glass), `${tag}: cards are glass (${glass})`);
+    const money = await p.locator('.bg-money').first().evaluate((e) => getComputedStyle(e).backgroundImage);
+    ok(/107, 143, 92|77, 110, 69/.test(money), `${tag}: moss money card`);
+    if (w < 768) {
+      const add = await p.locator('[data-bottom-bar] button:has-text("Add expense")').evaluate((e) => getComputedStyle(e).backgroundImage);
+      ok(/54, 128, 90/.test(add), `${tag}: glossy green Add expense`);
+      ok(await p.locator('[data-bottom-bar]').evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', `${tag}: clear strip behind the menu bar`);
+    }
+    ok(await p.locator('[data-fir] svg').count() > 0, `${tag}: fir branches drawn`);
+    ok(await p.locator('[data-xm-behind], [data-snow-cap]').count() === 0, `${tag}: no Christmas decoration`);
+    const covered = await p.evaluate(() => [...document.querySelectorAll('main button, main a, nav button, nav a')].filter((e) => {
+      const r = e.getBoundingClientRect(); if (!r.width || r.top < 0 || r.bottom > innerHeight) return false;
+      const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return t && !e.contains(t) && t.closest('[data-deco]');
+    }).map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 20)));
+    ok(covered.length === 0, `${tag}: decoration covers ${covered.join(', ')}`);
+    // No fir branch box overlaps text inside its card.
+    const overText = await p.evaluate(() => {
+      const bad = [];
+      for (const layer of document.querySelectorAll('[data-fir]')) {
+        const card = layer.parentElement;
+        const sprays = [...layer.children].map((d) => d.querySelector('g').getBoundingClientRect());
+        const tw = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); let n;
+        while ((n = tw.nextNode())) {
+          if (!n.textContent.trim() || n.parentElement.closest('[data-deco]')) continue;
+          const rg = document.createRange(); rg.selectNodeContents(n);
+          for (const q of rg.getClientRects()) for (const g of sprays) {
+            const cr = card.getBoundingClientRect();
+            const l = Math.max(g.left, cr.left), r = Math.min(g.right, cr.right), t = Math.max(g.top, cr.top), b = Math.min(g.bottom, cr.bottom);
+            if (q.width && q.left < r && q.right > l && q.top < b && q.bottom > t) bad.push(n.textContent.trim().slice(0, 20));
+          }
+        }
+      }
+      return bad;
+    });
+    ok(overText.length === 0, `${tag}: fir branch over text: ${overText.join(', ')}`);
+    await c.close();
+  }
+  // History: the swipe actions stay hidden until a row is swiped (rows are clear glass).
+  {
+    const { c, p } = await open('/history', { init: [forestInit] });
+    const vis = await p.locator('[data-swipe-actions]').first().evaluate((e) => getComputedStyle(e).visibility);
+    ok(vis === 'hidden', `Forest History: swipe actions hidden (${vis})`);
+    ok(await p.locator('[data-swipe-cover]').first().evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'Forest History: rows are clear');
     await c.close();
   }
 
