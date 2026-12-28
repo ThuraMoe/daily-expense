@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import {
   get,
@@ -45,6 +45,37 @@ const MAX_MONTHS = 12;
 /** Above this many months, web shows category cards instead of the table (columns get too narrow). */
 const TABLE_MAX_MONTHS = 6;
 
+/**
+ * Room the web table needs, in px of card width: the card's side padding, the category
+ * column, each month column (amount with the change arrow above it) and the Total column.
+ */
+const TABLE_PADDING = 60;
+const TABLE_CATEGORY_COL = 150;
+const TABLE_MONTH_COL = 120;
+const TABLE_TOTAL_COL = 110;
+
+/**
+ * useWidth
+ *
+ * The width of one element, kept up to date while the window or the layout changes.
+ *
+ * @returns {[(el: HTMLElement | null) => void, number]} A ref to put on the element, and its
+ *   width in px (0 until it has been drawn).
+ */
+function useWidth(): [(el: HTMLElement | null) => void, number] {
+  const [width, setWidth] = useState(0);
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) return;
+    setWidth(el.getBoundingClientRect().width);
+    observer.current = new ResizeObserver(() => setWidth(el.getBoundingClientRect().width));
+    observer.current.observe(el);
+  }, []);
+  return [ref, width];
+}
+
 /** Colors for earlier months, newest first; the latest month is always the theme's main color. */
 const MONTH_COLORS = [
   "#c9a400", "#7a00d9", "#0f7a3d", "#e0457b", "#0891b2", "#ea580c",
@@ -79,7 +110,7 @@ const MONTH_COLORS_FOREST = {
  *
  * @param {React.RefObject<HTMLElement | null>} sectionRef - The table card.
  * @param {React.RefObject<HTMLElement | null>} gridRef - The table grid (its first child is a header cell).
- * @param {boolean} on - Only while the Forest theme is shown.
+ * @param {boolean} on - Only while the Forest theme is shown and the table is drawn.
  */
 function useStuckHeader(
   sectionRef: React.RefObject<HTMLElement | null>,
@@ -349,7 +380,8 @@ const Compare = () => {
   const { theme: mode } = useTheme();
   const tableRef = useRef<HTMLElement>(null);
   const tableGridRef = useRef<HTMLDivElement>(null);
-  useStuckHeader(tableRef, tableGridRef, active === "forest");
+  // Width of the page column (read from the totals card), to pick the table or the cards.
+  const [areaRef, areaWidth] = useWidth();
   const olderColors =
     active === "christmas" ? MONTH_COLORS_CHRISTMAS[mode] : active === "forest" ? MONTH_COLORS_FOREST[mode] : MONTH_COLORS;
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
@@ -472,8 +504,14 @@ const Compare = () => {
     if (staleChoice) setChosenCats(activeCats);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [staleChoice]);
-  // Phone (and web with more than six months): one card per category, one labelled bar per month.
-  const useTable = months.length <= TABLE_MAX_MONTHS;
+  // Phone, and web when the table would not fit (more than six months, or a narrow window):
+  // one card per category, one labelled bar per month.
+  const tableNeeds =
+    TABLE_PADDING + TABLE_CATEGORY_COL + months.length * TABLE_MONTH_COL + (months.length > 1 ? TABLE_TOTAL_COL : 0);
+  const useTable = months.length <= TABLE_MAX_MONTHS && (areaWidth === 0 || areaWidth >= tableNeeds);
+  // Cards on web: as many per row as fit well.
+  const cardCols = areaWidth >= 1100 ? "md:grid-cols-3" : areaWidth >= 760 ? "md:grid-cols-2" : "md:grid-cols-1";
+  useStuckHeader(tableRef, tableGridRef, active === "forest" && useTable && !loading && catRows.length > 0);
   const maxValue = Math.max(0, ...shownRows.flatMap((r) => r.values));
   const barWidth = (v: number) => `${maxValue ? Math.round((v / maxValue) * 100) : 0}%`;
 
@@ -522,7 +560,7 @@ const Compare = () => {
   );
 
   const summary = (
-    <section className="xm-host rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
+    <section ref={areaRef} className="xm-host rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
       <FirSprays />
       <SnowCap seed={11} />
       <h2 className="sr-only">Totals per month, total of all months, and monthly average</h2>
@@ -634,7 +672,7 @@ const Compare = () => {
     const panelId = `compare-cat-filter-${where}`;
     return (
       <div
-        className={`flex flex-col gap-0.5 ${filterOpen ? "mb-3" : "mb-1"}`}
+        className={`@container flex flex-col gap-0.5 ${filterOpen ? "mb-3" : "mb-1"}`}
         onKeyDown={(e) => {
           if (e.key === "Escape" && filterOpen) {
             e.stopPropagation();
@@ -643,8 +681,9 @@ const Compare = () => {
         }}
       >
         <div className="flex items-center gap-3">
-          <h2 data-photo-chip className="min-w-0 flex-1 text-[21px] font-bold md:text-2xl">By category</h2>
-          <span data-photo-chip className="hidden text-sm text-muted-foreground md:inline">Arrow shows change from the month before</span>
+          <h2 data-photo-chip className="min-w-0 flex-1 whitespace-nowrap text-[21px] font-bold md:text-2xl">By category</h2>
+          {/* The hint sits beside the title only when there is room; otherwise on its own line below. */}
+          <span data-photo-chip className="hidden text-sm text-muted-foreground @[36rem]:inline">Arrow shows change from the month before</span>
           <CategoryFilterButton
             open={filterOpen}
             count={activeCats.length}
@@ -656,7 +695,7 @@ const Compare = () => {
             onToggle={() => setFilterOpen((o) => !o)}
           />
         </div>
-        <span data-photo-chip className="text-sm text-muted-foreground md:hidden">Arrow shows change from the month before</span>
+        <span data-photo-chip className="text-sm text-muted-foreground @[36rem]:hidden">Arrow shows change from the month before</span>
         {activeCats.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Showing {activeCats.length} of {catRows.length} categories ·{" "}
@@ -679,7 +718,7 @@ const Compare = () => {
   };
 
   const categoryCardsPhone = (
-    <section className={`flex flex-col gap-3 ${useTable ? "md:hidden" : "md:grid md:grid-cols-2 md:gap-4 xl:grid-cols-3"}`}>
+    <section className={`flex flex-col gap-3 ${useTable ? "md:hidden" : `md:grid md:gap-4 ${cardCols}`}`}>
       <div className="px-1 md:col-span-full">{categoryTitle("cards")}</div>
       {shownRows.map((row, r) => (
         <article key={row.cat} className="xm-host rounded-[24px] bg-card px-4 py-3.5 md:rounded-[28px] md:px-5 md:py-4">
@@ -740,7 +779,7 @@ const Compare = () => {
         {months.map((m, i) => (
           <span
             key={m}
-            className={`sticky -top-8 z-10 -mt-8 flex h-[80px] items-center justify-end gap-2 border-b border-border bg-card pl-4 pt-8 text-[15px] font-bold ${i === months.length - 1 ? "text-month-newest" : ""}`}
+            className={`sticky -top-8 z-10 -mt-8 flex h-[80px] items-center justify-end gap-2 whitespace-nowrap border-b border-border bg-card pl-4 pt-8 text-[15px] font-bold ${i === months.length - 1 ? "text-month-newest" : ""}`}
           >
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length, olderColors) }} />
             {formatMonth(m, "short")}
@@ -758,9 +797,10 @@ const Compare = () => {
               <span className="truncate">{row.cat}</span>
             </span>
             {row.values.map((v, i) => (
-              <div key={months[i]} className={`flex h-[64px] flex-col justify-center gap-1.5 pl-4 lg:pl-6 ${r > 0 ? "border-t border-border" : ""}`}>
-                <div className="flex items-baseline justify-end gap-2">
-                  {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} />}
+              <div key={months[i]} className={`@container flex h-[64px] flex-col justify-center gap-1.5 pl-4 lg:pl-6 ${r > 0 ? "border-t border-border" : ""}`}>
+                {/* The change arrow sits beside the amount when the column is wide enough, above it otherwise. */}
+                <div className="flex flex-col items-end @[11.5rem]:flex-row @[11.5rem]:items-baseline @[11.5rem]:justify-end @[11.5rem]:gap-2">
+                  {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} className="leading-tight" />}
                   <Money value={v} currency={cur} className="text-[15px] font-bold" />
                 </div>
                 <div data-bar-track className="h-2 rounded-full bg-panel">
