@@ -115,7 +115,8 @@ const ADD_SHAKE_EVERY = 30_000;
  * SwipeAddButton
  *
  * The big phone button above the tab bar, as a stack of two: "Add expense" in front and
- * "Add income" peeking out behind it on the right, tilted a little (or the other way round).
+ * "Add income" peeking out behind it on both sides (a little on the right, a bit more on the
+ * left), tilted a little (or the other way round).
  * A left or right swipe swaps them; a tap opens the one in front. Every 30 seconds the stack
  * gives a small shake as a hint that it can be swiped (not when the phone asks for reduced
  * motion or Animations is off). The choice is not remembered: each page starts on its own
@@ -164,12 +165,12 @@ const SwipeAddButton = ({
 
   return (
     <div className={`relative mb-1.5 h-[60px] ${shake ? "add-shake" : ""}`}>
-      {/* The other button, behind and tilted, showing on the right. */}
+      {/* The other button, behind and tilted, showing a little on the right and a bit more on the left. */}
       <div
         aria-hidden="true"
         data-glossy
         data-add-mode={other}
-        className={`pointer-events-none absolute inset-y-[3px] left-4 right-0 origin-left rotate-[2.2deg] rounded-[22px] ${look(other)}`}
+        className={`pointer-events-none absolute inset-x-0 inset-y-[3px] origin-center rotate-[2deg] rounded-[22px] ${look(other)}`}
       />
       <button
         type="button"
@@ -178,7 +179,7 @@ const SwipeAddButton = ({
         data-glossy
         data-add-mode={mode}
         {...{ "aria-description": `Swipe sideways for ${mode === "expense" ? "Add income" : "Add expense"}` }}
-        className={`xm-host relative mr-[18px] flex h-[60px] w-[calc(100%-18px)] touch-pan-y select-none items-center justify-center rounded-[22px] text-lg font-bold ${look(mode)}`}
+        className={`xm-host relative ml-3 mr-1.5 flex h-[60px] w-[calc(100%-18px)] touch-pan-y select-none items-center justify-center rounded-[22px] text-lg font-bold ${look(mode)}`}
       >
         {mode === "income" && <SnowCap side="left" rise={0.7} seed={5} />}
         {/* New Year: a small sparkle left and right of the label (nothing in other themes). */}
