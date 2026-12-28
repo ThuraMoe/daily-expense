@@ -161,6 +161,7 @@ The phone status-bar color follows the theme.
 >   green with white text; scroll fades in the old card colour are dropped. Not covered yet: the edit
 >   expense popup, Add to home screen, Compare's Filter.
 > - **Both background photos came from the owner, who confirmed on 2026-12-28 that they may be used (final for light and dark).**
+> - **Dark on phones (owner, 2026-12-28):** the money card must never cover the moon. The photo follows the screen width only and moves up so the moon's centre stays about 108px from the top, between the top buttons and the money card; above 430px wide the photo stops growing (the night colour fills the sides).
 
 Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
 (mint sky, hills, meadow with flowers). The owner wants a calm, natural, painted deep forest:

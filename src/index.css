@@ -531,8 +531,14 @@ html[data-theme="forest"] body::before {
   pointer-events: none;
   background: #f6f2e7 url("./theme/forest/bg-light.webp") center top / cover no-repeat;
 }
+/* Dark, phones: the photo follows the screen width only (not its height), and moves up so the
+   moon's centre stays about 108px from the top, between the top buttons and the money card, on
+   every phone. Above 430px wide the photo stops growing (so the moon does too) and the night
+   colour fills the sides. */
 html.dark[data-theme="forest"] body::before {
-  background: #0a130d url("./theme/forest/bg-dark.webp") center top / cover no-repeat;
+  background: #0a130d url("./theme/forest/bg-dark.webp") no-repeat;
+  background-size: min(100%, 430px) auto;
+  background-position: center min(0px, calc(108px - min(29.744vw, 127.9px)));
 }
 @media (min-width: 768px) {
   html[data-theme="forest"] body::before {

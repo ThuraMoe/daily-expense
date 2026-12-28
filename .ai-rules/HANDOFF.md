@@ -146,6 +146,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 67 | 2026-12-28 | Saved the owner's original Forest background photos in `themes/forest/glass/originals/`. `make-glass-bg.py` now reads them from there. |
 | 68 | 2026-12-28 | Forest: money card colour is now moss green (gold rejected), on Home, History and Login mockups. Login page glass mockup added (fog band behind the text, frosted sample cards). Guide and themes.md updated. |
 | 69 | 2026-12-28 | Forest built in the app (TASK-033) on `new-ui`: CSS block in `index.css`, photos as WebP in `src/theme/forest/` (phone cut and the original wide photo for PC; dark wide has the same painted fireflies), glass cards, moss money card, glossy and frosted buttons, floating menu bar, glass popups, login fog band, fir branches (`src/components/theme/Forest.tsx`), Compare month colours, Themes page card. Typecheck, lint and build pass. Browser tests updated in `theme.cjs` but NOT run (no test browser on the build machine). | Owner checks on phone and PC; run all tests |
+| 70 | 2026-12-28 | Forest dark, phones: the money card covered the moon on a Pixel 10. The photo now follows the screen width only and moves up so the moon stays between the top buttons and the money card on every phone; it stops growing above 430px wide (owner asked for that limit). CSS only, in `index.css`. Not checked in a browser. | Owner checks on phone |
 
 ---
 
