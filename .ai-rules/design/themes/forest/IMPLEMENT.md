@@ -187,11 +187,28 @@ Deep forest green with white text, not glass.
   bottom corners about 62. Days tile bottom-right 58. By category: corners 100–130, top-right with cone.
 - History has no branches (its cards have no free corners). That is fine.
 
-## Not designed yet (ask the owner, or match the nearest screen)
+## Screens with no mockup: decided rules (owner approved, 2026-12-28)
 
-- The edit expense popup, Add to home screen, and Compare's Filter.
-- The month buttons (Jan…Dec) inside the month pickers are still plain lines. Frosted is likely fine.
-- PC (wide screen) layout. Only phone mockups exist. Use the same rules, but ask before inventing anything new.
+These have no picture. Build them from the nearest screen, with these rules:
+
+- **Edit expense popup:** the same as Add expense (the same component). A Delete button is a frosted button with
+  red text, like "Sign out" on Me. Never solid red.
+- **Add to home screen:** the same as the other popups. Glass sheet above the menu bar, the light dim behind it,
+  no white fill inside, and round icon buttons frosted.
+- **Compare Filter:** the same as the month picker popup. Glass card; selected items glossy green; the other items frosted.
+- **Month buttons (Jan…Dec) in the month pickers (Home, History, Compare's Add month):** frosted. The selected
+  month is glossy green with white text. Keep the ✓ marks on months already shown.
+- **Themes & Color page, the Forest card** (`src/theme/appearance.ts`, the `forest` entry):
+  - `preview`: `linear-gradient(140deg,#6b8f5c,#3a5a34 55%,#1f3a26)` (moss to deep forest). Use a gradient like Christmas does, not a photo.
+  - `dots`: `["#1f5a3c", "#6b8f5c"]` (forest green and moss).
+  - `built: true` once Forest works.
+  - When Forest is the active theme, the selected card's border and the "Now" badge are Forest green: light `#1f5a3c`, dark `#2e7a52`.
+- **No gold anywhere in Forest.** Gold was tried for the money card and rejected. The money card is moss. If you
+  still see gold in a mockup or note, pull `new-ui` again: the files are updated.
+- **PC (wide screen) layout:** only phone mockups exist. Use the same rules (glass cards, moss money card, glossy
+  and frosted buttons, the photo fixed behind). Ask the owner before inventing any new decoration.
+
+When something is still unclear, ask the owner instead of guessing.
 
 ## Checks before you say it is done
 

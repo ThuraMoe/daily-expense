@@ -33,7 +33,7 @@ When starting a new session, the AI must read this file first to understand the 
 - Background photos (light and dark): final, and the owner confirmed they may be used. The originals are in `glass/originals/`.
 - Login page: designed (`glass/login-overview.png`).
 - Compare month colours (up to 12 months): chosen; the list is in the guide.
-- Not designed yet: the edit expense popup, Add to home screen, Compare's Filter, and the PC (wide screen) layout. Ask the owner before inventing these.
+- Screens with no mockup (edit expense, Add to home screen, Compare Filter, month buttons, the Themes page Forest card, PC layout): rules are decided in the guide, under "Screens with no mockup".
 - Next: build Forest in the app from the guide. Show a plan first and wait for the owner's OK.
 
 **Earlier state (2026-12-23):** TASK-023 UI Redesign is done and merged into `main`.
