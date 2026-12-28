@@ -26,7 +26,8 @@ const SLIDE_IN = 36;
  * - Up/down moves are left to the page, so it still scrolls.
  *
  * @param {(dir: 1 | -1) => void} onSwipe - Called with 1 (next) or -1 (previous).
- * @returns Handlers for the element that is swiped, and a style for the content that moves.
+ * @returns Handlers for the element that is swiped, a style for the content that moves, and the
+ *   raw offset and animating flag for callers that move something else (the phone Add button).
  */
 export function useSwipe(onSwipe: (dir: 1 | -1) => void) {
   const [x, setX] = useState(0);
@@ -118,5 +119,9 @@ export function useSwipe(onSwipe: (dir: 1 | -1) => void) {
     },
     /** Style for the content that follows the finger and slides in. */
     contentStyle,
+    /** How far (px) the content is pulled sideways now, for callers that draw their own move. */
+    offset: x,
+    /** True while the content springs or slides back to the middle. */
+    animating: animate,
   };
 }

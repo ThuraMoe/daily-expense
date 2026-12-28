@@ -8,7 +8,7 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { NavLink, Outlet, useLocation, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/context/AuthContext";
@@ -118,7 +118,8 @@ const ADD_SHAKE_EVERY = 30_000;
  * "Add income" behind it, a little narrower, tilted a few degrees and darker, so it shows at
  * the top left and the bottom right (or the other way round). Two small dots under it show
  * which one is in front.
- * A left or right swipe swaps them; a tap opens the one in front. Every 30 seconds the stack
+ * A left or right swipe swaps them: the whole front button follows the finger, and the new
+ * one slides in. A tap opens the one in front. Every 30 seconds the front button (only)
  * gives a small shake as a hint that it can be swiped (not when the phone asks for reduced
  * motion or Animations is off). The choice is not remembered: each page starts on its own
  * (Add income on Income, Add expense elsewhere). Each theme keeps its own button looks.
@@ -163,10 +164,16 @@ const SwipeAddButton = ({
   const look = (m: "expense" | "income") =>
     m === "expense" ? "bg-blue text-white" : "bg-selected text-selected-foreground";
   const label = mode === "expense" ? expenseLabel : "Add income";
+  // The whole front button follows the finger, turning a little like a card pulled off a stack;
+  // after a swipe the new front button slides in from that side.
+  const cardStyle: CSSProperties = {
+    transform: swipe.offset ? `translateX(${swipe.offset}px) rotate(${swipe.offset / 30}deg)` : undefined,
+    transition: swipe.animating ? "transform 240ms ease-out" : "none",
+  };
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className={`relative h-[60px] w-full ${shake ? "add-shake" : ""}`}>
+      <div className="relative h-[60px] w-full">
         {/* The other button, behind: a little narrower, tilted a few degrees and a bit darker,
             so it shows at the top left and the bottom right of the front one. */}
         <div
@@ -175,25 +182,27 @@ const SwipeAddButton = ({
           data-add-mode={other}
           className={`pointer-events-none absolute inset-x-[3%] inset-y-[2px] origin-center rotate-[3deg] rounded-[20px] brightness-[.82] ${look(other)}`}
         />
-        <button
-          type="button"
-          {...swipe.bind}
-          onClick={mode === "expense" ? onExpense : onIncome}
-          data-glossy
-          data-add-mode={mode}
-          {...{ "aria-description": `Swipe sideways for ${mode === "expense" ? "Add income" : "Add expense"}` }}
-          className={`xm-host relative flex h-[60px] w-full touch-pan-y select-none items-center justify-center rounded-[20px] text-lg font-bold ${look(mode)}`}
-        >
-          {/* A thin light rim and a top highlight, so the front button reads as the top card. */}
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22),inset_0_1px_0_rgba(255,255,255,0.3)]" />
-          {mode === "income" && <SnowCap side="left" rise={0.7} seed={5} />}
-          {/* New Year: a small sparkle left and right of the label (nothing in other themes). */}
-          <NySpark size={40} seed={21} onButton className="absolute left-[5%] top-1/2 -translate-y-1/2" />
-          <NySpark size={40} seed={33} onButton className="absolute right-[5%] top-1/2 -translate-y-1/2" />
-          <span className="relative" style={swipe.contentStyle}>
-            {label}
-          </span>
-        </button>
+        {/* Only the front button shakes; the back one stays still. */}
+        <div className={`relative ${shake ? "add-shake" : ""}`}>
+          <button
+            type="button"
+            {...swipe.bind}
+            style={cardStyle}
+            onClick={mode === "expense" ? onExpense : onIncome}
+            data-glossy
+            data-add-mode={mode}
+            {...{ "aria-description": `Swipe sideways for ${mode === "expense" ? "Add income" : "Add expense"}` }}
+            className={`xm-host relative flex h-[60px] w-full touch-pan-y select-none items-center justify-center rounded-[20px] text-lg font-bold ${look(mode)}`}
+          >
+            {/* A thin light rim and a top highlight, so the front button reads as the top card. */}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22),inset_0_1px_0_rgba(255,255,255,0.3)]" />
+            {mode === "income" && <SnowCap side="left" rise={0.7} seed={5} />}
+            {/* New Year: a small sparkle left and right of the label (nothing in other themes). */}
+            <NySpark size={40} seed={21} onButton className="absolute left-[5%] top-1/2 -translate-y-1/2" />
+            <NySpark size={40} seed={33} onButton className="absolute right-[5%] top-1/2 -translate-y-1/2" />
+            <span className="relative">{label}</span>
+          </button>
+        </div>
       </div>
       {/* Two small dots: which of the two is in front (expense first). */}
       <div aria-hidden="true" className="flex gap-1">
