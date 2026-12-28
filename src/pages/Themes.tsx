@@ -185,7 +185,7 @@ const Themes = () => {
       />
 
       <div className="flex flex-col gap-3.5 md:max-w-[640px]">
-        <div role="tablist" aria-label="Themes and color" className="flex gap-0.5 rounded-[15px] bg-panel p-[3px]">
+        <div role="tablist" aria-label="Themes and color" data-frost className="flex gap-0.5 rounded-[15px] bg-panel p-[3px]">
           {(
             [
               ["themes", "Themes"],

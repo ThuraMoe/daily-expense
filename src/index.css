@@ -473,6 +473,8 @@ html[data-motion="on"] .xm-bulb {
 }
 .dark[data-theme="forest"] {
   --blue: #2e7a52;
+  /* Good-news green (income, money saved, a drop from last month): light enough to read on dark glass. */
+  --good: #7cc59c;
   --link: #9fd6b2;
   --highlight: #17281e;
   --avatar: #1c3226;

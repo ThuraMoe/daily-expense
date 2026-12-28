@@ -284,7 +284,7 @@ const CurrencyCards = ({
               {/* Christmas: thin gold inner line and snow on the front card (nothing in other themes). */}
               {isFront && <GoldBorder inset={7} radius={isDesktop ? 23 : 21} />}
               {/* Forest: fir branches in the front card's corners (nothing in other themes). */}
-              {isFront && <FirSprays key={c} plan={[["tr", 120, true], ["bl", 90], ["br", 70]]} seed={11} />}
+              {isFront && <FirSprays key={`fir-${c}`} plan={[["tr", 120, true], ["bl", 90], ["br", 70]]} seed={11} />}
 
               {/* Front content */}
               <div

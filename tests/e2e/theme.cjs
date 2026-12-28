@@ -308,8 +308,9 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     await c.close();
   }
   // History: the swipe actions stay hidden until a row is swiped (rows are clear glass).
+  // The first visit peeks the first row on purpose, so mark the hint as seen to check the resting state.
   {
-    const { c, p } = await open('/history', { init: [forestInit] });
+    const { c, p } = await open('/history', { init: [forestInit, () => localStorage.setItem('swipeHintSeen', '1')] });
     const vis = await p.locator('[data-swipe-actions]').first().evaluate((e) => getComputedStyle(e).visibility);
     ok(vis === 'hidden', `Forest History: swipe actions hidden (${vis})`);
     ok(await p.locator('[data-swipe-cover]').first().evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'Forest History: rows are clear');
