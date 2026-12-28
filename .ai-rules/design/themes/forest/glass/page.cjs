@@ -5,14 +5,14 @@ const { chromium } = require('playwright');
 const G = '/home/user/daily-expense/.ai-rules/design/themes/forest/glass/';
 const [route = '/history', mode = 'light', name = 'history', out = __dirname, clicks = ''] = process.argv.slice(2); const dark = mode === 'dark';  // clicks: texts to tap first, split by '>' (opens a popup)
 const scene = `<img src="data:image/png;base64,${require('fs').readFileSync(G + (dark ? 'glass-bg-dark.png' : 'glass-bg-light.png')).toString('base64')}" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block">`;
-const gold = dark ? 'linear-gradient(135deg,#7e5c1d 0%,#6e5019 40%,#5c4314 70%,#47340f 100%)' : 'linear-gradient(135deg,#9a7024 0%,#8f6a22 40%,#7e5c1d 70%,#6a4c18 100%)';
+const gold = dark ? 'linear-gradient(135deg,#4d6e45 0%,#3b5a36 55%,#2b4428 100%)' : 'linear-gradient(135deg,#6b8f5c 0%,#4f7445 55%,#3a5a34 100%)';  // money card: moss (chosen 2026-12-28)
 const css = `
 :root,.dark{--blue:${dark ? '#2e7a52' : '#1f5a3c'};--link:${dark ? '#9fd6b2' : '#1d5638'};--highlight:${dark ? '#17281e' : '#e3ece6'};--avatar:${dark ? '#1c3226' : '#dde8e0'};--avatar-foreground:${dark ? '#9ed6b2' : '#1d5638'};
- --money-gradient:${gold};--money-behind-1:${dark ? '#4f3a12' : '#7a5a1d'};--money-behind-2:${dark ? '#3a2b0d' : '#5e4416'};
+ --money-gradient:${gold};--money-behind-1:${dark ? '#2b4428' : '#3f6038'};--money-behind-2:${dark ? '#1f331d' : '#2f4a2a'};
  --page:transparent;--glow-phone:transparent;--glow-main:transparent;--card:${dark ? '#13211a' : '#eef3ea'};--panel:${dark ? '#0f1a14' : '#e8efe3'};
  --donut-1:#d48fb3;--donut-2:#8eb69b;--donut-3:#ecc36b;--donut-4:#eb7f78;--ring-over:#ee8a7f;--ring-near:#ecc36b;}
 #fx-scene{position:fixed;inset:0;z-index:0;pointer-events:none} body,#root{background:${dark ? '#0a130d' : '#f6f2e7'}}
-main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
+main{position:relative} main > *:not(#fx-scene), [data-fx-root] > *:not(#fx-scene){position:relative;z-index:1}
 .fx-glass{background:${dark ? 'rgba(14,28,20,.56)' : 'rgba(255,253,246,.64)'} !important;-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);
   border:1px solid ${dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.7)'} !important;box-shadow:inset 0 1px 0 ${dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.85)'},0 8px 26px ${dark ? 'rgba(0,0,0,.35)' : 'rgba(40,50,25,.14)'} !important;--muted-foreground:${dark ? '#b9c7bd' : '#46534a'}}
 .fx-glass [class*='bg-card']:not(.fx-glass):not(.fx-clear), .fx-glass [class*='bg-panel'], .fx-glass [class*='bg-soft'], .fx-glass .fx-inner{background:transparent !important;box-shadow:inset 0 0 0 1px ${dark ? 'rgba(255,255,255,.14)' : 'rgba(60,70,50,.16)'} !important}
@@ -28,6 +28,7 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
   const b = await chromium.launch();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: dark ? 'dark' : 'light' });
   const p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+  if (process.env.LOGGEDOUT) await p.addInitScript(() => { window.__loggedOut = true; });
   await p.addInitScript(() => { let db; Object.defineProperty(window, '__DB', { configurable: true, get: () => db, set: (v) => { db = v;
     db.expenses.users.test.preferences.limits = { show: true, months: { '2026-12': { usd: { month: { v: 600 } } } } }; } }); });
   await p.clock.setFixedTime(new Date('2026-12-22T10:00:00'));
@@ -37,7 +38,7 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
   await p.addStyleTag({ content: css });
   await p.addScriptTag({ path: G + 'fir-branches.js' });
   await p.evaluate(([s, dark]) => {
-    const m = document.querySelector('main'); const d = document.createElement('div'); d.id = 'fx-scene'; d.innerHTML = s; m.prepend(d);
+    const m = document.querySelector('main') || (() => {  const r = document.querySelector('#root > div > div'); r.parentElement.style.background = 'transparent'; r.style.background = 'transparent'; r.style.position = 'relative'; r.dataset.fxRoot = 1; return r; })(); const d = document.createElement('div'); d.id = 'fx-scene'; d.innerHTML = s; m.prepend(d);
     const solid = (e) => { const bg = getComputedStyle(e).backgroundColor; return bg !== 'rgba(0, 0, 0, 0)' && getComputedStyle(e).backgroundImage === 'none'; };
     // page titles on the photo
     for (const h of m.querySelectorAll('h1, h2')) { if (!h.offsetParent) continue; let inCard = false; for (let e = h.parentElement; e && e !== m; e = e.parentElement) if (solid(e)) { inCard = true; break; } if (!inCard) h.style.color = dark ? '#f1f5ef' : '#13281b'; }
@@ -60,7 +61,7 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
     for (const btn of document.querySelectorAll('button.bg-selected, button[class*="bg-selected"]')) if (btn.getBoundingClientRect().width > 250) { btn.classList.add('fx-glass-btn'); btn.style.color = '#fff'; }
     // glass on every card: top-level rounded boxes with a solid fill; boxes inside them become soft inner glass
     const boxes = [...m.querySelectorAll('*')].filter(e => { if (!e.offsetParent || e.closest('#fx-scene')) return false; const cs = getComputedStyle(e), r = e.getBoundingClientRect();
-      return parseFloat(cs.borderTopLeftRadius) >= 12 && r.width >= 60 && r.height >= 36 && solid(e) && !/gradient/.test(cs.backgroundImage) && !/rgb\((31, 90, 60|46, 122, 82)\)/.test(cs.backgroundColor) && !e.dataset.fxSel; });
+      return parseFloat(cs.borderTopLeftRadius) >= 12 && r.width >= 60 && r.height >= 36 && solid(e) && !/gradient/.test(cs.backgroundImage) && !/rgb\((31, 90, 60|46, 122, 82)\)/.test(cs.backgroundColor) && !e.dataset.fxSel && !e.matches('button') && !/bg-money/.test(e.className); });
     const top = boxes.filter(c => !boxes.some(o => o !== c && o.contains(c)));
     top.forEach(c => { c.classList.add('fx-glass'); if (c.getBoundingClientRect().height > 1500) c.style.setProperty('background', dark ? 'rgba(14,28,20,.74)' : 'rgba(255,253,246,.76)', 'important'); });  // very tall cards: the browser drops the blur, so a bit more tint boxes.filter(c => !top.includes(c)).forEach(c => c.classList.add('fx-inner'));
     // rows that just repeat the card colour (History's swipe rows) become clear, so the card's glass shows through evenly;
@@ -82,7 +83,7 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
     // chips frosted, and every selected green chip or segment gets a small gloss
     const st = document.createElement('style'); st.textContent = `
       .fx-ghost{background:${dark ? 'rgba(255,255,255,.07)' : 'rgba(255,253,246,.42)'} !important;backdrop-filter:blur(14px) saturate(1.25);border:1px solid ${dark ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.75)'} !important;box-shadow:inset 0 1px 0 rgba(255,255,255,${dark ? '.12' : '.7'}),0 4px 14px rgba(20,40,28,.10)}
-      .fx-gloss{background-image:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 55%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 10px rgba(20,60,38,.22) !important;border:1px solid rgba(255,255,255,.18) !important}`;
+      .fx-gloss:not(.fx-glass-btn){background-image:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 55%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 10px rgba(20,60,38,.22) !important;border:1px solid rgba(255,255,255,.18) !important}`;
     document.head.appendChild(st);
     for (const btn of document.querySelectorAll('button')) { if (!btn.offsetParent || btn.closest('.fx-bar-wrap nav')) continue; const r = btn.getBoundingClientRect(), cs = getComputedStyle(btn);
       if (btn.classList.contains('fx-glass-btn')) continue;
@@ -117,6 +118,28 @@ main{position:relative} main > *:not(#fx-scene){position:relative;z-index:1}
   }, [scene, dark]);
   await p.waitForTimeout(400);
   if (process.env.DBG) console.log(await p.evaluate(() => { const e = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'Entertainment' && e.offsetParent); const o = []; for (let q = e; q && q.tagName !== 'MAIN'; q = q.parentElement) o.push(q.className.toString().slice(0, 40) + ' bg=' + getComputedStyle(q).backgroundColor); return o.slice(0, 6).join('\n'); }));
+  if (process.env.LOGGEDOUT) await p.evaluate((v) => { window.__fxMoney = v; }, process.env.MONEY || 'moss');
+  if (process.env.LOGGEDOUT) await p.evaluate((dark) => {
+    // login: no frosted boxes on the text; a soft fog band in the photo behind the title instead
+    for (const e of document.querySelectorAll('[data-fx-chip], #root h1, #root h1 + p')) { e.classList.remove('fx-glass'); Object.assign(e.style, { background: 'transparent', backdropFilter: 'none', border: '0', boxShadow: 'none', padding: '', marginLeft: '', borderRadius: '' }); e.querySelectorAll('.fx-spray').forEach(x => x.remove()); }
+    const root = document.querySelector('[data-fx-root]'), h = root.querySelector('h1'), t = h.nextElementSibling, rr = root.getBoundingClientRect(), a = h.getBoundingClientRect(), z = t.getBoundingClientRect();
+    const band = document.createElement('div'); const c = dark ? '10,19,15' : '246,242,231', k = dark ? .72 : .8;
+    Object.assign(band.style, { position: 'absolute', left: 0, right: 0, top: (a.top - rr.top - 70) + 'px', height: (z.bottom - a.top + 140) + 'px', zIndex: 0, pointerEvents: 'none',
+      background: `linear-gradient(180deg, rgba(${c},0) 0%, rgba(${c},${k}) 30%, rgba(${c},${k}) 70%, rgba(${c},0) 100%)` });
+    root.insertBefore(band, root.children[1]);
+    h.style.textShadow = t.style.textShadow = dark ? '0 1px 12px rgba(0,0,0,.5)' : '0 1px 14px rgba(255,250,235,.9)';
+    if (!dark) t.style.color = '#3c4a40';
+    // money stack: the gold card in front gets a rim and shine; the two cards behind become frosted glass
+    for (const e of root.querySelectorAll('[class*="bg-money-behind"]')) Object.assign(e.style, { background: dark ? 'rgba(14,28,20,.5)' : 'rgba(255,253,246,.5)', backdropFilter: 'blur(12px) saturate(1.2)', border: dark ? '1px solid rgba(255,255,255,.16)' : '1px solid rgba(255,255,255,.75)', boxShadow: dark ? '0 8px 22px rgba(0,0,0,.35)' : '0 8px 22px rgba(40,50,25,.14)' });
+    const front = [...root.querySelectorAll('[class*="rounded-[28px]"]')].find(e => !/bg-money-behind/.test(e.className));
+    if (front) front.style.boxShadow = 'inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.12), 0 14px 30px rgba(60,40,10,.3)';
+    const v = window.__fxMoney, G = {
+      green: dark ? 'linear-gradient(135deg,#2a6446 0%,#1f5238 55%,#173f2b 100%)' : 'linear-gradient(135deg,#2f6f4c 0%,#24583c 55%,#1b4630 100%)',
+      moss:  dark ? 'linear-gradient(135deg,#4d6e45 0%,#3b5a36 55%,#2b4428 100%)' : 'linear-gradient(135deg,#6b8f5c 0%,#4f7445 55%,#3a5a34 100%)' };
+    if (front && G[v]) { front.style.background = G[v]; front.style.boxShadow = 'inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.12), 0 14px 30px rgba(15,40,25,.3)'; }
+    if (front && v === 'glass') { Object.assign(front.style, { background: dark ? 'rgba(20,40,29,.62)' : 'rgba(255,253,246,.72)', backdropFilter: 'blur(16px) saturate(1.3)', border: dark ? '1px solid rgba(255,255,255,.2)' : '1px solid rgba(255,255,255,.85)' });
+      front.querySelectorAll('*').forEach(k => k.style.color = dark ? '#eef5ef' : '#173826'); }
+  }, dark);
   const sfx = dark ? '-dark' : '';
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
   await p.screenshot({ path: `${out}/${name}${sfx}.png` });

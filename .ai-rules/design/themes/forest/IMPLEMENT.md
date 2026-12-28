@@ -94,13 +94,24 @@ box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 8px 26px rgba(40,50,25,.14);
   swipe hint, get a small frosted chip so they stay readable: `rgba(255,253,246,.72)` (dark `rgba(14,28,20,.55)`),
   radius 10px, padding 1px 10px.
 
-## Money card (Home and History)
+## Money card (Home, History and Login)
 
-Sunlight gold with white text. **The colour is temporary: the owner may change it later.**
-- Light: `linear-gradient(135deg,#9a7024 0%,#8f6a22 40%,#7e5c1d 70%,#6a4c18 100%)`, cards behind it `#7a5a1d`, `#5e4416`.
-- Dark: `linear-gradient(135deg,#7e5c1d 0%,#6e5019 40%,#5c4314 70%,#47340f 100%)`, cards behind it `#4f3a12`, `#3a2b0d`.
+Moss green with white text. Chosen by the owner and final. Gold was tried and rejected because it did not match the photos.
+- Light: `linear-gradient(135deg,#6b8f5c 0%,#4f7445 55%,#3a5a34 100%)`, cards behind it `#3f6038`, `#2f4a2a`.
+- Dark: `linear-gradient(135deg,#4d6e45 0%,#3b5a36 55%,#2b4428 100%)`, cards behind it `#2b4428`, `#1f331d`.
 - Not glass. Add a thin light rim and a soft shine on top (`::after`, white .22 fading to 0).
 - Don't add `position: relative` to it. It is absolutely placed, and that breaks it.
+
+## Login page
+
+- Mockup: `glass/login-overview.png` (light, then dark).
+- Same background photo as the app. The logo stays as it is.
+- Sample card stack: the front card is the moss money card. The two cards behind it are frosted glass, not solid.
+- The title and the small text sit right on the photo, with **no box or chip behind them** (the owner rejected that).
+  Put a soft fog band in the photo behind them instead. It is full width and fades in and out at its top and bottom:
+  light `rgba(246,242,231,.8)`, dark `rgba(10,19,15,.72)`. Add a soft text glow: light `0 1px 14px rgba(255,250,235,.9)`,
+  dark `0 1px 12px rgba(0,0,0,.5)`. Small text in light: `#3c4a40`.
+- "Continue with Google" is the glossy green button.
 
 ## Income summary card
 

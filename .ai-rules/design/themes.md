@@ -129,8 +129,10 @@ The phone status-bar color follows the theme.
 >   away, bigger near the stream (`glass-bg-dark.png`). Both are rebuilt by `make-glass-bg.py`.
 > - **Cards:** frosted glass (see-through, blurred, a thin bright rim). Light: white-cream glass, dark words.
 >   Dark: dark green glass, light words.
-> - **Money card:** sunlight gold, deep enough that white words pass 4.5:1 (light `#9a7024 → #6a4c18`,
->   dark a shade deeper); thin warm rim and a soft shine on top. Colour may still change (owner: temporary).
+> - **Money card:** moss green (chosen 2026-12-28, replaces the temporary sunlight gold, which did not
+>   match the photos): light `linear-gradient(135deg,#6b8f5c,#4f7445 55%,#3a5a34)`, cards behind `#3f6038`,
+>   `#2f4a2a`; dark `linear-gradient(135deg,#4d6e45,#3b5a36 55%,#2b4428)`, cards behind `#2b4428`, `#1f331d`.
+>   White text, thin rim and a soft shine on top. Home mockup: newbg `mk-glass.cjs` with this V.
 > - **Fir branches:** full-colour fir sprays with brown stems and small pine cones in card corners, running
 >   off the card edge; each one shrinks until it clears every word, number, chart and box, else it is left
 >   out (`fir-branches.js`). Dimmed in dark mode.
@@ -145,6 +147,10 @@ The phone status-bar color follows the theme.
 >   pills and segments in theme green; section titles and notes that sit on the photo get a small frosted
 >   chip; History's swipe rows are clear so the list is one even glass card (the swipe actions stay hidden
 >   until a swipe); very tall cards get a little more tint because the browser drops the blur on them.
+> - Login (approved 2026-12-28): `login-overview.png`. No boxes behind the title and the small text; a
+>   soft fog band in the photo behind them instead (light cream .8, dark `#0a130f` .72, fading at top and
+>   bottom). The moss card in front, the two sample cards behind it frosted glass. "Continue with Google"
+>   is the glossy green button.
 > - Popups and detail pages (approved 2026-12-28): `popups-overview-1.png`, `popups-overview-2.png`,
 >   `detail-pages-overview.png` (+ single `pop-*` and `pg-*` screens). Add expense, Currencies, Spending
 >   limits, Keyboard shortcuts, Add month, month picker, Income, Themes & Color. `page.cjs` takes a 5th

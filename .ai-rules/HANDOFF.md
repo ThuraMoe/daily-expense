@@ -133,6 +133,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 65 | 2026-12-28 | Wrote `design/themes/forest/IMPLEMENT.md`: a build guide for any agent (exact colours, glass, money card, buttons, menu bar, popups, fir branches, what is not designed yet). Next: build Forest in the app from that guide, plan first. Open: photo rights; money card colour temporary. |
 | 66 | 2026-12-28 | Owner confirmed the Forest glass background photos (light and dark) are final and may be used in the app. Still open: money card colour is temporary. |
 | 67 | 2026-12-28 | Saved the owner's original Forest background photos in `themes/forest/glass/originals/`. `make-glass-bg.py` now reads them from there. |
+| 68 | 2026-12-28 | Forest: money card colour is now moss green (gold rejected), on Home, History and Login mockups. Login page glass mockup added (fog band behind the text, frosted sample cards). Guide and themes.md updated. |
 
 ---
 
