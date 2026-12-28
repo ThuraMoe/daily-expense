@@ -107,6 +107,19 @@ The phone status-bar color follows the theme.
 > twice, on the painted fir forest and on the tree photo, side by side, light and dark; the owner
 > chooses again.** Until then the pages below stay on the painted fir forest.
 
+> **Third candidate: deep forest from the owner's photos (2026-12-27/28), saved as temporary.** Files in
+> `forest/deep-photo/`. Background: the owner's waterfall-jungle photo as the base, the canopy of their
+> temple-ruins forest photo across the top, graded with the golden low sun of their park photo (sunbeams
+> from the top right); dark = the same scene by night (`deep-bg-light.png`, `deep-bg-dark.png`, rebuilt by
+> `make-deep-bg.py` from the uploads). Cards: no moss strips; instead a small, whole clover cut-out in an
+> empty bottom corner of a card (`plant-clover*.png`, placed by `plants.js`): sharp edges, no blur or shade,
+> set a little in from the card edge so nothing is cut; never over text, numbers, charts, boxes or rows.
+> The money card and Today's list have no free corner, so no plant there (open question). Home on it:
+> `home-overview.png`, close-up `home-plants-closeup.png`. **The clover cut-outs come from a reference photo
+> the owner sent that may be a stock photo; its rights are not confirmed. Do not ship them in the app until
+> the owner confirms, else cut plants from the owner's own photos.** This candidate joins the final
+> side-by-side choice above.
+
 Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
 (mint sky, hills, meadow with flowers). The owner wants a calm, natural, painted deep forest:
 misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`:

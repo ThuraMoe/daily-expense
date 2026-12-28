@@ -126,6 +126,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 58 | 2026-12-26 | Forest Me mockup (light and dark) approved: no moss; birds perched on card tops (owls at night) and small bugs inside (`forestBirds`, `page.cjs ... critters`); Themes & Color row shows "Forest" | Next Forest page: Category |
 | 59 | 2026-12-26 | Forest Category mockup (light and dark) approved: Dining Out, November; birds and bugs, no moss | Next Forest page: Title |
 | 60 | 2026-12-27 | Forest Title mockup made (not approved yet). Owner's tree photo tried as Forest background: light (shady green, soft sunbeams) and dark (night) approved as a **temporary candidate**; photo, backgrounds, recipe and Home pictures in `forest/tree-photo/` | Owner to OK Title; later show all Forest pages on both backgrounds and let the owner choose (see themes.md) |
+| 61 | 2026-12-28 | Forest: a deep forest built from the owner's photos (waterfall jungle + ruins canopy + golden sun) with whole clover cut-outs in card corners saved as a **temporary candidate** in `themes/forest/deep-photo/` (see themes.md). Clover source photo rights unconfirmed. Next: try the owner's new light (sunny big tree) and dark (moonlit stream) background pictures. |
 
 ---
 
