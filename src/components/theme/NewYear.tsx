@@ -328,7 +328,8 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
       {dark && (
         <svg className="absolute inset-x-0 top-0 h-[150px] w-full" viewBox="0 0 400 150" preserveAspectRatio="none" dangerouslySetInnerHTML={{ __html: stars }} />
       )}
-      {/* The one sun: a warm glow on the right (light mode also shows the sun itself). */}
+      {/* The one sun, daytime only: a warm glow and the sun itself on the right (no moon or glow at night). */}
+      {!dark && (
       <div
         className="absolute"
         style={{
@@ -342,6 +343,7 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
             : "radial-gradient(circle, #fffbe8 0%, #fff3c8 13%, rgba(255,222,150,.9) 21%, rgba(255,190,110,.5) 42%, rgba(255,170,110,0) 70%)",
         }}
       />
+      )}
       {!dark && (
         <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 400 ${height}`} preserveAspectRatio="xMidYMin slice">
           <g dangerouslySetInnerHTML={{ __html: bokehSvg(height) }} />
@@ -374,6 +376,33 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
           <path key={i} transform={`translate(${x * 400} ${y}) scale(${s})`} d={STAR} fill="#f2b33d" opacity={0.75} />
         ))}
       </svg>
+      {/* Night, top right: more fireworks, in the free sky right of the title and above the round
+          buttons (behind them, never over them). */}
+      {dark &&
+        (isDesktop
+          ? [
+              { right: 455, top: 20, size: 52, seed: 23, tone: "pink" as const, cls: "hidden lg:block" },
+              { right: 24, top: -16, size: 52, seed: 29, tone: "gold" as const, cls: "" },
+              { right: 210, top: -12, size: 40, seed: 31, tone: "gold" as const, cls: "" },
+            ]
+          : home
+            ? [
+                { right: -8, top: 60, size: 72, seed: 23, tone: "pink" as const, cls: "" },
+                { right: 36, top: -12, size: 44, seed: 29, tone: "gold" as const, cls: "" },
+                { right: 58, top: 112, size: 34, seed: 31, tone: "gold" as const, cls: "" },
+              ]
+            : [{ right: 4, top: 62, size: 46, seed: 23, tone: "pink" as const, cls: "" }]
+        ).map((f, i) => (
+          <svg
+            key={i}
+            className={`absolute ${f.cls}`}
+            style={{ right: f.right, top: f.top, width: f.size, height: f.size }}
+            viewBox="-50 -50 100 100"
+            dangerouslySetInnerHTML={{
+              __html: fireworkSvg(`${id}n${i}`, 40, FW[f.tone].dark[0], FW[f.tone].dark[1], 20, f.seed),
+            }}
+          />
+        ))}
       {/* Home: balloons (day) or a firework (night) in the gap between the date button and the
           round buttons, above them (PC: only when the top bar is one row, from lg). */}
       {home &&
