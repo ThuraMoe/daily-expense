@@ -1036,6 +1036,9 @@ html:not(.dark)[data-theme="newyear"] main section[data-ny-host].bg-card {
 /* The stacked phone Add button has no drop shadow in any theme (owner: a shadow looks messy). */
 [data-bottom-bar] [data-add-mode][data-add-mode][data-add-mode] {
   box-shadow: none;
+  /* The two cards sit on top of each other (themes that set .xm-host to relative must not
+     move them apart). */
+  position: absolute;
 }
 /* New Year: Add income is deep purple with gold text, so it stands apart from the purple Add expense. */
 [data-theme="newyear"] [data-add-mode="income"][data-glossy] {
