@@ -58,6 +58,31 @@ Chart colours (both modes): `--donut-1:#d48fb3` (soft pink), `--donut-2:#8eb69b`
 Selected segments, pills and chips (they are near-black in the default theme) become green with white text:
 light `#1f5a3c`, dark `#2e7a52`.
 
+## Compare: one colour per month
+
+Compare can show up to 12 months, and each month has its own colour (bars, dot, label). The newest month is
+first in this list, then the next older month, and so on. Chosen by the owner, 2026-12-28.
+
+| # | Colour | Light | Dark |
+|---|---|---|---|
+| 1 (newest) | forest green | `#1f5a3c` | `#7cc59c` |
+| 2 | honey | `#d4a72c` | `#e3bb55` |
+| 3 | soft pink | `#c96f9e` | `#e09ac0` |
+| 4 | coral | `#e0665e` | `#f08a82` |
+| 5 | stream blue | `#3f7fa6` | `#79b0d4` |
+| 6 | sage | `#7fa58b` | `#a8c9b2` |
+| 7 | berry brown-red | `#9c3b3b` | `#c96a6a` |
+| 8 | lavender | `#8a78c2` | `#b2a4e0` |
+| 9 | bark brown | `#8a6243` | `#b48a68` |
+| 10 | teal | `#2f8f89` | `#63bdb6` |
+| 11 | pale banana | `#bfae3e` | `#ddd07a` |
+| 12 | grey | `#7d847f` | `#a3aaa5` |
+
+- Sage is kept far from the newest month, because it looks too much like the forest green.
+- How the app does it now: `src/pages/Compare/index.tsx` has `MONTH_COLORS` and `MONTH_COLORS_CHRISTMAS`, and
+  `monthColor()` uses `var(--month-newest)` for the newest month. Add a Forest list for months 2–12 in the same way,
+  and set `--month-newest` to colour 1 in the Forest CSS block (light and dark).
+
 ## Background photo
 
 - Light: `glass/glass-bg-light.png` (misty fir valley at sunrise).

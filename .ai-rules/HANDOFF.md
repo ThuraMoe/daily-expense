@@ -32,6 +32,7 @@ When starting a new session, the AI must read this file first to understand the 
 - **Money card: moss green, final** (light `#6b8f5c → #3a5a34`, dark `#4d6e45 → #2b4428`; exact values are in the guide). The sunlight gold is rejected. Older log rows that say "money card colour is temporary" are out of date.
 - Background photos (light and dark): final, and the owner confirmed they may be used. The originals are in `glass/originals/`.
 - Login page: designed (`glass/login-overview.png`).
+- Compare month colours (up to 12 months): chosen; the list is in the guide.
 - Not designed yet: the edit expense popup, Add to home screen, Compare's Filter, and the PC (wide screen) layout. Ask the owner before inventing these.
 - Next: build Forest in the app from the guide. Show a plan first and wait for the owner's OK.
 
