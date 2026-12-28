@@ -614,8 +614,6 @@ const Dashboard = () => {
     <Card className="flex flex-col gap-4 p-5 md:px-8 md:py-7" fir={FIR_BY_CATEGORY}>
       <div className="flex items-center gap-2">
         <h2 className="text-[21px] font-bold md:text-[28px]">By category</h2>
-        {/* New Year (PC): a sparkle right of the title. */}
-        <NySpark size={64} seed={41} className="-my-5 hidden md:block" />
       </div>
       {/* New Year (phone): a big sparkle in the free space each side of the donut. */}
       {slices.length > 0 && <NySpark size={58} seed={43} className="absolute left-3 top-[86px] sm:hidden" />}

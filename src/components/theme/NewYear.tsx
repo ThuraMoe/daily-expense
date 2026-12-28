@@ -104,6 +104,14 @@ function confettiSvg(r: number, seed: number, onButton: boolean): string {
       out += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * 0.5).toFixed(1)}" rx="1" fill="${col}" transform="rotate(${Math.round(rn() * 180)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`;
     else out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(w * 0.32).toFixed(1)}" fill="${col}"/>`;
   }
+  if (!onButton) {
+    // Two small balloons with strings, so the daytime sparkle reads as a party.
+    for (const [bx, by, col, hi] of [
+      [-14, -10, "#9b6be0", "#d3b8f7"],
+      [8, -20, "#f2b33d", "#ffe7a8"],
+    ] as const)
+      out += `<path d="M${bx} ${by + 14} q-3 8 2 15 q4 6 -1 12" stroke="#a48fc4" stroke-width="1" fill="none"/><ellipse cx="${bx}" cy="${by}" rx="10" ry="13" fill="${col}"/><path d="M${bx - 2} ${by + 13} l2 3 l2 -3z" fill="${col}"/><ellipse cx="${bx - 3.5}" cy="${by - 4.5}" rx="2.6" ry="4.2" fill="${hi}" opacity=".8" transform="rotate(-20 ${bx - 3.5} ${by - 4.5})"/>`;
+  }
   const star = onButton ? "#fff6dc" : "#f2b33d";
   for (const [dx, dy, f] of [
     [0, 0, 1],
@@ -199,7 +207,7 @@ function ridgePath(width: number, base: number, amp: number, seed: number, peaks
 
 /** Sky and mountain colours of the scene at the top of the page, by mode. */
 const SKY = {
-  light: { sky: ["#cdbfea", "#e3cfe6", "#f6d5c4"], far: "#d3c2ea", back: "#b9a3d9", front: "#9f86c9", haze: "rgba(255,255,255,.55)" },
+  light: { sky: ["#b49cf0", "#e2b2e6", "#ffd3a6"], far: "#dcc0f2", back: "#b892e6", front: "#8d66d4", haze: "rgba(255,240,250,.6)" },
   dark: { sky: ["#120c2e", "#2a1a55", "#4b2a73"], far: "#4a2e78", back: "#3a2463", front: "#2b1a4d", haze: "rgba(201,166,232,.18)" },
 };
 
@@ -209,30 +217,64 @@ function mountainsSvg(dark: boolean, seed = 3): string {
   return `<defs><linearGradient id="nyhz${seed}${dark ? "d" : "l"}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haze}" stop-opacity="0"/><stop offset=".6" stop-color="${c.haze}"/><stop offset="1" stop-color="${c.haze}" stop-opacity="0"/></linearGradient></defs>
 <path d="${ridgePath(400, 70, 58, seed, 2, 150)}" fill="${c.far}" opacity="${dark ? 0.85 : 0.85}"/>
 <rect y="40" width="404" height="50" fill="url(#nyhz${seed}${dark ? "d" : "l"})"/>
-<path d="${ridgePath(400, 100, 52, seed + 8, 2.5, 150)}" fill="${c.back}" opacity="${dark ? 0.95 : 0.8}"/>
+<path d="${ridgePath(400, 100, 52, seed + 8, 2.5, 150)}" fill="${c.back}" opacity="${dark ? 0.95 : 0.85}" ${dark ? "" : 'stroke="#ffe6b8" stroke-width="1.4" stroke-opacity=".8"'}/>
 <rect y="72" width="404" height="44" fill="url(#nyhz${seed}${dark ? "d" : "l"})"/>
-<path d="${ridgePath(400, 128, 40, seed + 16, 3, 150)}" fill="${c.front}" opacity="${dark ? 1 : 0.75}"/>`;
+<path d="${ridgePath(400, 128, 40, seed + 16, 3, 150)}" fill="${c.front}" opacity="${dark ? 1 : 0.85}" ${dark ? "" : 'stroke="#ffd9a0" stroke-width="1.2" stroke-opacity=".7"'}/>`;
 }
 
 /** A soft white cloud, about 70 × 30 at scale 1. */
 const CLOUD = `<ellipse cx="0" cy="0" rx="34" ry="14" fill="#fff"/><ellipse cx="-14" cy="-8" rx="16" ry="13" fill="#fff"/><ellipse cx="10" cy="-12" rx="18" ry="15" fill="#fff"/>`;
 
-/** Blossom branch for the top-left corner (behind the avatar): a bare branch with pink blossoms. */
-const BRANCH = `<path d="M-6 8 Q30 22 56 16 Q66 14 74 18" stroke="#6b3f24" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M38 18 Q50 34 46 50" stroke="#6b3f24" stroke-width="1.8" fill="none" stroke-linecap="round"/>${[
-  [18, 22],
-  [32, 20],
-  [56, 16],
-  [70, 17],
-  [46, 34],
+/** One five-petal blossom at (x, y), radius r. */
+function blossom(x: number, y: number, r: number, petal: string, heart = "#f2b33d"): string {
+  let out = "";
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+    out += `<circle cx="${(x + Math.cos(a) * r * 0.62).toFixed(1)}" cy="${(y + Math.sin(a) * r * 0.62).toFixed(1)}" r="${(r * 0.5).toFixed(1)}" fill="${petal}"/>`;
+  }
+  return `${out}<circle cx="${x}" cy="${y}" r="${(r * 0.3).toFixed(1)}" fill="${heart}"/>`;
+}
+
+/** Blossom branch for the top-left corner (behind the avatar): a branch full of pink blossoms and buds. Drawn 100 × 64. */
+const BRANCH = `<path d="M-8 10 Q34 26 64 18 Q80 14 98 22" stroke="#6b3f24" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M44 21 Q58 38 52 58" stroke="#6b3f24" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M74 17 Q86 4 96 2" stroke="#6b3f24" stroke-width="1.6" fill="none" stroke-linecap="round"/>${[
+  [14, 14, 6, "#f7b6cf"],
+  [30, 20, 7, "#fbcfe0"],
+  [50, 13, 6.5, "#f7b6cf"],
+  [66, 22, 5.5, "#fbcfe0"],
+  [86, 12, 6, "#f7b6cf"],
+  [56, 40, 6, "#fbcfe0"],
+  [50, 56, 4.5, "#f7b6cf"],
+  [96, 4, 4, "#fbcfe0"],
 ]
-  .map(([x, y]) => `<circle cx="${x}" cy="${y - 8}" r="2.8" fill="#f6c7d8"/><circle cx="${x + 3}" cy="${y - 11}" r="2.1" fill="#fbdbe6"/><circle cx="${x}" cy="${y - 8}" r=".9" fill="#f2b33d"/>`)
+  .map(([x, y, r, c]) => blossom(x as number, y as number, r as number, c as string))
+  .join("")}${[
+  [22, 8],
+  [40, 26],
+  [78, 26],
+  [62, 50],
+]
+  .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#ef8fb4"/>`)
   .join("")}`;
 
-/** Three balloons on strings (daytime), about 80 × 110. */
+/** Soft gold and pink light spots (bokeh) in the daytime sky, drawn 400 wide. */
+function bokehSvg(height: number): string {
+  const rn = seeded(19);
+  let out = `<defs><radialGradient id="nybk"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><radialGradient id="nybp"><stop offset="0" stop-color="#ffe3f0" stop-opacity=".9"/><stop offset=".5" stop-color="#f5a6cf" stop-opacity=".35"/><stop offset="1" stop-color="#f5a6cf" stop-opacity="0"/></radialGradient></defs>`;
+  for (let i = 0; i < 16; i++) {
+    const x = 110 + rn() * 290;
+    const y = 8 + rn() * (height * 0.55);
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4 + rn() * 9).toFixed(1)}" fill="url(#${rn() < 0.65 ? "nybk" : "nybp"})" opacity="${(0.5 + rn() * 0.5).toFixed(2)}"/>`;
+  }
+  return out;
+}
+
+/** Balloons on strings (daytime), about 80 × 110. */
 const BALLOONS = [
-  [14, 22, "#8a5ad6", "#c9a8f5", 1],
-  [38, 14, "#f2b33d", "#ffe3a0", 1.1],
-  [60, 28, "#ef6fa8", "#ffc3dc", 0.9],
+  [12, 26, "#8a5ad6", "#c9a8f5", 0.95],
+  [34, 16, "#f2b33d", "#ffe3a0", 1.1],
+  [58, 24, "#ef6fa8", "#ffc3dc", 1],
+  [24, 44, "#5fb8e8", "#c8ecff", 0.75],
+  [48, 40, "#ffffff", "#ffffff", 0.7],
 ]
   .map(
     ([x, y, col, hi, s]) =>
@@ -292,17 +334,18 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
         style={{
           right: isDesktop ? "6%" : -30,
           top: home ? 30 : 0,
-          width: 180,
-          height: 180,
+          width: dark ? 180 : 230,
+          height: dark ? 180 : 230,
           borderRadius: "50%",
           background: dark
             ? "radial-gradient(circle, rgba(255,207,122,.5) 0%, rgba(255,194,118,.28) 35%, rgba(255,194,118,0) 70%)"
-            : "radial-gradient(circle, #fff6d8 0%, #fff6d8 14%, rgba(255,226,170,.85) 22%, rgba(255,194,118,.45) 42%, rgba(255,194,118,0) 70%)",
+            : "radial-gradient(circle, #fffbe8 0%, #fff3c8 13%, rgba(255,222,150,.9) 21%, rgba(255,190,110,.5) 42%, rgba(255,170,110,0) 70%)",
         }}
       />
       {!dark && (
         <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 400 ${height}`} preserveAspectRatio="xMidYMin slice">
-          <g opacity=".8" dangerouslySetInnerHTML={{ __html: `<g transform="translate(250 34) scale(.9)">${CLOUD}</g><g transform="translate(372 18) scale(.7)">${CLOUD}</g><g transform="translate(150 12) scale(.55)" opacity=".7">${CLOUD}</g>` }} />
+          <g dangerouslySetInnerHTML={{ __html: bokehSvg(height) }} />
+          <g opacity=".85" dangerouslySetInnerHTML={{ __html: `<g transform="translate(250 34) scale(.9)">${CLOUD}</g><g transform="translate(372 18) scale(.7)">${CLOUD}</g><g transform="translate(150 12) scale(.55)" opacity=".7">${CLOUD}</g>` }} />
         </svg>
       )}
       {/* Mountains on the right, fading in from the left; stretched to the width on PC. */}
@@ -312,7 +355,7 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
           top: home ? (isDesktop ? 96 : 120) : 56,
           width: isDesktop ? "72%" : "62%",
           minWidth: 230,
-          height: home ? 150 : 110,
+          height: home ? (dark ? 150 : 170) : 110,
           WebkitMaskImage: "linear-gradient(to right, transparent, #000 35%)",
           maskImage: "linear-gradient(to right, transparent, #000 35%)",
         }}
@@ -323,7 +366,7 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
       <div className="absolute inset-x-0 bottom-0" style={{ height: "48%", background: `linear-gradient(to bottom, ${page}00, ${page})` }} />
       {/* Blossom branch in the top-left corner (no lanterns: owner's choice). */}
       {variant !== "login" && (
-        <svg className="absolute left-0 top-0" width={108} height={72} viewBox="0 0 80 54" dangerouslySetInnerHTML={{ __html: BRANCH }} />
+        <svg className="absolute left-0 top-0" width={dark ? 120 : 140} height={dark ? 77 : 90} viewBox="0 0 100 64" dangerouslySetInnerHTML={{ __html: BRANCH }} />
       )}
       {/* Small gold stars. */}
       <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 400 ${height}`} preserveAspectRatio="xMidYMin slice">
@@ -373,18 +416,18 @@ export const NyGreeting = ({ where }: { where: "card" | "sky" }) => {
       <div
         data-ny-deco
         aria-hidden="true"
-        className="ny-script pointer-events-none absolute left-[106px] top-[38px] z-[2] -rotate-[7deg] text-center leading-[0.92] text-[#ffd77a] [text-shadow:0_2px_10px_rgba(40,10,80,.5)]"
+        className="ny-script ny-gold pointer-events-none absolute left-[100px] top-[34px] z-[2] -rotate-[7deg] text-center leading-[0.9]"
       >
-        <div className="text-[22px]">Happy</div>
-        <div className="ml-2 text-[30px]">New Year</div>
-        <div className="ml-[30px] text-[26px]">{year}</div>
+        <div className="text-[24px]">Happy</div>
+        <div className="ml-2 text-[33px]">New Year</div>
+        <div className="ml-[30px] text-[29px]">{year}</div>
       </div>
     );
   return (
     <span
       aria-label={`Happy New Year ${year}`}
       className={`ny-script pointer-events-none hidden min-w-0 -rotate-[4deg] overflow-hidden whitespace-nowrap py-2 leading-none md:inline-block ${
-        dark ? "text-[#ffd77a] [text-shadow:0_2px_10px_rgba(40,10,80,.55)]" : "text-[#b9781a] [text-shadow:0_1px_0_rgba(255,255,255,.7),0_2px_12px_rgba(255,220,160,.9)]"
+        dark ? "ny-gold" : "ny-gold-day"
       }`}
       style={{ fontSize: "clamp(22px, 2.4vw, 34px)" }}
     >
