@@ -66,7 +66,7 @@ light `#1f5a3c`, dark `#2e7a52`.
 - Show it fixed behind everything: `position:fixed; inset:0; object-fit:cover; object-position:top`.
   Content sits above it. The photo already fades at the bottom.
 - Make the files small for the web (WebP, a few hundred KB). Ask the owner before adding a big image.
-- **The owner must confirm the rights to both photos before they go into the app. Ask first.**
+- **Rights confirmed:** on 2026-12-28 the owner confirmed both photos may be used, and they are the final light and dark backgrounds. No need to ask again.
 
 ## Glass cards
 

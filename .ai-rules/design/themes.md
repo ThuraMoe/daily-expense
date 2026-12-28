@@ -137,6 +137,7 @@ The phone status-bar color follows the theme.
 > - **Add expense:** glossy green button with a light shine, floating on its own above the menu bar.
 > - **Menu bar:** a floating frosted bar, round at all corners, set in from the sides and the bottom.
 > - **Chart colours:** softer pink, sage, honey and coral.
+> - Backgrounds are final, and the owner confirmed the photo rights for both light and dark (2026-12-28).
 > - Home: `home-overview.png`, `home-dark-overview.png` (+ single screens). Mockups: `mockup.cjs`,
 >   `mockup-dark.cjs`.
 > - History, Compare, Me, Category (approved 2026-12-28): `<page>-overview.png` (light screens, then dark)
@@ -153,7 +154,7 @@ The phone status-bar color follows the theme.
 >   other chips, round icon buttons and outline buttons are frosted; Income's summary card is deep forest
 >   green with white text; scroll fades in the old card colour are dropped. Not covered yet: the edit
 >   expense popup, Add to home screen, Compare's Filter.
-> - **Both background photos came from the owner; their rights are not confirmed. Confirm before shipping.**
+> - **Both background photos came from the owner, who confirmed on 2026-12-28 that they may be used (final for light and dark).**
 
 Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
 (mint sky, hills, meadow with flowers). The owner wants a calm, natural, painted deep forest:
