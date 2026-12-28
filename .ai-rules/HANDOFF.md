@@ -149,6 +149,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 70 | 2026-12-28 | Forest dark, phones: the money card covered the moon on a Pixel 10. The photo now follows the screen width only and moves up so the moon stays between the top buttons and the money card on every phone; it stops growing above 430px wide (owner asked for that limit). CSS only, in `index.css`. Not checked in a browser. | Owner checks on phone |
 | 71 | 2026-12-28 | Forest light background was blurry on phones (the 1344×756 photo was enlarged about 3×). Owner sent a 2688×1512 version, kept in `glass/originals/`; the app's light pictures are rebuilt from it at full size (phone 699×1512, PC 1920×1080, WebP). No code change. | Owner checks on phone and PC |
 | 72 | 2026-12-28 | Forest light: Home's Top titles cards did not read as cards (inside glass they had only a faint line). They now get a light frosted fill, a white rim and a soft shadow (`data-inner-card`, light mode only). | Owner checks on phone |
+| 73 | 2026-12-28 | Forest PC Compare: the pinned month header of the By category table showed as a pale white band (a fill inside glass can't see the photo). It is now clear until it is pinned and rows scroll under it (`data-stuck`, set by `useStuckHeader` in Compare, Forest only), then frosted. | Owner checks on PC |
 
 ---
 

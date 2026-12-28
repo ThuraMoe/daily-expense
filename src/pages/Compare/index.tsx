@@ -69,6 +69,51 @@ const MONTH_COLORS_FOREST = {
   dark: ["#e3bb55", "#e09ac0", "#f08a82", "#79b0d4", "#a8c9b2", "#c96a6a", "#b2a4e0", "#b48a68", "#63bdb6", "#ddd07a", "#a3aaa5"],
 };
 
+/**
+ * useStuckHeader
+ *
+ * Marks the PC category table with `data-stuck` while its month header is pinned to the top
+ * of the scrolling page, so the Forest theme can keep the header clear (part of the glass)
+ * until rows scroll under it. The header sits 32px above the grid's top when not pinned
+ * (see the -32px margin below); once it moves down from there, it is pinned.
+ *
+ * @param {React.RefObject<HTMLElement | null>} sectionRef - The table card.
+ * @param {React.RefObject<HTMLElement | null>} gridRef - The table grid (its first child is a header cell).
+ * @param {boolean} on - Only while the Forest theme is shown.
+ */
+function useStuckHeader(
+  sectionRef: React.RefObject<HTMLElement | null>,
+  gridRef: React.RefObject<HTMLElement | null>,
+  on: boolean
+) {
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!on || !section) return;
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const grid = gridRef.current;
+        const head = grid?.firstElementChild;
+        if (!grid || !head) return;
+        const stuck = head.getBoundingClientRect().top - (grid.getBoundingClientRect().top - 32) > 1;
+        if (stuck) section.dataset.stuck = "";
+        else delete section.dataset.stuck;
+      });
+    };
+    check();
+    // Scroll events don't bubble, so listen in the capture phase for any scrolling box.
+    document.addEventListener("scroll", check, { capture: true, passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", check, { capture: true });
+      window.removeEventListener("resize", check);
+      delete section.dataset.stuck;
+    };
+  }, [sectionRef, gridRef, on]);
+}
+
 interface ExpenseRecord {
   amount: number | string;
   currency?: string;
@@ -302,6 +347,9 @@ const CurrencySwitch = ({
 const Compare = () => {
   const { active } = useAppearance();
   const { theme: mode } = useTheme();
+  const tableRef = useRef<HTMLElement>(null);
+  const tableGridRef = useRef<HTMLDivElement>(null);
+  useStuckHeader(tableRef, tableGridRef, active === "forest");
   const olderColors =
     active === "christmas" ? MONTH_COLORS_CHRISTMAS[mode] : active === "forest" ? MONTH_COLORS_FOREST[mode] : MONTH_COLORS;
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
@@ -676,12 +724,13 @@ const Compare = () => {
   // sticks at -32px and has 32px of card-colored padding on top that fills that gap
   // (the matching -32px margin keeps it in the same place when not stuck).
   const categoryTableWeb = (
-    <section className="xm-host hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
+    <section ref={tableRef} className="xm-host hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
       <FirSprays />
       <SnowCap seed={23} />
       {/* Drawn above the header's top padding, which reaches up behind the title. */}
       <div className="relative z-20">{categoryTitle("table")}</div>
       <div
+        ref={tableGridRef}
         className="grid items-center"
         style={{
           gridTemplateColumns: `minmax(150px, 220px) repeat(${months.length}, minmax(0, 1fr))${months.length > 1 ? " minmax(96px, auto)" : ""}`,

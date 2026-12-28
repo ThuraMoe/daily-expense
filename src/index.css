@@ -457,6 +457,7 @@ html[data-motion="on"] .xm-bulb {
   --fo-glass-shadow: rgba(40, 50, 25, 0.14);
   --fo-line: rgba(60, 70, 50, 0.16);
   --fo-sheet: rgba(250, 248, 238, 0.6);
+  --fo-sticky: rgba(246, 243, 233, 0.95);
   --fo-dim: rgba(20, 30, 20, 0.22);
   --fo-frost: rgba(255, 253, 246, 0.42);
   --fo-frost-rim: rgba(255, 255, 255, 0.75);
@@ -506,6 +507,7 @@ html[data-motion="on"] .xm-bulb {
   --fo-glass-shadow: rgba(0, 0, 0, 0.35);
   --fo-line: rgba(255, 255, 255, 0.14);
   --fo-sheet: rgba(14, 28, 20, 0.72);
+  --fo-sticky: rgba(16, 30, 22, 0.95);
   --fo-dim: rgba(0, 0, 0, 0.42);
   --fo-frost: rgba(255, 255, 255, 0.07);
   --fo-frost-rim: rgba(255, 255, 255, 0.22);
@@ -580,12 +582,17 @@ html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 4px 14px rgba(40, 50, 25, 0.12);
 }
-/* Sticky table headers inside glass keep a frosted fill so rows don't show through. */
+/* Sticky table headers inside glass (Compare on PC): clear, part of the glass, until they are
+   pinned (`data-stuck`, set by the page) and rows scroll under them; then a frosted fill. A box
+   inside glass can't see the photo, so an always-on fill showed as a pale white band. */
 [data-theme="forest"] .bg-card .sticky.bg-card {
-  background: var(--fo-glass-tall);
-  -webkit-backdrop-filter: blur(14px) saturate(1.25);
-  backdrop-filter: blur(14px) saturate(1.25);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: none;
+}
+[data-theme="forest"] .bg-card[data-stuck] .sticky.bg-card {
+  background: var(--fo-sticky);
 }
 /* History's swipe rows are clear, so the list is one even glass card; the swipe actions
    behind a row stay hidden until the row is swiped. */
