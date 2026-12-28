@@ -152,6 +152,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 73 | 2026-12-28 | Forest PC Compare: the pinned month header of the By category table showed as a pale white band (a fill inside glass can't see the photo). It is now clear until it is pinned and rows scroll under it (`data-stuck`, set by `useStuckHeader` in Compare, Forest only), then frosted. | Owner checks on PC |
 | 74 | 2026-12-28 | PC Home: the Today / Safe daily pace tiles were always up to 590px wide, wider than the money card stack when it shows one or two currencies. The row now matches the stack (440px, 515px or 590px). All themes. | Owner checks on PC |
 | 75 | 2026-12-28 | Forest: bar tracks (empty part of the Compare, Category and limit bars) had only a faint line inside glass, so bars were hard to read in light mode. They now have a soft fill (`data-bar-track`), light and dark. | Owner checks on phone and PC |
+| 76 | 2026-12-28 | Forest: category icon tiles were hard to see on glass. Owner approved a before/after picture (`/mnt/project-files/daily-expense/previews/category-icons-before-after.png`, drawn, not a screenshot). Tiles now have a whitish base with 18% of the category colour, a white rim and a soft shadow (dark: 30% tint, faint rim); icon lines 2.2 (`data-cat-icon`). | Owner checks on phone and PC |
 
 ---
 

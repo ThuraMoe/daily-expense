@@ -580,6 +580,26 @@ html.dark[data-theme="forest"] body::before {
 .dark[data-theme="forest"] .bg-card [data-bar-track][data-bar-track] {
   background: rgba(255, 255, 255, 0.12);
 }
+/* Category icon tiles: on glass the 10% tint almost vanished. Forest gives them a whitish base
+   with more of the category colour, a white rim and a soft shadow (dark: a stronger tint), and
+   slightly thicker icon lines. The tile colour comes from the icon's own colour (currentColor);
+   !important because the default tint is an inline style. */
+[data-theme="forest"] [data-cat-icon] {
+  /* Through a variable, so the build adds no flat-colour fallback for old browsers (that
+     would hide the icon); without color-mix the tile just keeps no fill. */
+  --fo-cat-bg: color-mix(in srgb, currentColor 18%, rgba(255, 253, 246, 0.85));
+  background-color: var(--fo-cat-bg) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 2px 6px rgba(40, 50, 25, 0.16);
+}
+.dark[data-theme="forest"] [data-cat-icon] {
+  --fo-cat-bg: color-mix(in srgb, currentColor 30%, rgba(14, 28, 20, 0.6));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+[data-theme="forest"] [data-cat-icon] svg {
+  stroke-width: 2.2;
+}
 /* Light mode: cards inside a glass card (Home's Top titles) get a light frosted fill, a white
    rim and a soft shadow, so they read as cards (a bare line was too faint on the light photo). */
 html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
