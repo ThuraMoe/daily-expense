@@ -115,8 +115,8 @@ const ADD_SHAKE_EVERY = 30_000;
  * SwipeAddButton
  *
  * The big phone button above the tab bar, as a stack of two: "Add expense" in front and
- * "Add income" behind it, a little narrower, tilted a few degrees and darker, so it shows at
- * the top left and the bottom right (or the other way round). Two small dots under it show
+ * "Add income" behind it, a little narrower and tilted 4°, so it shows at the top left and
+ * bottom right (behind Add income it tilts the other way: top right and bottom left). Two small dots under it show
  * which one is in front.
  * A left or right swipe swaps them; a tap opens the one in front. Every 30 seconds the stack
  * gives a small shake as a hint that it can be swiped (not when the phone asks for reduced
@@ -167,13 +167,14 @@ const SwipeAddButton = ({
   return (
     <div className="flex flex-col items-center gap-2">
       <div className={`relative h-[60px] w-full ${shake ? "add-shake" : ""}`}>
-        {/* The other button, behind: a little narrower, tilted a few degrees and a bit darker,
-            so it shows at the top left and the bottom right of the front one. */}
+        {/* The other button, behind: same height, a little narrower, in its own colour and tilted
+            4°: it shows top left and bottom right behind Add expense, and top right and bottom
+            left behind Add income (owner's reference picture). */}
         <div
           aria-hidden="true"
           data-glossy
           data-add-mode={other}
-          className={`pointer-events-none absolute inset-x-[3%] inset-y-[2px] origin-center rotate-[3deg] rounded-[20px] brightness-[.82] ${look(other)}`}
+          className={`pointer-events-none absolute inset-x-[3%] inset-y-0 origin-center rounded-[18px] ${mode === "expense" ? "rotate-[4deg]" : "-rotate-[4deg]"} ${look(other)}`}
         />
         <button
           type="button"
@@ -182,7 +183,7 @@ const SwipeAddButton = ({
           data-glossy
           data-add-mode={mode}
           {...{ "aria-description": `Swipe sideways for ${mode === "expense" ? "Add income" : "Add expense"}` }}
-          className={`xm-host relative flex h-[60px] w-full touch-pan-y select-none items-center justify-center rounded-[20px] text-lg font-bold ${look(mode)}`}
+          className={`xm-host relative flex h-[60px] w-full touch-pan-y select-none items-center justify-center rounded-[18px] text-lg font-bold ${look(mode)}`}
         >
           {/* A thin light rim and a top highlight, so the front button reads as the top card. */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22),inset_0_1px_0_rgba(255,255,255,0.3)]" />
