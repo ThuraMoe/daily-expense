@@ -144,6 +144,15 @@ The phone status-bar color follows the theme.
 >   pills and segments in theme green; section titles and notes that sit on the photo get a small frosted
 >   chip; History's swipe rows are clear so the list is one even glass card (the swipe actions stay hidden
 >   until a swipe); very tall cards get a little more tint because the browser drops the blur on them.
+> - Popups and detail pages (approved 2026-12-28): `popups-overview-1.png`, `popups-overview-2.png`,
+>   `detail-pages-overview.png` (+ single `pop-*` and `pg-*` screens). Add expense, Currencies, Spending
+>   limits, Keyboard shortcuts, Add month, month picker, Income, Themes & Color. `page.cjs` takes a 5th
+>   argument, the texts to tap first (split by `>`), to open a popup. Rules: the popup sheet is glass too
+>   (never plain white) and sits above the menu bar; boxes inside glass have no fill, only a thin line;
+>   big filled buttons are glossy green like Add expense; selected chips and segments get a small gloss;
+>   other chips, round icon buttons and outline buttons are frosted; Income's summary card is deep forest
+>   green with white text; scroll fades in the old card colour are dropped. Not covered yet: the edit
+>   expense popup, Add to home screen, Compare's Filter.
 > - **Both background photos came from the owner; their rights are not confirmed. Confirm before shipping.**
 
 Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
