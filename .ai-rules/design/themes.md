@@ -120,6 +120,27 @@ The phone status-bar color follows the theme.
 > the owner confirms, else cut plants from the owner's own photos.** This candidate joins the final
 > side-by-side choice above.
 
+> **Chosen style: Forest "glass" (owner, 2026-12-28). This is the Forest theme for light and dark from now on;
+> the earlier candidates above are kept only for reference.** Files in `forest/glass/`.
+> - **Light background:** the owner's misty fir valley at sunrise (sun and hills at the top, fog and firs
+>   below), cut to a phone screen; only the very bottom fades into the bar colour (`glass-bg-light.png`).
+> - **Dark background:** the owner's moonlit forest stream, lifted so the whole moon sits right of the page
+>   title, above the money card; about 45 still fireflies painted in (no animation), smaller and dimmer far
+>   away, bigger near the stream (`glass-bg-dark.png`). Both are rebuilt by `make-glass-bg.py`.
+> - **Cards:** frosted glass (see-through, blurred, a thin bright rim). Light: white-cream glass, dark words.
+>   Dark: dark green glass, light words.
+> - **Money card:** sunlight gold, deep enough that white words pass 4.5:1 (light `#9a7024 → #6a4c18`,
+>   dark a shade deeper); thin warm rim and a soft shine on top. Colour may still change (owner: temporary).
+> - **Fir branches:** full-colour fir sprays with brown stems and small pine cones in card corners, running
+>   off the card edge; each one shrinks until it clears every word, number, chart and box, else it is left
+>   out (`fir-branches.js`). Dimmed in dark mode.
+> - **Add expense:** glossy green button with a light shine, floating on its own above the menu bar.
+> - **Menu bar:** a floating frosted bar, round at all corners, set in from the sides and the bottom.
+> - **Chart colours:** softer pink, sage, honey and coral.
+> - Home: `home-overview.png`, `home-dark-overview.png` (+ single screens). Mockups: `mockup.cjs`,
+>   `mockup-dark.cjs`. **Next: redo History, Compare, Me and Category in this style, light and dark.**
+> - **Both background photos came from the owner; their rights are not confirmed. Confirm before shipping.**
+
 Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
 (mint sky, hills, meadow with flowers). The owner wants a calm, natural, painted deep forest:
 misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`:

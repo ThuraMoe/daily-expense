@@ -127,6 +127,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 59 | 2026-12-26 | Forest Category mockup (light and dark) approved: Dining Out, November; birds and bugs, no moss | Next Forest page: Title |
 | 60 | 2026-12-27 | Forest Title mockup made (not approved yet). Owner's tree photo tried as Forest background: light (shady green, soft sunbeams) and dark (night) approved as a **temporary candidate**; photo, backgrounds, recipe and Home pictures in `forest/tree-photo/` | Owner to OK Title; later show all Forest pages on both backgrounds and let the owner choose (see themes.md) |
 | 61 | 2026-12-28 | Forest: a deep forest built from the owner's photos (waterfall jungle + ruins canopy + golden sun) with whole clover cut-outs in card corners saved as a **temporary candidate** in `themes/forest/deep-photo/` (see themes.md). Clover source photo rights unconfirmed. Next: try the owner's new light (sunny big tree) and dark (moonlit stream) background pictures. |
+| 62 | 2026-12-28 | Forest **glass style chosen** by the owner as the Forest theme for light and dark: misty fir-valley (light) and moonlit stream with fireflies (dark) backgrounds, frosted glass cards, sunlight-gold money card, fir branches with pine cones, glossy floating Add expense, floating round menu bar. Saved in `themes/forest/glass/` (see themes.md). Next: History, Compare, Me, Category in this style. |
 
 ---
 
