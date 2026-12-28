@@ -91,7 +91,7 @@ The phone status-bar color follows the theme.
 | Color (Blue / Violet / Plum) | `themes/color-blue-violet-plum.png` | Yes (colors) | Blue: yes (TASK-034, unchanged look). Violet, Plum: no ("Coming soon") |
 | Forest | "Glass" style, every page light + dark in `themes/forest/glass/` (guide `themes/forest/IMPLEMENT.md`) | Yes (2026-12-28) | Yes (2026-12-28, branch `new-ui`): every page, light and dark; owner check on phone and PC still open |
 | Christmas | Home light + dark in `themes/christmas/` | Home: yes ("perfect", light and dark) | Yes (TASK-034, branch `theme-build`): every page, light and dark |
-| New Year | Home light + dark, phone and PC, in `themes/newyear/mockups/` (from the owner's ChatGPT picture; guide `themes/newyear/IMPLEMENT.md`) | Design picture: yes (2026-12-28). Other pages: Duet draws them, owner to OK | No ("Coming soon" card; its dates already count in the overlap rule) |
+| New Year | Home light + dark, phone and PC, in `themes/newyear/mockups/` (from the owner's ChatGPT picture; guide `themes/newyear/IMPLEMENT.md`) | Design picture: yes (2026-12-28). Other pages: owner said to build them without more drawings | Yes (2026-12-28, branch `new-ui`): light is daytime (no fireworks), dark has fireworks, one sun, no lanterns; owner check on phone and PC still open |
 | Valentine | not yet | — | No ("Coming soon" card) |
 | Thingyan | not yet | — | No ("Coming soon" card; day table in `src/theme/appearance.ts`, to check each year) |
 

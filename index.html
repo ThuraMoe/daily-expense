@@ -35,10 +35,10 @@
           var span = JSON.parse(localStorage.getItem("appearance-active") || "null");
           var d = new Date();
           var today = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-          var theme = span && span.from <= today && today <= span.to ? span.theme : saved.theme === "christmas" || saved.theme === "forest" ? saved.theme : "color";
+          var theme = span && span.from <= today && today <= span.to ? span.theme : saved.theme === "christmas" || saved.theme === "forest" || saved.theme === "newyear" ? saved.theme : "color";
           html.setAttribute("data-theme", theme);
           html.setAttribute("data-color", saved.color === "violet" || saved.color === "plum" ? saved.color : "blue");
-          var bars = { christmas: ["#f6efe2", "#24100f"], forest: ["#f6f2e7", "#0a130d"] }[theme];
+          var bars = { christmas: ["#f6efe2", "#24100f"], forest: ["#f6f2e7", "#0a130d"], newyear: ["#f6ebf6", "#151029"] }[theme];
           if (bars) {
             var metas = document.querySelectorAll('meta[name="theme-color"]');
             for (var i = 0; i < metas.length; i++)

@@ -199,3 +199,12 @@ export const useChristmas = () => useAppearance().active === "christmas";
  * @returns {boolean}
  */
 export const useForest = () => useAppearance().active === "forest";
+
+/**
+ * useNewYear
+ *
+ * True while the New Year theme is shown (its sky, greeting and sparkles render only then).
+ *
+ * @returns {boolean}
+ */
+export const useNewYear = () => useAppearance().active === "newyear";

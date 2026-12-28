@@ -271,3 +271,12 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 ---
 
 > Warning: If you think a decision here should be changed, say so and explain why - do not silently reverse it.
+
+
+## New Year theme: how it is built (TASK-033, 2026-12-28)
+
+- Owner choices on the drawn Home (2026-12-28): purple and gold; light mode is daytime, so no fireworks there (balloons on Home, gold stars and confetti, clouds and the sun); dark mode is the night with stars and fireworks; one sun only, in the sky at the top (none on the money card or the chart); no lanterns at all ("remove chinese lamp"); the year in the greeting follows the date.
+- The owner then said to build every page without more drawings and check it later.
+- Decorations are in `src/components/theme/NewYear.tsx` (each part renders nothing in other themes): `NewYearScene` (the sky, first in `<main>` and on Login), `NySpark` (firework at night, confetti in the day), `NyGreeting`, `NyGift`, `NyHills`, `NyChartArt`. Hosts get `data-ny-host`; their content paints above the decoration.
+- Colours are CSS variables in `[data-theme="newyear"]` / `.dark[data-theme="newyear"]` in `src/index.css`; money cards (Home, History summary, Income, Login sample) get the mountains art through CSS on `.bg-money` / `.bg-income-card`.
+- The only layout change: on phone the money card is 54px taller in this theme, for the greeting.

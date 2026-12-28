@@ -17,6 +17,7 @@ import { formatDay } from "@/utils/period";
 import appIcon from "@/assets/app-icon.svg";
 import Tip from "@/components/Tip";
 import { FallingSnow, SnowCap, TopScene } from "@/components/theme/Christmas";
+import { NewYearScene, NySpark } from "@/components/theme/NewYear";
 
 interface NavItem {
   label: string;
@@ -138,8 +139,11 @@ const PhoneBottomBar = () => {
           type="button"
           onClick={() => openAddExpense(dayDate)}
           data-glossy
-          className="h-[60px] rounded-[22px] bg-blue text-lg font-bold text-white shadow-blue-button"
+          className="relative h-[60px] rounded-[22px] bg-blue text-lg font-bold text-white shadow-blue-button"
         >
+          {/* New Year: a small sparkle left and right of the label (nothing in other themes). */}
+          <NySpark size={40} seed={21} onButton className="absolute left-[6%] top-1/2 -translate-y-1/2" />
+          <NySpark size={40} seed={33} onButton className="absolute right-[6%] top-1/2 -translate-y-1/2" />
           {dayDate ? `Add expense to ${formatDay(dayDate, "short")}` : "Add expense"}
         </button>
       )}
@@ -187,6 +191,7 @@ const ShellLayout = () => {
         className={`flex min-w-0 flex-col gap-4 px-4 pt-4 [&>*]:shrink-0 sm:px-[18px] md:flex-1 md:gap-6 md:overflow-y-auto md:rounded-[40px] md:bg-glow-main md:p-8 ${phoneBottomSpace}`}
       >
         <TopScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
+        <NewYearScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
         <FallingSnow />
         <Outlet />
       </main>
