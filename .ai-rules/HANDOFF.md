@@ -130,6 +130,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 62 | 2026-12-28 | Forest **glass style chosen** by the owner as the Forest theme for light and dark: misty fir-valley (light) and moonlit stream with fireflies (dark) backgrounds, frosted glass cards, sunlight-gold money card, fir branches with pine cones, glossy floating Add expense, floating round menu bar. Saved in `themes/forest/glass/` (see themes.md). Next: History, Compare, Me, Category in this style. |
 | 63 | 2026-12-28 | Forest glass style done on History, Compare, Me and Category (light and dark), approved and saved in `themes/forest/glass/` with `page.cjs`. All Forest pages now have glass mockups. Open: background photo rights; money card colour is temporary. |
 | 64 | 2026-12-28 | Forest glass popups and detail pages (Add expense, Currencies, Spending limits, Keyboard shortcuts, Add month, month picker, Income, Themes & Color), light and dark, approved and saved in `themes/forest/glass/`. No white fill inside glass; buttons glossy or frosted. Not done yet: edit expense popup, Add to home screen, Compare Filter. |
+| 65 | 2026-12-28 | Wrote `design/themes/forest/IMPLEMENT.md`: a build guide for any agent (exact colours, glass, money card, buttons, menu bar, popups, fir branches, what is not designed yet). Next: build Forest in the app from that guide, plan first. Open: photo rights; money card colour temporary. |
 
 ---
 
