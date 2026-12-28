@@ -161,7 +161,7 @@ const SwipeAddButton = ({
   const other = mode === "expense" ? "income" : "expense";
   // Each kind keeps the colors it had as its own button: expense = theme blue, income = selected.
   const look = (m: "expense" | "income") =>
-    m === "expense" ? "bg-blue text-white shadow-blue-button" : "bg-selected text-selected-foreground";
+    m === "expense" ? "bg-blue text-white" : "bg-selected text-selected-foreground";
   const label = mode === "expense" ? expenseLabel : "Add income";
 
   return (
