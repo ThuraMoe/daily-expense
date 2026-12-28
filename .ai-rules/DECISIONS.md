@@ -252,6 +252,20 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 **Why:** The owner asked for themes that change colors and add decoration only, with Color · Blue exactly as today, no flash at start, and the seasonal switch in one pure function.
 
+
+---
+
+## Forest theme: how it is built (TASK-033, 2026-12-28)
+
+**Decision:**
+- Forest is one CSS block in `src/index.css` (`[data-theme="forest"]` and `.dark[data-theme="forest"]`): theme tokens plus rules on existing classes (`.bg-card` becomes glass; `.bg-card`, `.bg-panel` and `.bg-soft` inside glass lose their fill and keep a thin line; `.bg-selected` gets a small gloss; `.bg-money` and `.bg-income-card` get a rim and shine). Rims and lines are inset shadows, never real borders, so nothing moves by a pixel.
+- A few data hooks mark what classes cannot tell: `data-glossy` (big filled buttons), `data-frost` (outline buttons, round icon buttons, Delete; `"month"` on month buttons, which keep their today border), `data-photo-chip` (titles and notes on the photo; `"center"` for the History hint), `data-dim` (the dark layer behind popups), `data-fade` (scroll fades), `data-swipe-cover` / `data-swipe-actions` (History rows), `data-tall` (History's list card), `data-rail` (PC menu rail), `data-fo-login` / `data-fo-login-text` (login). They do nothing in other themes.
+- The photo is `body::before` (fixed, behind everything), so it only downloads while Forest is shown. Phones use the tall cut from the mockups; screens 768px and wider use the owner's original wide photo (dark: with the same painted fireflies, made by the same recipe as `make-glass-bg.py`).
+- Fir branches: `FirSprays` in `src/components/theme/Forest.tsx` (art in `src/theme/forest/fir.ts`), placed by hand per card. Each spray measures the card (like the Christmas decoration) and shrinks until it clears every word, number, icon and control, or is left out. Home uses the mockup's sizes; other cards pick sizes from their own size, as the mockup script did. History has none.
+- `ConfirmDialog` and `DatePicker` now render into `document.body`, because a blurred (glass) panel around them would trap their full-screen layer. They look the same in every theme.
+
+**Why:** The owner approved the glass mockups and asked for no layout changes; the mockups were made with a script that found elements by their look, so the app uses real tokens, classes and hooks instead (see the guide).
+
 ---
 
 ---

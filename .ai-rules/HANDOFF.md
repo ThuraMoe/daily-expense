@@ -34,7 +34,7 @@ When starting a new session, the AI must read this file first to understand the 
 - Login page: designed (`glass/login-overview.png`).
 - Compare month colours (up to 12 months): chosen; the list is in the guide.
 - Screens with no mockup (edit expense, Add to home screen, Compare Filter, month buttons, the Themes page Forest card, PC layout): rules are decided in the guide, under "Screens with no mockup".
-- Next: build Forest in the app from the guide. Show a plan first and wait for the owner's OK.
+- **Built 2026-12-28 on `new-ui`** (owner OK'd the plan): see the Session Log row 69 and DECISIONS, "Forest theme: how it is built". Next: owner checks Forest on phone and PC, and someone runs `tests/e2e/theme.cjs` and all other tests (the build machine had no test browser, so they were not run).
 
 **Earlier state (2026-12-23):** TASK-023 UI Redesign is done and merged into `main`.
 
@@ -145,6 +145,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 66 | 2026-12-28 | Owner confirmed the Forest glass background photos (light and dark) are final and may be used in the app. Still open: money card colour is temporary. |
 | 67 | 2026-12-28 | Saved the owner's original Forest background photos in `themes/forest/glass/originals/`. `make-glass-bg.py` now reads them from there. |
 | 68 | 2026-12-28 | Forest: money card colour is now moss green (gold rejected), on Home, History and Login mockups. Login page glass mockup added (fog band behind the text, frosted sample cards). Guide and themes.md updated. |
+| 69 | 2026-12-28 | Forest built in the app (TASK-033) on `new-ui`: CSS block in `index.css`, photos as WebP in `src/theme/forest/` (phone cut and the original wide photo for PC; dark wide has the same painted fireflies), glass cards, moss money card, glossy and frosted buttons, floating menu bar, glass popups, login fog band, fir branches (`src/components/theme/Forest.tsx`), Compare month colours, Themes page card. Typecheck, lint and build pass. Browser tests updated in `theme.cjs` but NOT run (no test browser on the build machine). | Owner checks on phone and PC; run all tests |
 
 ---
 

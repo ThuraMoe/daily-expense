@@ -89,7 +89,7 @@ The phone status-bar color follows the theme.
 | Theme | Mockup | Owner OK | Built |
 |---|---|---|---|
 | Color (Blue / Violet / Plum) | `themes/color-blue-violet-plum.png` | Yes (colors) | Blue: yes (TASK-034, unchanged look). Violet, Plum: no ("Coming soon") |
-| Forest | Home light + dark in `themes/forest/` (painted deep forest, redone 2026-12-26) | Home: yes (light and dark) | No ("Coming soon" card) |
+| Forest | "Glass" style, every page light + dark in `themes/forest/glass/` (guide `themes/forest/IMPLEMENT.md`) | Yes (2026-12-28) | Yes (2026-12-28, branch `new-ui`): every page, light and dark; owner check on phone and PC still open |
 | Christmas | Home light + dark in `themes/christmas/` | Home: yes ("perfect", light and dark) | Yes (TASK-034, branch `theme-build`): every page, light and dark |
 | New Year | not yet (earlier tries rejected) | — | No ("Coming soon" card; its dates already count in the overlap rule) |
 | Valentine | not yet | — | No ("Coming soon" card) |
