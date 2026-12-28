@@ -539,9 +539,12 @@ const Dashboard = () => {
   );
 
   // PC, this month: the stat tiles are not shown, so today's limit and the safe pace
-  // get two tiles of the same look under the money cards.
+  // get two tiles of the same look under the money cards. The row is as wide as the
+  // card stack above it (a 440px card plus 75px for each card behind it, up to two),
+  // so their right edges line up.
+  const stackWidth = 440 + (Math.min(Math.max(cards.length, 1), 3) - 1) * 75;
   const limitTiles = isCurrentMonth && (dayLimit || pace !== null) && (
-    <div className="hidden max-w-[590px] grid-cols-2 gap-3 md:grid">
+    <div className="hidden grid-cols-2 gap-3 md:grid" style={{ maxWidth: stackWidth }}>
       {dayLimit && (
         <div className="flex min-w-0 flex-col rounded-[22px] bg-card px-5 py-4">
           <span className="text-sm text-muted-foreground">Today</span>
