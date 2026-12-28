@@ -451,6 +451,7 @@ html[data-motion="on"] .xm-bulb {
   /* Glass and frost (used below) */
   --fo-base: #f6f2e7;
   --fo-glass: rgba(255, 253, 246, 0.64);
+  --fo-glass-sheen: none;
   --fo-glass-tall: rgba(255, 253, 246, 0.76);
   --fo-glass-rim: rgba(255, 255, 255, 0.7);
   --fo-glass-top: rgba(255, 255, 255, 0.85);
@@ -500,14 +501,17 @@ html[data-motion="on"] .xm-bulb {
   --ring: #2e7a52;
   --primary: #2e7a52;
   --fo-base: #0a130d;
-  --fo-glass: rgba(14, 28, 20, 0.56);
-  --fo-glass-tall: rgba(14, 28, 20, 0.74);
-  --fo-glass-rim: rgba(255, 255, 255, 0.16);
-  --fo-glass-top: rgba(255, 255, 255, 0.16);
-  --fo-glass-shadow: rgba(0, 0, 0, 0.35);
+  /* Dark glass is a lighter moss than the photo, with a soft sheen at the top and a clear rim,
+     so cards stand out from the dark forest (owner: too hard to see when darker). */
+  --fo-glass: rgba(30, 52, 40, 0.66);
+  --fo-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 60%);
+  --fo-glass-tall: rgba(30, 52, 40, 0.8);
+  --fo-glass-rim: rgba(255, 255, 255, 0.26);
+  --fo-glass-top: rgba(255, 255, 255, 0.42);
+  --fo-glass-shadow: rgba(0, 0, 0, 0.55);
   --fo-line: rgba(255, 255, 255, 0.14);
   --fo-sheet: rgba(14, 28, 20, 0.72);
-  --fo-sticky: rgba(16, 30, 22, 0.95);
+  --fo-sticky: rgba(28, 48, 37, 0.96);
   --fo-dim: rgba(0, 0, 0, 0.42);
   --fo-frost: rgba(255, 255, 255, 0.07);
   --fo-frost-rim: rgba(255, 255, 255, 0.22);
@@ -552,7 +556,7 @@ html.dark[data-theme="forest"] body::before {
 }
 /* Glass: every card, the PC menu rail and the round header buttons. */
 [data-theme="forest"] :is(.bg-card, [data-rail]) {
-  background: var(--fo-glass);
+  background: var(--fo-glass-sheen), var(--fo-glass);
   -webkit-backdrop-filter: blur(14px) saturate(1.25);
   backdrop-filter: blur(14px) saturate(1.25);
   box-shadow:
