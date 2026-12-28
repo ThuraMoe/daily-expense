@@ -3,7 +3,8 @@ dark = moonlit forest stream (landscape, cut to portrait round the moon and the 
 The very bottom fades softly into the colour of the Add expense bar."""
 from PIL import Image
 import numpy as np
-I='/tmp/claude-0/-home-user-daily-expense/262cc9d6-f96c-5f80-87aa-df637147a5ca/images/'
+import os
+I = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'originals') + '/'   # the owner's original photos
 O='/tmp/claude-0/s/699798406211/scratchpad/newbg/'
 W,H=780,1688
 def fit(im, x0):
@@ -12,14 +13,14 @@ def fade(im, col, a=.70, b=.87):
     arr=np.asarray(im.convert('RGB')).astype(float); y=np.linspace(0,1,H)[:,None,None]
     t=np.clip((y-a)/(b-a),0,1); t=t*t*(3-2*t)                 # smooth ease, no hard line
     return Image.fromarray((arr*(1-t)+np.array(col)*t).astype('uint8'))
-light=fit(Image.open(I+'26.webp').convert('RGB'), 400)    # misty fir valley at sunrise: sun and hills at the top, fog and firs below
+light=fit(Image.open(I+'forest-light-original.webp').convert('RGB'), 400)    # misty fir valley at sunrise: sun and hills at the top, fog and firs below
 from PIL import ImageFilter
 light=light.filter(ImageFilter.UnsharpMask(2,60,2))   # the wide picture is enlarged about 2x for a phone; sharpen a touch
-dark=fit(Image.open(I+'23.webp').convert('RGB'), 1000)    # moon top right, the falls lower left
+dark=fit(Image.open(I+'forest-dark-original.webp').convert('RGB'), 1000)    # moon top right, the falls lower left
 fade(light,(246,242,231),.86,.98).save(O+'bg-light.png'); fade(dark,(10,19,15)).save(O+'bg-dark.png')
 
 # Dark, second cut: zoom a little and lift the picture so the moon sits right of the page title, above the money card.
-src=Image.open(I+'23.webp').convert('RGB'); s=H/src.size[1]*1.07
+src=Image.open(I+'forest-dark-original.webp').convert('RGB'); s=H/src.size[1]*1.07
 big=src.resize((round(src.size[0]*s),round(src.size[1]*s)),Image.LANCZOS)
 mx,my=1390*s,167*s                                   # the moon in the picture
 x0,y0=round(mx-690),round(my-232); dark2=big.crop((x0,y0,x0+W,y0+H))

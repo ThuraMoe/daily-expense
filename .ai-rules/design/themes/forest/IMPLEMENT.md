@@ -62,7 +62,10 @@ light `#1f5a3c`, dark `#2e7a52`.
 
 - Light: `glass/glass-bg-light.png` (misty fir valley at sunrise).
 - Dark: `glass/glass-bg-dark.png` (moonlit stream with still fireflies painted in; no animation).
-- `glass/make-glass-bg.py` shows how they were made.
+- Original photos (as the owner sent them): `glass/originals/forest-light-original.webp` (1344×756) and
+  `glass/originals/forest-dark-original.webp` (1672×941).
+- `glass/make-glass-bg.py` turns the originals into the two backgrounds: it crops to a phone screen, fades the
+  bottom, and for dark moves the frame so the moon shows and paints in the fireflies.
 - Show it fixed behind everything: `position:fixed; inset:0; object-fit:cover; object-position:top`.
   Content sits above it. The photo already fades at the bottom.
 - Make the files small for the web (WebP, a few hundred KB). Ask the owner before adding a big image.
