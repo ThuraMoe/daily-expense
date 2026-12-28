@@ -115,8 +115,9 @@ const ADD_SHAKE_EVERY = 30_000;
  * SwipeAddButton
  *
  * The big phone button above the tab bar, as a stack of two: "Add expense" in front and
- * "Add income" peeking out behind it on both sides (a little on the right, a bit more on the
- * left), tilted a little (or the other way round).
+ * "Add income" behind it, a little narrower, tilted a few degrees and darker, so it shows at
+ * the top left and the bottom right (or the other way round). Two small dots under it show
+ * which one is in front.
  * A left or right swipe swaps them; a tap opens the one in front. Every 30 seconds the stack
  * gives a small shake as a hint that it can be swiped (not when the phone asks for reduced
  * motion or Animations is off). The choice is not remembered: each page starts on its own
@@ -164,31 +165,42 @@ const SwipeAddButton = ({
   const label = mode === "expense" ? expenseLabel : "Add income";
 
   return (
-    <div className={`relative mb-1.5 h-[60px] ${shake ? "add-shake" : ""}`}>
-      {/* The other button, behind and tilted, showing a little on the right and a bit more on the left. */}
-      <div
-        aria-hidden="true"
-        data-glossy
-        data-add-mode={other}
-        className={`pointer-events-none absolute inset-x-0 inset-y-[3px] origin-center rotate-[2deg] rounded-[22px] ${look(other)}`}
-      />
-      <button
-        type="button"
-        {...swipe.bind}
-        onClick={mode === "expense" ? onExpense : onIncome}
-        data-glossy
-        data-add-mode={mode}
-        {...{ "aria-description": `Swipe sideways for ${mode === "expense" ? "Add income" : "Add expense"}` }}
-        className={`xm-host relative ml-3 mr-1.5 flex h-[60px] w-[calc(100%-18px)] touch-pan-y select-none items-center justify-center rounded-[22px] text-lg font-bold ${look(mode)}`}
-      >
-        {mode === "income" && <SnowCap side="left" rise={0.7} seed={5} />}
-        {/* New Year: a small sparkle left and right of the label (nothing in other themes). */}
-        <NySpark size={40} seed={21} onButton className="absolute left-[5%] top-1/2 -translate-y-1/2" />
-        <NySpark size={40} seed={33} onButton className="absolute right-[5%] top-1/2 -translate-y-1/2" />
-        <span className="relative" style={swipe.contentStyle}>
-          {label}
-        </span>
-      </button>
+    <div className="flex flex-col items-center gap-2">
+      <div className={`relative h-[60px] w-full ${shake ? "add-shake" : ""}`}>
+        {/* The other button, behind: a little narrower, tilted a few degrees and a bit darker,
+            so it shows at the top left and the bottom right of the front one. */}
+        <div
+          aria-hidden="true"
+          data-glossy
+          data-add-mode={other}
+          className={`pointer-events-none absolute inset-x-[3%] inset-y-[2px] origin-center rotate-[3deg] rounded-[20px] brightness-[.82] ${look(other)}`}
+        />
+        <button
+          type="button"
+          {...swipe.bind}
+          onClick={mode === "expense" ? onExpense : onIncome}
+          data-glossy
+          data-add-mode={mode}
+          {...{ "aria-description": `Swipe sideways for ${mode === "expense" ? "Add income" : "Add expense"}` }}
+          className={`xm-host relative flex h-[60px] w-full touch-pan-y select-none items-center justify-center rounded-[20px] text-lg font-bold ${look(mode)}`}
+        >
+          {/* A thin light rim and a top highlight, so the front button reads as the top card. */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22),inset_0_1px_0_rgba(255,255,255,0.3)]" />
+          {mode === "income" && <SnowCap side="left" rise={0.7} seed={5} />}
+          {/* New Year: a small sparkle left and right of the label (nothing in other themes). */}
+          <NySpark size={40} seed={21} onButton className="absolute left-[5%] top-1/2 -translate-y-1/2" />
+          <NySpark size={40} seed={33} onButton className="absolute right-[5%] top-1/2 -translate-y-1/2" />
+          <span className="relative" style={swipe.contentStyle}>
+            {label}
+          </span>
+        </button>
+      </div>
+      {/* Two small dots: which of the two is in front (expense first). */}
+      <div aria-hidden="true" className="flex gap-1">
+        {(["expense", "income"] as const).map((m) => (
+          <span key={m} className={`h-1 w-1 rounded-full ${m === mode ? "bg-foreground" : "bg-muted-foreground/40"}`} />
+        ))}
+      </div>
     </div>
   );
 };
