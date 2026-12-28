@@ -190,3 +190,12 @@ export const useAppearance = () => {
  * @returns {boolean}
  */
 export const useChristmas = () => useAppearance().active === "christmas";
+
+/**
+ * useForest
+ *
+ * True while the Forest theme is shown (fir branches render only then).
+ *
+ * @returns {boolean}
+ */
+export const useForest = () => useAppearance().active === "forest";

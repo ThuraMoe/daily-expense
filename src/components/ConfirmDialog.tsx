@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -45,9 +46,10 @@ const ConfirmDialog = ({
 
   if (!open) return null;
 
-  return (
+  // In document.body, so a glass (blurred) panel around it can never trap this fixed layer.
+  return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center md:items-center">
-      <button type="button" aria-label="Cancel" className="absolute inset-0 bg-[#0b0b12]/45" onClick={onCancel} />
+      <button type="button" data-dim aria-label="Cancel" className="absolute inset-0 bg-[#0b0b12]/45" onClick={onCancel} />
       <div
         role="alertdialog"
         aria-modal="true"
@@ -61,6 +63,7 @@ const ConfirmDialog = ({
             ref={cancelRef}
             type="button"
             onClick={onCancel}
+            data-frost
             className="h-[52px] rounded-[18px] border-[1.5px] border-foreground text-base font-bold"
           >
             Cancel
@@ -69,6 +72,7 @@ const ConfirmDialog = ({
             type="button"
             onClick={onConfirm}
             disabled={busy}
+            data-glossy={danger ? undefined : ""}
             className={`h-[52px] rounded-[18px] text-base font-bold text-white disabled:opacity-60 ${
               danger ? "bg-warn dark:text-[#0b0b12]" : "bg-blue"
             }`}
@@ -77,7 +81,8 @@ const ConfirmDialog = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

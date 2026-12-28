@@ -35,6 +35,7 @@ import {
 import Tip from "@/components/Tip";
 import { CategoryFilterButton, CategoryFilterPanel } from "@/pages/Compare/CategoryFilter";
 import { Garland, RowDeco, SnowCap } from "@/components/theme/Christmas";
+import { FirSprays } from "@/components/theme/Forest";
 import { useAppearance } from "@/context/AppearanceContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -57,6 +58,15 @@ const MONTH_COLORS = [
 const MONTH_COLORS_CHRISTMAS = {
   light: ["#c9a227", "#2f6b3f", "#5f7f9e", "#d26a7e", "#b8692a", "#7d3f8f", "#7f8f2f", "#7a5440", "#2f7f78", "#a8385a", "#8b9099"],
   dark: ["#d9b54a", "#4f9a62", "#8aa6c4", "#e48a9b", "#d08548", "#a66bb8", "#a3b24f", "#a07a62", "#4fa69e", "#cf5f80", "#a9aeb7"],
+};
+/**
+ * Forest month colors for earlier months, newest first (the latest month is forest green,
+ * `--month-newest`): honey, soft pink, coral, stream blue, sage (kept far from the green),
+ * berry, lavender, bark, teal, pale banana, grey. Chosen by the owner, see the Forest guide.
+ */
+const MONTH_COLORS_FOREST = {
+  light: ["#d4a72c", "#c96f9e", "#e0665e", "#3f7fa6", "#7fa58b", "#9c3b3b", "#8a78c2", "#8a6243", "#2f8f89", "#bfae3e", "#7d847f"],
+  dark: ["#e3bb55", "#e09ac0", "#f08a82", "#79b0d4", "#a8c9b2", "#c96a6a", "#b2a4e0", "#b48a68", "#63bdb6", "#ddd07a", "#a3aaa5"],
 };
 
 interface ExpenseRecord {
@@ -290,9 +300,10 @@ const CurrencySwitch = ({
  * @returns {JSX.Element} The compare page.
  */
 const Compare = () => {
-  const christmas = useAppearance().active === "christmas";
+  const { active } = useAppearance();
   const { theme: mode } = useTheme();
-  const olderColors = christmas ? MONTH_COLORS_CHRISTMAS[mode] : MONTH_COLORS;
+  const olderColors =
+    active === "christmas" ? MONTH_COLORS_CHRISTMAS[mode] : active === "forest" ? MONTH_COLORS_FOREST[mode] : MONTH_COLORS;
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
 
   const [months, setMonths] = useState<string[]>(buildDefaultMonths);
@@ -464,6 +475,7 @@ const Compare = () => {
 
   const summary = (
     <section className="xm-host rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
+      <FirSprays />
       <SnowCap seed={11} />
       <h2 className="sr-only">Totals per month, total of all months, and monthly average</h2>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center">
@@ -583,8 +595,8 @@ const Compare = () => {
         }}
       >
         <div className="flex items-center gap-3">
-          <h2 className="min-w-0 flex-1 text-[21px] font-bold md:text-2xl">By category</h2>
-          <span className="hidden text-sm text-muted-foreground md:inline">Arrow shows change from the month before</span>
+          <h2 data-photo-chip className="min-w-0 flex-1 text-[21px] font-bold md:text-2xl">By category</h2>
+          <span data-photo-chip className="hidden text-sm text-muted-foreground md:inline">Arrow shows change from the month before</span>
           <CategoryFilterButton
             open={filterOpen}
             count={activeCats.length}
@@ -596,7 +608,7 @@ const Compare = () => {
             onToggle={() => setFilterOpen((o) => !o)}
           />
         </div>
-        <span className="text-sm text-muted-foreground md:hidden">Arrow shows change from the month before</span>
+        <span data-photo-chip className="text-sm text-muted-foreground md:hidden">Arrow shows change from the month before</span>
         {activeCats.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Showing {activeCats.length} of {catRows.length} categories ·{" "}
@@ -623,6 +635,7 @@ const Compare = () => {
       <div className="px-1 md:col-span-full">{categoryTitle("cards")}</div>
       {shownRows.map((row, r) => (
         <article key={row.cat} className="xm-host rounded-[24px] bg-card px-4 py-3.5 md:rounded-[28px] md:px-5 md:py-4">
+          <FirSprays />
           {r === 0 && <SnowCap seed={23} />}
           <div className="xm-host mb-2 flex items-center gap-2.5">
             <RowDeco seed={`cmp-${row.cat}`} />
@@ -664,6 +677,7 @@ const Compare = () => {
   // (the matching -32px margin keeps it in the same place when not stuck).
   const categoryTableWeb = (
     <section className="xm-host hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
+      <FirSprays />
       <SnowCap seed={23} />
       {/* Drawn above the header's top padding, which reaches up behind the title. */}
       <div className="relative z-20">{categoryTitle("table")}</div>

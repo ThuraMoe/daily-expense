@@ -72,6 +72,7 @@ const NavRail = () => {
   return (
     <nav
       aria-label="Main"
+      data-rail
       className="hidden w-24 flex-none flex-col items-center gap-3.5 rounded-[40px] bg-panel py-7 md:flex"
     >
       <img src={appIcon} alt="Daily Expense" width={48} height={48} className="mb-10 h-12 w-12 flex-none" />
@@ -125,6 +126,7 @@ const PhoneBottomBar = () => {
         <button
           type="button"
           onClick={openAddIncome}
+          data-glossy
           className="xm-host h-[60px] rounded-[22px] bg-selected text-lg font-bold text-selected-foreground"
         >
           <SnowCap side="left" rise={0.7} seed={5} />
@@ -135,6 +137,7 @@ const PhoneBottomBar = () => {
         <button
           type="button"
           onClick={() => openAddExpense(dayDate)}
+          data-glossy
           className="h-[60px] rounded-[22px] bg-blue text-lg font-bold text-white shadow-blue-button"
         >
           {dayDate ? `Add expense to ${formatDay(dayDate, "short")}` : "Add expense"}

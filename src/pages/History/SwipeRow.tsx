@@ -120,7 +120,7 @@ const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name, peek, onPeek
           : ""
       }`}
     >
-      <div className="absolute inset-y-0 right-0 flex items-center gap-2 pr-0.5" aria-hidden={x === 0}>
+      <div data-swipe-actions className="absolute inset-y-0 right-0 flex items-center gap-2 pr-0.5" aria-hidden={x === 0}>
         <button
           type="button"
           tabIndex={x === 0 ? -1 : 0}
@@ -151,6 +151,7 @@ const SwipeRow = ({ children, off, onTap, onToggle, onDelete, name, peek, onPeek
       <div
         role="button"
         tabIndex={0}
+        data-swipe-cover
         aria-label={`Edit ${name}`}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {

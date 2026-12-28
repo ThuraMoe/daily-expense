@@ -13,6 +13,7 @@ import { formatMoney, formatTotals, sumByCurrency, type CurrencyTotals } from "@
 import { formatDay, formatMonth, todayKey } from "@/utils/period";
 import Tip from "@/components/Tip";
 import { GoldBorder, RowDeco, SnowCap } from "@/components/theme/Christmas";
+import { FirSprays } from "@/components/theme/Forest";
 
 interface IncomeGroup {
   yearMonth: string;
@@ -191,6 +192,7 @@ const Income = () => {
           ) : (
             groups.map((g, gi) => (
               <section key={g.yearMonth} className="xm-host rounded-[26px] bg-card px-4 py-2 md:px-6">
+                <FirSprays />
                 {gi === 0 && <SnowCap seed={23} />}
                 <div className="flex justify-between gap-3 pb-1.5 pt-2.5 text-[15px] font-bold">
                   <span>{formatMonth(g.yearMonth)}</span>

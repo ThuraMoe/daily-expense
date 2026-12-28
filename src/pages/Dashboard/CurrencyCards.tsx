@@ -4,6 +4,7 @@ import LimitRing from "@/components/LimitRing";
 import MaskedAmount from "@/components/MaskedAmount";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { GoldBorder, SnowCap } from "@/components/theme/Christmas";
+import { FirSprays } from "@/components/theme/Forest";
 import { currencyName, currencySymbol, formatMoney, type CurrencyTotals } from "@/utils/money";
 
 /**
@@ -282,6 +283,8 @@ const CurrencyCards = ({
               <div className={`absolute inset-0 rounded-[inherit] transition-opacity duration-500 ${BEHIND_BG[0]} ${slot === 1 ? "opacity-100" : "opacity-0"}`} />
               {/* Christmas: thin gold inner line and snow on the front card (nothing in other themes). */}
               {isFront && <GoldBorder inset={7} radius={isDesktop ? 23 : 21} />}
+              {/* Forest: fir branches in the front card's corners (nothing in other themes). */}
+              {isFront && <FirSprays key={c} plan={[["tr", 120, true], ["bl", 90], ["br", 70]]} seed={11} />}
 
               {/* Front content */}
               <div
