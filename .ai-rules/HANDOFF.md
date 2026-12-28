@@ -151,6 +151,7 @@ When starting a new session, the AI must read this file first to understand the 
 | 72 | 2026-12-28 | Forest light: Home's Top titles cards did not read as cards (inside glass they had only a faint line). They now get a light frosted fill, a white rim and a soft shadow (`data-inner-card`, light mode only). | Owner checks on phone |
 | 73 | 2026-12-28 | Forest PC Compare: the pinned month header of the By category table showed as a pale white band (a fill inside glass can't see the photo). It is now clear until it is pinned and rows scroll under it (`data-stuck`, set by `useStuckHeader` in Compare, Forest only), then frosted. | Owner checks on PC |
 | 74 | 2026-12-28 | PC Home: the Today / Safe daily pace tiles were always up to 590px wide, wider than the money card stack when it shows one or two currencies. The row now matches the stack (440px, 515px or 590px). All themes. | Owner checks on PC |
+| 75 | 2026-12-28 | Forest: bar tracks (empty part of the Compare, Category and limit bars) had only a faint line inside glass, so bars were hard to read in light mode. They now have a soft fill (`data-bar-track`), light and dark. | Owner checks on phone and PC |
 
 ---
 

@@ -113,7 +113,7 @@ const CategoryPage = () => {
                 </span>
                 <span>{pct}%</span>
               </span>
-              <span className="h-1.5 overflow-hidden rounded-full bg-panel">
+              <span data-bar-track className="h-1.5 overflow-hidden rounded-full bg-panel">
                 <span
                   className="block h-full rounded-full"
                   style={{ width: `${total > 0 ? Math.max(2, (t.total / total) * 100) : 0}%`, background: color }}

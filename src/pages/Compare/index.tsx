@@ -702,7 +702,7 @@ const Compare = () => {
                 <span className={`w-[44px] text-[13px] font-semibold ${i === months.length - 1 ? "text-month-newest" : "text-muted-foreground"} ${oneYear ? "" : "w-[68px]"}`}>
                   {label(months[i])}
                 </span>
-                <div className="h-2.5 rounded-full bg-panel">
+                <div data-bar-track className="h-2.5 rounded-full bg-panel">
                   <div className="h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length, olderColors) }} />
                 </div>
                 <span className="flex min-w-[96px] items-baseline justify-end gap-1.5 text-[15px] font-bold">
@@ -763,7 +763,7 @@ const Compare = () => {
                   {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} />}
                   <Money value={v} currency={cur} className="text-[15px] font-bold" />
                 </div>
-                <div className="h-2 rounded-full bg-panel">
+                <div data-bar-track className="h-2 rounded-full bg-panel">
                   <div className="ml-auto h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length, olderColors) }} />
                 </div>
               </div>

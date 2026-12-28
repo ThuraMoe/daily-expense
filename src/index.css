@@ -571,6 +571,15 @@ html.dark[data-theme="forest"] body::before {
   backdrop-filter: none;
   box-shadow: inset 0 0 0 1px var(--fo-line);
 }
+/* Bar tracks (the empty part of Compare, Category and limit bars) keep a soft fill, so the
+   coloured part stands out; a bare line was too faint on glass. */
+[data-theme="forest"] .bg-card [data-bar-track][data-bar-track] {
+  background: rgba(40, 60, 40, 0.14);
+  box-shadow: none;
+}
+.dark[data-theme="forest"] .bg-card [data-bar-track][data-bar-track] {
+  background: rgba(255, 255, 255, 0.12);
+}
 /* Light mode: cards inside a glass card (Home's Top titles) get a light frosted fill, a white
    rim and a soft shadow, so they read as cards (a bare line was too faint on the light photo). */
 html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
