@@ -231,7 +231,7 @@ const PhoneBottomBar = () => {
     pathname === "/history" && params.get("mode") === "day" ? params.get("date") ?? undefined : undefined;
 
   return (
-    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-bar px-[18px] pb-[max(6px,env(safe-area-inset-bottom))] pt-3 md:hidden">
+    <div data-bottom-bar className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col gap-3 px-[18px] pb-[max(10px,env(safe-area-inset-bottom))] pt-3 md:hidden [&>*]:pointer-events-auto">
       {showAdd && (
         <SwipeAddButton
           key={pathname}
@@ -241,6 +241,7 @@ const PhoneBottomBar = () => {
           onIncome={openAddIncome}
         />
       )}
+      {/* The menu floats on its own as a round-cornered bar, apart from the Add button. */}
       <nav aria-label="Main" className="grid grid-cols-4">
         {TAB_ITEMS.map((item) => {
           const active = item.match.some((m) => (m === "/" ? pathname === "/" : pathname.startsWith(m)));
@@ -274,8 +275,8 @@ const PhoneBottomBar = () => {
 const ShellLayout = () => {
   const { pathname } = useLocation();
   const phoneBottomSpace = PHONE_ADD_PAGES.includes(pathname)
-    ? "pb-[calc(152px+env(safe-area-inset-bottom))]"
-    : "pb-[calc(84px+env(safe-area-inset-bottom))]";
+    ? "pb-[calc(160px+env(safe-area-inset-bottom))]"
+    : "pb-[calc(88px+env(safe-area-inset-bottom))]";
 
   return (
     <div className="min-h-dvh bg-glow-phone text-foreground md:flex md:h-dvh md:gap-6 md:bg-page md:bg-none md:p-6">

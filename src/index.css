@@ -748,7 +748,7 @@ html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
   left: -8px;
   right: -8px;
   top: -2px;
-  bottom: calc(4px - max(6px, env(safe-area-inset-bottom)));
+  bottom: -2px;
   border-radius: 30px;
   background: var(--fo-bar);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
@@ -1017,6 +1017,21 @@ html:not(.dark)[data-theme="newyear"] main section[data-ny-host].bg-card {
   .add-shake {
     animation: none;
   }
+}
+/* Phone menu bar: its own round-cornered bar, apart from the Add button; the strip around
+   them is clear, so the page shows through (Forest draws its own frosted pill above). */
+[data-bottom-bar] > nav {
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--bar) 94%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+[data-theme="forest"] [data-bottom-bar] > nav {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 /* The stacked phone Add button has no drop shadow in any theme (owner: a shadow looks messy). */
 [data-bottom-bar] [data-add-mode][data-add-mode][data-add-mode] {
