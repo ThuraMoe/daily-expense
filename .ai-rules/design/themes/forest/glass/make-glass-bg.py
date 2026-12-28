@@ -41,3 +41,14 @@ for i in range(46):
 glow=glow.filter(ImageFilter.GaussianBlur(9)); core=core.filter(ImageFilter.GaussianBlur(.9))
 dark2=ImageChops.add(ImageChops.add(dark2,glow),core)
 fade(dark2,(10,19,15)).save(O+'bg-dark.png')
+
+# App light pictures (2026-12-28): the owner sent a bigger light photo (originals/forest-light-original-large.jpeg,
+# 2688x1512), because the 1344x756 one looked blurry on phones. The app uses it at full size, never enlarged:
+#   src/theme/forest/bg-light.webp       the same slice as above (x from 29.76% of the width), 699x1512, bottom faded (q86)
+#   src/theme/forest/bg-light-wide.webp  the whole photo at 1920x1080, for screens 768px and wider (q84)
+big = Image.open(I + 'forest-light-original-large.jpeg').convert('RGB'); BW, BH = big.size
+SW = round(BH * W / H); sx = round(0.2976 * BW)
+arr = np.asarray(big.crop((sx, 0, sx + SW, BH))).astype(float); yy = np.linspace(0, 1, BH)[:, None, None]
+t = np.clip((yy - .86) / (.98 - .86), 0, 1); t = t * t * (3 - 2 * t)
+Image.fromarray((arr * (1 - t) + np.array((246, 242, 231)) * t).astype('uint8')).save(O + 'bg-light.webp', 'WEBP', quality=86, method=6)
+big.resize((1920, round(1920 * BH / BW)), Image.LANCZOS).save(O + 'bg-light-wide.webp', 'WEBP', quality=84, method=6)
