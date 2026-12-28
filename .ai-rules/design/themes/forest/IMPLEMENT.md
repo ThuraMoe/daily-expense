@@ -52,6 +52,8 @@ Christmas is already built (TASK-034). Build Forest the same way:
 | page background colour (under the photo) | `#f6f2e7` | `#0a130d` |
 | muted text on glass | `#46534a` | `#b9c7bd` |
 
+The Daily spending chart line stays purple (the app's own colour). The owner chose this on 2026-12-28.
+
 Chart colours (both modes): `--donut-1:#d48fb3` (soft pink), `--donut-2:#8eb69b` (sage),
 `--donut-3:#ecc36b` (honey), `--donut-4:#eb7f78` (coral). Spending ring: `--ring-over:#ee8a7f`, `--ring-near:#ecc36b`.
 
