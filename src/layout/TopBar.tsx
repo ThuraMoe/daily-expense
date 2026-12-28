@@ -136,6 +136,7 @@ const TopBar = ({
             <button
               type="button"
               onClick={() => openAddExpense(addDate)}
+              data-glossy
               className="h-[56px] rounded-[20px] bg-blue px-7 text-[17px] font-bold text-white transition-opacity hover:opacity-90"
             >
               Add expense

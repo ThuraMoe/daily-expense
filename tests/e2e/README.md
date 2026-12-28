@@ -140,7 +140,7 @@ run all of them.
 | `rowtint.cjs` | History: the row being swiped is tinted |
 | `swipe.cjs` | Swipe months and ranges on Home and History |
 | `tab.cjs` | Add expense: Tab order and currency switch place |
-| `theme.cjs` | Themes & Color: seasonal dates and overlaps, picking Christmas, saving (browser and Firebase), reload without a flash, Seasonal and Animations switches, reduced motion, "Coming soon" themes and colors, Color · Blue unchanged |
+| `theme.cjs` | Themes & Color: seasonal dates and overlaps, picking Christmas, saving (browser and Firebase), reload without a flash, Seasonal and Animations switches, reduced motion, "Coming soon" themes and colors, Color · Blue unchanged; Forest: picking it, no flash on reload, photo, glass cards, moss money card, glossy Add expense, clear strip behind the menu bar, fir branches never over text or buttons, History swipe actions hidden until a swipe |
 | `tip.cjs` | Hover tips (PC) |
 | `titles.cjs` | Home "Top titles" row, the category page (By title / All, months, currency) and the title page; set `BASE` to use another test server port |
 | `toast.cjs` | "Don't count" with the Undo message |

@@ -89,7 +89,7 @@ The phone status-bar color follows the theme.
 | Theme | Mockup | Owner OK | Built |
 |---|---|---|---|
 | Color (Blue / Violet / Plum) | `themes/color-blue-violet-plum.png` | Yes (colors) | Blue: yes (TASK-034, unchanged look). Violet, Plum: no ("Coming soon") |
-| Forest | Home light + dark in `themes/forest/` | Home: yes (light and dark) | No ("Coming soon" card) |
+| Forest | "Glass" style, every page light + dark in `themes/forest/glass/` (guide `themes/forest/IMPLEMENT.md`) | Yes (2026-12-28) | Yes (2026-12-28, branch `new-ui`): every page, light and dark; owner check on phone and PC still open |
 | Christmas | Home light + dark in `themes/christmas/` | Home: yes ("perfect", light and dark) | Yes (TASK-034, branch `theme-build`): every page, light and dark |
 | New Year | not yet (earlier tries rejected) | — | No ("Coming soon" card; its dates already count in the overlap rule) |
 | Valentine | not yet | — | No ("Coming soon" card) |
@@ -97,35 +97,129 @@ The phone status-bar color follows the theme.
 
 ### Forest mockup notes (to carry into the build)
 
-- Scene: mint sky `#cdeedb → #e6f6ec → #f1f7f3`, soft sun, two hill layers
-  (`#a9dcbf`, `#7cc59c`), evergreen and deciduous trees at the right, a leaf in the wind,
-  a butterfly, two birds; fades into the page `#f1f7f3`.
-- Title color `#0f3d28`. Main green `#138a52` (links `#11804b`), tint `#e2f5ea`.
-- Money card `#3fb57a → #16834f → #0c5a37`; cards behind `#0d5c38`, `#083d26`.
-- Still to fix in the build: Add expense shadow is blue; category icon tints are purple;
-  the green chart color clashes with the theme green (swap it in Forest); hard-coded
-  blues (e.g. "Left" amount) must use theme colors.
+> **Open choice: Forest background (owner, 2026-12-27).** A second background is saved as a
+> **temporary candidate**: the owner's "big tree" photo (looks like a rain tree), light = shady deep
+> green with soft sunbeams from the top right, dark = the same photo at night; both looks approved.
+> Files in `forest/tree-photo/`: `tree-source.png` (the photo as the owner sent it, saved at the
+> owner's request), `tree-bg-light.png` and `tree-bg-dark.png` (the approved backgrounds, rebuilt by
+> `make-tree-bg.py`), `home-tree.png` and `home-tree-dark.png` (Home on them, as shown 2026-12-27). On the photo, the page title, its note and the month
+> pill get a frosted strip in light mode. **Before Forest is final, show the owner every Forest page
+> twice, on the painted fir forest and on the tree photo, side by side, light and dark; the owner
+> chooses again.** Until then the pages below stay on the painted fir forest.
 
-- **Added after owner request:** By category card gets a meadow along its bottom (grass, tulips,
-  blossoms, hibiscus, clover, mushroom, herb, ladybug, three trees, a butterfly) and birds, a
-  fluttering leaf and a butterfly in its top-right corner. The empty bottom-right of the "Today"
-  and "Avg / day" tiles gets a small flower and sprout. "Days left" stays plain (it has text).
-  Builder: `forest/forest-deco.js`.
-- **Dark (Forest at night):** night sky `#0a1f24 → #0f2a22 → #0c1411`, stars, crescent moon with
-  a soft glow, dark hills `#163a2a` / `#1d4a33`, trees dimmed, fireflies `#fff3a8` at the right.
-  Title `#e6f4ec`. Tokens: main `#27a866`, links `#6fd6a0`, tint `#173a2a`, page `#0c1411`,
-  cards `#17211c`, border `#26332c`; money card `#2f9e68 → #147447 → #0a4a2e`, behind `#0b4d30`,
-  `#06311e`. Meadow and flowers dimmed. The "Left" amount on the white box must stay dark green
-  (`#0f6b40`), not the light link green. At night there are **no butterflies or birds**; **fireflies** instead (owner decision).
-- **Fireflies (dark Forest, CSS animation)**, preview `forest/home-dark-fireflies.html` (open in a
-  browser, scroll inside the phone). Each firefly: a 2–3px pale core `#f6ffc4` with a yellow-green
-  glow (box-shadow `rgba(232,255,140,.95)`, `rgba(200,245,80,.45)`, `rgba(170,230,60,.16)`).
-  Blink like real ones: dark most of the time, a ~1s glow with a small flicker, then fade
-  (`blink` keyframes 0–58% off, peak ~66–76%, off by 90%), each on its own 3–6.5s cycle and delay.
-  Slow drift of ±14px over 9–16s, ease-in-out, alternate, each with its own path. Places: 7 right
-  of the title among the hills, 1 by the left tree, 3 in the By category card's top-right corner,
-  7 over its meadow. Never over text or amounts. `prefers-reduced-motion` or the Animations
-  setting off: no movement, a faint steady glow.
+> **Third candidate: deep forest from the owner's photos (2026-12-27/28), saved as temporary.** Files in
+> `forest/deep-photo/`. Background: the owner's waterfall-jungle photo as the base, the canopy of their
+> temple-ruins forest photo across the top, graded with the golden low sun of their park photo (sunbeams
+> from the top right); dark = the same scene by night (`deep-bg-light.png`, `deep-bg-dark.png`, rebuilt by
+> `make-deep-bg.py` from the uploads). Cards: no moss strips; instead a small, whole clover cut-out in an
+> empty bottom corner of a card (`plant-clover*.png`, placed by `plants.js`): sharp edges, no blur or shade,
+> set a little in from the card edge so nothing is cut; never over text, numbers, charts, boxes or rows.
+> The money card and Today's list have no free corner, so no plant there (open question). Home on it:
+> `home-overview.png`, close-up `home-plants-closeup.png`. **The clover cut-outs come from a reference photo
+> the owner sent that may be a stock photo; its rights are not confirmed. Do not ship them in the app until
+> the owner confirms, else cut plants from the owner's own photos.** This candidate joins the final
+> side-by-side choice above.
+
+> **Chosen style: Forest "glass" (owner, 2026-12-28). This is the Forest theme for light and dark from now on;
+> the earlier candidates above are kept only for reference.** Files in `forest/glass/`.
+> - **Light background:** the owner's misty fir valley at sunrise (sun and hills at the top, fog and firs
+>   below), cut to a phone screen; only the very bottom fades into the bar colour (`glass-bg-light.png`).
+> - **Dark background:** the owner's moonlit forest stream, lifted so the whole moon sits right of the page
+>   title, above the money card; about 45 still fireflies painted in (no animation), smaller and dimmer far
+>   away, bigger near the stream (`glass-bg-dark.png`). Both are rebuilt by `make-glass-bg.py`.
+> - **Cards:** frosted glass (see-through, blurred, a thin bright rim). Light: white-cream glass, dark words.
+>   Dark: dark green glass, light words.
+> - **Money card:** moss green (chosen 2026-12-28, replaces the temporary sunlight gold, which did not
+>   match the photos): light `linear-gradient(135deg,#6b8f5c,#4f7445 55%,#3a5a34)`, cards behind `#3f6038`,
+>   `#2f4a2a`; dark `linear-gradient(135deg,#4d6e45,#3b5a36 55%,#2b4428)`, cards behind `#2b4428`, `#1f331d`.
+>   White text, thin rim and a soft shine on top. Home mockup: newbg `mk-glass.cjs` with this V.
+> - **Fir branches:** full-colour fir sprays with brown stems and small pine cones in card corners, running
+>   off the card edge; each one shrinks until it clears every word, number, chart and box, else it is left
+>   out (`fir-branches.js`). Dimmed in dark mode.
+> - **Add expense:** glossy green button with a light shine, floating on its own above the menu bar.
+> - **Menu bar:** a floating frosted bar, round at all corners, set in from the sides and the bottom.
+> - **Chart colours:** softer pink, sage, honey and coral.
+> - Backgrounds are final, and the owner confirmed the photo rights for both light and dark (2026-12-28).
+> - Home: `home-overview.png`, `home-dark-overview.png` (+ single screens). Mockups: `mockup.cjs`,
+>   `mockup-dark.cjs`.
+> - History, Compare, Me, Category (approved 2026-12-28): `<page>-overview.png` (light screens, then dark)
+>   and the single screens; made by `page.cjs <route> <light|dark> <name> <outdir>`. Other details: selected
+>   pills and segments in theme green; section titles and notes that sit on the photo get a small frosted
+>   chip; History's swipe rows are clear so the list is one even glass card (the swipe actions stay hidden
+>   until a swipe); very tall cards get a little more tint because the browser drops the blur on them.
+> - Login (approved 2026-12-28): `login-overview.png`. No boxes behind the title and the small text; a
+>   soft fog band in the photo behind them instead (light cream .8, dark `#0a130f` .72, fading at top and
+>   bottom). The moss card in front, the two sample cards behind it frosted glass. "Continue with Google"
+>   is the glossy green button.
+> - Popups and detail pages (approved 2026-12-28): `popups-overview-1.png`, `popups-overview-2.png`,
+>   `detail-pages-overview.png` (+ single `pop-*` and `pg-*` screens). Add expense, Currencies, Spending
+>   limits, Keyboard shortcuts, Add month, month picker, Income, Themes & Color. `page.cjs` takes a 5th
+>   argument, the texts to tap first (split by `>`), to open a popup. Rules: the popup sheet is glass too
+>   (never plain white) and sits above the menu bar; boxes inside glass have no fill, only a thin line;
+>   big filled buttons are glossy green like Add expense; selected chips and segments get a small gloss;
+>   other chips, round icon buttons and outline buttons are frosted; Income's summary card is deep forest
+>   green with white text; scroll fades in the old card colour are dropped. Not covered yet: the edit
+>   expense popup, Add to home screen, Compare's Filter.
+> - **Both background photos came from the owner, who confirmed on 2026-12-28 that they may be used (final for light and dark).**
+> - **Dark on phones (owner, 2026-12-28):** the money card must never cover the moon. The photo follows the screen width only and moves up so the moon's centre stays about 108px from the top, between the top buttons and the money card; above 430px wide the photo stops growing (the night colour fills the sides).
+> - **Light photo, bigger version (owner, 2026-12-28):** the 1344×756 light photo looked blurry on phones, so the app now uses the owner's 2688×1512 version (`glass/originals/forest-light-original-large.jpeg`), never enlarged: phone slice 699×1512, PC 1920×1080 (see the end of `make-glass-bg.py`).
+
+Home was redone on 2026-12-26 after the owner rejected the first, cartoon-style version
+(mint sky, hills, meadow with flowers). The owner wants a calm, natural, painted deep forest:
+misty deep-green firs, **not cartoon-like, not teal**. Files in `themes/forest/`:
+`gen-forest.cjs` (background PNGs), `gen-deco.cjs` (bird/owl PNGs), `forest-moss.js` (corner moss),
+`mockup.cjs` / `mockup-dark.cjs` (Home screenshots), `home*.png`.
+
+- **Background:** a painted photo-like misty fir forest covers the whole page behind the cards
+  (`forest-bg-light.png`: foggy daylight; `forest-bg-dark.png`: a night corridor of firs).
+  No animation (owner decision).
+- **Light tokens:** main `#1f5a3c`, links `#1d5638`, tint `#e3ece6`, title `#13281b`;
+  money card `#2f6c4a → #1b4732 → #0e2a1d`.
+- **Dark tokens:** main `#2e7a52`, links `#8cc9a3`, tint `#17281e`, title `#e6efe8`,
+  cards `rgba(12,22,16,.95)`, border `#213328`; money card `#2c6a48 → #18412d → #0c2519`,
+  behind `#10301f`, `#091d13`. The "Left" amount on the white box stays dark green (`#1b4732`).
+- **Top of the page (light):** a far flock of small birds and two muted brown butterflies in the
+  empty space right of the title (`forest-deco-top.png`).
+- **Moon (dark):** a small cream 🌙 crescent just past the money card's top-right corner (not
+  touching it), with a soft glow, faint rays falling down-left and a gentle sheen on the card's
+  top-right. Never over text.
+- **By category card, top right:** a dead branch with two songbirds and butterflies (light) or two
+  owls with glowing amber eyes and dim fireflies (dark) (`forest-deco-card*.png`).
+- **Corner moss:** low cushion moss (like the owner's moss photos: many small star-shaped tufts,
+  deep green, a few dew drops) in **one bottom corner per card**, the corner with more empty space
+  (random when both are free). Tallest at the corner, fading out toward the middle; its height
+  follows the free space, so it never covers text, numbers or icons. Not a full line along the
+  bottom. Light: a small ladybug on the moss or an orange-brown butterfly just above it.
+  Dark: a firefly or two. The money card stack gets no moss.
+- **Tried and rejected inside the cards** (do not bring back): grass tufts, coconut palms, neat
+  flower vines, painted clematis/jessamine/hydrangea vines, wild vines, orchids (corner and
+  hanging), a pine branch with cones, ferns with mushrooms, tall meadow grass along the whole bottom.
+- **Other pages** (script `forest/page.cjs <route> <light|dark> <name>`): same background, colors and
+  corner moss. Selected pills (Month, All) in theme green (`#1f5a3c` light, `#2e7a52` dark) instead of
+  black or white. Small hint text that sits straight on the forest (e.g. "Swipe a row left…") is pale
+  with a soft shadow so it stays readable. Dark cards are fully solid (`#0c1610`), or the swipe
+  actions show through History rows. The far flock only goes where the space right of the title is
+  empty (not on History: the buttons are there). The last list card gets a little extra room at the
+  bottom for the moss (like the Christmas garland). **Dark: many fireflies** among the trees behind
+  the cards (owner asked for more), up to four over the moss on wide cards.
+- **History:** approved 2026-12-26 (light and dark).
+- **Compare:** approved 2026-12-26 (light and dark). The category cards get **no moss** (owner: not on
+  each category card); instead a small forest bug in an empty spot (`forest/forest-bugs.js`): ladybug,
+  green beetle, butterfly, moth, dragonfly, caterpillar, snail, ant; at night fireflies and a pale moth.
+  Each card's bug goes to a **different random place** (a 3 × 3 grid of zones, not reusing the zones of
+  the cards just before), never over text, numbers or bars; about 7 cards in 10 get one. The summary
+  card keeps its corner moss. "By category" and its note get the frosted strip in light mode.
+- **Me:** approved 2026-12-26 (light and dark). **No moss** on any card (owner: "Some birds and insect. Not
+  grass."). Small songbirds perch on the top edge of every other card (one or two; at night an owl with
+  glowing eyes), only where nothing is above it (`forestBirds` in `forest/forest-bugs.js`), plus one
+  small bug inside the cards as on Compare. The Themes & Color row reads "Forest" with green dots.
+  Mockup: `node page.cjs /settings <light|dark> me critters`.
+- **Category:** approved 2026-12-26 (light and dark), shown with Dining Out in November (the test data has
+  only one title per category in December). Birds and bugs as on Me, no moss; a bird only where the gap
+  above a card is big enough. Category icon tiles and bars keep the category's own color for now.
+  Mockup: `node page.cjs '/spending/Dining%20Out?from=2026-11&to=2026-11&cur=USD' <light|dark> category critters`.
+- **Still to fix in the build:** Add expense shadow is blue; the Groceries icon tile is purple;
+  the green chart color must not clash with the theme green; hard-coded blues must use theme colors.
 
 ### Christmas mockup notes
 
@@ -406,7 +500,7 @@ Scripts: `mockup.cjs` (light) and `mockup-dark.cjs` (dark) in the same folder.
 
 | Theme | Saved pages |
 |---|---|
-| Forest | home (light, dark, dark fireflies preview) |
+| Forest | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark) |
 | Christmas | home (light, dark), history (light, dark), compare (light, dark), me (light, dark), category (light, dark), add expense (light, dark), add income (light, dark), income page (light, dark), themes & color (light, dark), login (light, dark), title page (light, dark), spending limits box (light, dark), currencies box (light, dark) |
 
 ## Build order (after the owner approves the mockups)

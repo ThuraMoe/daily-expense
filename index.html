@@ -35,13 +35,14 @@
           var span = JSON.parse(localStorage.getItem("appearance-active") || "null");
           var d = new Date();
           var today = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-          var theme = span && span.from <= today && today <= span.to ? span.theme : saved.theme === "christmas" ? "christmas" : "color";
+          var theme = span && span.from <= today && today <= span.to ? span.theme : saved.theme === "christmas" || saved.theme === "forest" ? saved.theme : "color";
           html.setAttribute("data-theme", theme);
           html.setAttribute("data-color", saved.color === "violet" || saved.color === "plum" ? saved.color : "blue");
-          if (theme === "christmas") {
+          var bars = { christmas: ["#f6efe2", "#24100f"], forest: ["#f6f2e7", "#0a130d"] }[theme];
+          if (bars) {
             var metas = document.querySelectorAll('meta[name="theme-color"]');
             for (var i = 0; i < metas.length; i++)
-              metas[i].content = (metas[i].getAttribute("media") || "").indexOf("dark") >= 0 ? "#24100f" : "#f6efe2";
+              metas[i].content = (metas[i].getAttribute("media") || "").indexOf("dark") >= 0 ? bars[1] : bars[0];
           }
         } catch (e) {
           html.setAttribute("data-theme", "color");

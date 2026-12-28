@@ -10,6 +10,7 @@ import { currencyCode, formatMoney } from "@/utils/money";
 import { formatDay } from "@/utils/period";
 import { groupTitles, spendingPath } from "@/utils/titles";
 import { Garland, GoldBorder, RowDeco, SnowCap } from "@/components/theme/Christmas";
+import { FirSprays } from "@/components/theme/Forest";
 import {
   BackButton,
   CurrencyTabs,
@@ -112,7 +113,7 @@ const CategoryPage = () => {
                 </span>
                 <span>{pct}%</span>
               </span>
-              <span className="h-1.5 overflow-hidden rounded-full bg-panel">
+              <span data-bar-track className="h-1.5 overflow-hidden rounded-full bg-panel">
                 <span
                   className="block h-full rounded-full"
                   style={{ width: `${total > 0 ? Math.max(2, (t.total / total) * 100) : 0}%`, background: color }}
@@ -123,11 +124,13 @@ const CategoryPage = () => {
         );
       })}
       {garland}
+      <FirSprays as="li" />
     </ul>
   );
 
   const all = (
     <section className="xm-host rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-4">
+      <FirSprays />
       <SnowCap seed={23} />
       {groups.map((g) => (
         <div key={g.date}>
@@ -188,6 +191,7 @@ const CategoryPage = () => {
         ) : (
           <>
             <section data-xm-money className="xm-host flex flex-col gap-1 rounded-[26px] bg-card px-5 py-4 md:rounded-[32px] md:px-7 md:py-5">
+              <FirSprays />
               <GoldBorder inset={6} radius={20} />
               <SnowCap seed={11} />
               <div className="flex items-center justify-between gap-3">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import {
   get,
@@ -35,6 +35,7 @@ import {
 import Tip from "@/components/Tip";
 import { CategoryFilterButton, CategoryFilterPanel } from "@/pages/Compare/CategoryFilter";
 import { Garland, RowDeco, SnowCap } from "@/components/theme/Christmas";
+import { FirSprays } from "@/components/theme/Forest";
 import { useAppearance } from "@/context/AppearanceContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -43,6 +44,37 @@ const MAX_MONTHS = 12;
 
 /** Above this many months, web shows category cards instead of the table (columns get too narrow). */
 const TABLE_MAX_MONTHS = 6;
+
+/**
+ * Room the web table needs, in px of card width: the card's side padding, the category
+ * column, each month column (amount with the change arrow above it) and the Total column.
+ */
+const TABLE_PADDING = 60;
+const TABLE_CATEGORY_COL = 150;
+const TABLE_MONTH_COL = 120;
+const TABLE_TOTAL_COL = 110;
+
+/**
+ * useWidth
+ *
+ * The width of one element, kept up to date while the window or the layout changes.
+ *
+ * @returns {[(el: HTMLElement | null) => void, number]} A ref to put on the element, and its
+ *   width in px (0 until it has been drawn).
+ */
+function useWidth(): [(el: HTMLElement | null) => void, number] {
+  const [width, setWidth] = useState(0);
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) return;
+    setWidth(el.getBoundingClientRect().width);
+    observer.current = new ResizeObserver(() => setWidth(el.getBoundingClientRect().width));
+    observer.current.observe(el);
+  }, []);
+  return [ref, width];
+}
 
 /** Colors for earlier months, newest first; the latest month is always the theme's main color. */
 const MONTH_COLORS = [
@@ -58,6 +90,60 @@ const MONTH_COLORS_CHRISTMAS = {
   light: ["#c9a227", "#2f6b3f", "#5f7f9e", "#d26a7e", "#b8692a", "#7d3f8f", "#7f8f2f", "#7a5440", "#2f7f78", "#a8385a", "#8b9099"],
   dark: ["#d9b54a", "#4f9a62", "#8aa6c4", "#e48a9b", "#d08548", "#a66bb8", "#a3b24f", "#a07a62", "#4fa69e", "#cf5f80", "#a9aeb7"],
 };
+/**
+ * Forest month colors for earlier months, newest first (the latest month is forest green,
+ * `--month-newest`): honey, soft pink, coral, stream blue, sage (kept far from the green),
+ * berry, lavender, bark, teal, pale banana, grey. Chosen by the owner, see the Forest guide.
+ */
+const MONTH_COLORS_FOREST = {
+  light: ["#d4a72c", "#c96f9e", "#e0665e", "#3f7fa6", "#7fa58b", "#9c3b3b", "#8a78c2", "#8a6243", "#2f8f89", "#bfae3e", "#7d847f"],
+  dark: ["#e3bb55", "#e09ac0", "#f08a82", "#79b0d4", "#a8c9b2", "#c96a6a", "#b2a4e0", "#b48a68", "#63bdb6", "#ddd07a", "#a3aaa5"],
+};
+
+/**
+ * useStuckHeader
+ *
+ * Marks the PC category table with `data-stuck` while its month header is pinned to the top
+ * of the scrolling page, so the Forest theme can keep the header clear (part of the glass)
+ * until rows scroll under it. The header sits 32px above the grid's top when not pinned
+ * (see the -32px margin below); once it moves down from there, it is pinned.
+ *
+ * @param {React.RefObject<HTMLElement | null>} sectionRef - The table card.
+ * @param {React.RefObject<HTMLElement | null>} gridRef - The table grid (its first child is a header cell).
+ * @param {boolean} on - Only while the Forest theme is shown and the table is drawn.
+ */
+function useStuckHeader(
+  sectionRef: React.RefObject<HTMLElement | null>,
+  gridRef: React.RefObject<HTMLElement | null>,
+  on: boolean
+) {
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!on || !section) return;
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const grid = gridRef.current;
+        const head = grid?.firstElementChild;
+        if (!grid || !head) return;
+        const stuck = head.getBoundingClientRect().top - (grid.getBoundingClientRect().top - 32) > 1;
+        if (stuck) section.dataset.stuck = "";
+        else delete section.dataset.stuck;
+      });
+    };
+    check();
+    // Scroll events don't bubble, so listen in the capture phase for any scrolling box.
+    document.addEventListener("scroll", check, { capture: true, passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", check, { capture: true });
+      window.removeEventListener("resize", check);
+      delete section.dataset.stuck;
+    };
+  }, [sectionRef, gridRef, on]);
+}
 
 interface ExpenseRecord {
   amount: number | string;
@@ -290,9 +376,14 @@ const CurrencySwitch = ({
  * @returns {JSX.Element} The compare page.
  */
 const Compare = () => {
-  const christmas = useAppearance().active === "christmas";
+  const { active } = useAppearance();
   const { theme: mode } = useTheme();
-  const olderColors = christmas ? MONTH_COLORS_CHRISTMAS[mode] : MONTH_COLORS;
+  const tableRef = useRef<HTMLElement>(null);
+  const tableGridRef = useRef<HTMLDivElement>(null);
+  // Width of the page column (read from the totals card), to pick the table or the cards.
+  const [areaRef, areaWidth] = useWidth();
+  const olderColors =
+    active === "christmas" ? MONTH_COLORS_CHRISTMAS[mode] : active === "forest" ? MONTH_COLORS_FOREST[mode] : MONTH_COLORS;
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
 
   const [months, setMonths] = useState<string[]>(buildDefaultMonths);
@@ -413,8 +504,14 @@ const Compare = () => {
     if (staleChoice) setChosenCats(activeCats);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [staleChoice]);
-  // Phone (and web with more than six months): one card per category, one labelled bar per month.
-  const useTable = months.length <= TABLE_MAX_MONTHS;
+  // Phone, and web when the table would not fit (more than six months, or a narrow window):
+  // one card per category, one labelled bar per month.
+  const tableNeeds =
+    TABLE_PADDING + TABLE_CATEGORY_COL + months.length * TABLE_MONTH_COL + (months.length > 1 ? TABLE_TOTAL_COL : 0);
+  const useTable = months.length <= TABLE_MAX_MONTHS && (areaWidth === 0 || areaWidth >= tableNeeds);
+  // Cards on web: as many per row as fit well.
+  const cardCols = areaWidth >= 1100 ? "md:grid-cols-3" : areaWidth >= 760 ? "md:grid-cols-2" : "md:grid-cols-1";
+  useStuckHeader(tableRef, tableGridRef, active === "forest" && useTable && !loading && catRows.length > 0);
   const maxValue = Math.max(0, ...shownRows.flatMap((r) => r.values));
   const barWidth = (v: number) => `${maxValue ? Math.round((v / maxValue) * 100) : 0}%`;
 
@@ -463,7 +560,8 @@ const Compare = () => {
   );
 
   const summary = (
-    <section className="xm-host rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
+    <section ref={areaRef} className="xm-host rounded-[28px] bg-card px-4 py-4 md:rounded-[32px] md:px-[30px] md:py-[22px]">
+      <FirSprays />
       <SnowCap seed={11} />
       <h2 className="sr-only">Totals per month, total of all months, and monthly average</h2>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center">
@@ -574,7 +672,7 @@ const Compare = () => {
     const panelId = `compare-cat-filter-${where}`;
     return (
       <div
-        className={`flex flex-col gap-0.5 ${filterOpen ? "mb-3" : "mb-1"}`}
+        className={`@container flex flex-col gap-0.5 ${filterOpen ? "mb-3" : "mb-1"}`}
         onKeyDown={(e) => {
           if (e.key === "Escape" && filterOpen) {
             e.stopPropagation();
@@ -583,8 +681,9 @@ const Compare = () => {
         }}
       >
         <div className="flex items-center gap-3">
-          <h2 className="min-w-0 flex-1 text-[21px] font-bold md:text-2xl">By category</h2>
-          <span className="hidden text-sm text-muted-foreground md:inline">Arrow shows change from the month before</span>
+          <h2 data-photo-chip className="min-w-0 flex-1 whitespace-nowrap text-[21px] font-bold md:text-2xl">By category</h2>
+          {/* The hint sits beside the title only when there is room; otherwise on its own line below. */}
+          <span data-photo-chip className="hidden text-sm text-muted-foreground @[36rem]:inline">Arrow shows change from the month before</span>
           <CategoryFilterButton
             open={filterOpen}
             count={activeCats.length}
@@ -596,7 +695,7 @@ const Compare = () => {
             onToggle={() => setFilterOpen((o) => !o)}
           />
         </div>
-        <span className="text-sm text-muted-foreground md:hidden">Arrow shows change from the month before</span>
+        <span data-photo-chip className="text-sm text-muted-foreground @[36rem]:hidden">Arrow shows change from the month before</span>
         {activeCats.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Showing {activeCats.length} of {catRows.length} categories ·{" "}
@@ -619,10 +718,11 @@ const Compare = () => {
   };
 
   const categoryCardsPhone = (
-    <section className={`flex flex-col gap-3 ${useTable ? "md:hidden" : "md:grid md:grid-cols-2 md:gap-4 xl:grid-cols-3"}`}>
+    <section className={`flex flex-col gap-3 ${useTable ? "md:hidden" : `md:grid md:gap-4 ${cardCols}`}`}>
       <div className="px-1 md:col-span-full">{categoryTitle("cards")}</div>
       {shownRows.map((row, r) => (
         <article key={row.cat} className="xm-host rounded-[24px] bg-card px-4 py-3.5 md:rounded-[28px] md:px-5 md:py-4">
+          <FirSprays />
           {r === 0 && <SnowCap seed={23} />}
           <div className="xm-host mb-2 flex items-center gap-2.5">
             <RowDeco seed={`cmp-${row.cat}`} />
@@ -641,7 +741,7 @@ const Compare = () => {
                 <span className={`w-[44px] text-[13px] font-semibold ${i === months.length - 1 ? "text-month-newest" : "text-muted-foreground"} ${oneYear ? "" : "w-[68px]"}`}>
                   {label(months[i])}
                 </span>
-                <div className="h-2.5 rounded-full bg-panel">
+                <div data-bar-track className="h-2.5 rounded-full bg-panel">
                   <div className="h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length, olderColors) }} />
                 </div>
                 <span className="flex min-w-[96px] items-baseline justify-end gap-1.5 text-[15px] font-bold">
@@ -663,11 +763,13 @@ const Compare = () => {
   // sticks at -32px and has 32px of card-colored padding on top that fills that gap
   // (the matching -32px margin keeps it in the same place when not stuck).
   const categoryTableWeb = (
-    <section className="xm-host hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
+    <section ref={tableRef} className="xm-host hidden rounded-[32px] bg-card px-[30px] pb-3 pt-[22px] md:block">
+      <FirSprays />
       <SnowCap seed={23} />
       {/* Drawn above the header's top padding, which reaches up behind the title. */}
       <div className="relative z-20">{categoryTitle("table")}</div>
       <div
+        ref={tableGridRef}
         className="grid items-center"
         style={{
           gridTemplateColumns: `minmax(150px, 220px) repeat(${months.length}, minmax(0, 1fr))${months.length > 1 ? " minmax(96px, auto)" : ""}`,
@@ -677,7 +779,7 @@ const Compare = () => {
         {months.map((m, i) => (
           <span
             key={m}
-            className={`sticky -top-8 z-10 -mt-8 flex h-[80px] items-center justify-end gap-2 border-b border-border bg-card pl-4 pt-8 text-[15px] font-bold ${i === months.length - 1 ? "text-month-newest" : ""}`}
+            className={`sticky -top-8 z-10 -mt-8 flex h-[80px] items-center justify-end gap-2 whitespace-nowrap border-b border-border bg-card pl-4 pt-8 text-[15px] font-bold ${i === months.length - 1 ? "text-month-newest" : ""}`}
           >
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: monthColor(i, months.length, olderColors) }} />
             {formatMonth(m, "short")}
@@ -695,12 +797,13 @@ const Compare = () => {
               <span className="truncate">{row.cat}</span>
             </span>
             {row.values.map((v, i) => (
-              <div key={months[i]} className={`flex h-[64px] flex-col justify-center gap-1.5 pl-4 lg:pl-6 ${r > 0 ? "border-t border-border" : ""}`}>
-                <div className="flex items-baseline justify-end gap-2">
-                  {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} />}
+              <div key={months[i]} className={`@container flex h-[64px] flex-col justify-center gap-1.5 pl-4 lg:pl-6 ${r > 0 ? "border-t border-border" : ""}`}>
+                {/* The change arrow sits beside the amount when the column is wide enough, above it otherwise. */}
+                <div className="flex flex-col items-end @[11.5rem]:flex-row @[11.5rem]:items-baseline @[11.5rem]:justify-end @[11.5rem]:gap-2">
+                  {i > 0 && row.values[i - 1] >= 0.005 && <Delta diff={v - row.values[i - 1]} currency={cur} className="leading-tight" />}
                   <Money value={v} currency={cur} className="text-[15px] font-bold" />
                 </div>
-                <div className="h-2 rounded-full bg-panel">
+                <div data-bar-track className="h-2 rounded-full bg-panel">
                   <div className="ml-auto h-full rounded-full" style={{ width: barWidth(v), background: monthColor(i, months.length, olderColors) }} />
                 </div>
               </div>

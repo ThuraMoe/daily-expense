@@ -1,4 +1,4 @@
-import { useChristmas } from "@/context/AppearanceContext";
+import { useAppearance } from "@/context/AppearanceContext";
 
 /**
  * ringTone
@@ -20,6 +20,8 @@ export function ringTone(spent: number, limit: number): "ok" | "near" | "over" {
 const ARC = { ok: "#ffffff", near: "#ffc04d", over: "#ff7a9c" };
 /** Arc colors in the Christmas theme: warm cream when close, gold when over (on the burgundy card). */
 const ARC_CHRISTMAS = { ok: "#ffffff", near: "#ffd8a0", over: "#e9c46a" };
+/** Arc colors in the Forest theme: honey when close, coral when over (on the moss card). */
+const ARC_FOREST = { ok: "#ffffff", near: "#ecc36b", over: "#ee8a7f" };
 
 /** Radius and stroke of the ring, in the 104 × 104 view box. */
 const R = 44;
@@ -42,7 +44,7 @@ interface LimitRingProps {
  *
  * A round progress ring for the monthly limit on the Home money card. The arc
  * starts at the top and fills spent / limit of the circle (full when over), white
- * under 85%, amber up to the limit and pink above it (Christmas: cream and gold). The centre shows the
+ * under 85%, amber up to the limit and pink above it (Christmas: cream and gold; Forest: honey and coral). The centre shows the
  * percentage used, with "of limit" under it when over 100%. The percentage is not
  * money, so it stays visible while amounts are hidden. Tapping it opens the
  * spending limits window.
@@ -51,7 +53,8 @@ interface LimitRingProps {
  */
 const LimitRing = ({ spent, limit, onClick, className = "size-[104px]" }: LimitRingProps) => {
   const tone = ringTone(spent, limit);
-  const christmas = useChristmas();
+  const { active } = useAppearance();
+  const arcs = active === "christmas" ? ARC_CHRISTMAS : active === "forest" ? ARC_FOREST : ARC;
   const ratio = Math.max(0, spent / limit);
   const pct = Math.round(ratio * 100);
   const dash = Math.min(1, ratio) * CIRC;
@@ -71,7 +74,7 @@ const LimitRing = ({ spent, limit, onClick, className = "size-[104px]" }: LimitR
             cy="52"
             r={R}
             fill="none"
-            stroke={(christmas ? ARC_CHRISTMAS : ARC)[tone]}
+            stroke={arcs[tone]}
             strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={`${dash} ${CIRC}`}

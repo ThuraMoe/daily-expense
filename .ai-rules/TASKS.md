@@ -479,9 +479,15 @@ The AI must not reuse old code unless the human explicitly says so.
 - [x] Color preview (Blue / Violet / Plum) and Forest mockup approved
 - [x] Owner answers: default theme for new users (Color · Blue)
 - [x] Mockups: Christmas (all pages, light and dark)
-- [ ] Mockups: Forest (rest of the pages), New Year, Valentine, Thingyan (one at a time)
-- [ ] Build base system, then themes (base + Christmas: TASK-034)
-- [ ] Tests `tests/e2e/theme.cjs`; all tests rerun
+- [x] Mockups: Forest Home redone as a painted deep forest (light and dark, 2026-12-26)
+- [x] Mockups: Forest glass style chosen for light and dark, Home done (2026-12-28)
+- [x] Mockups: Forest History, Compare, Me, Category in the glass style (light and dark, 2026-12-28)
+- [x] Mockups: Forest popups and detail pages in the glass style (light and dark, 2026-12-28)
+- [ ] Mockups: New Year, Valentine, Thingyan (one at a time)
+- [x] Build base system, then themes (base + Christmas: TASK-034)
+- [x] Build Forest (glass style) in the app, light and dark, from `design/themes/forest/IMPLEMENT.md` (2026-12-28, on `new-ui`)
+- [ ] Owner check of Forest on phone and PC
+- [ ] Tests `tests/e2e/theme.cjs` (Forest checks added 2026-12-28, not run yet: the build machine had no test browser); all tests rerun
 
 ---
 

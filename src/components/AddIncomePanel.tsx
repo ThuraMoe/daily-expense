@@ -182,6 +182,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
               type="button"
               aria-label="Close"
               data-xm-solid
+              data-frost
               onClick={closePanel}
               className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
             >
@@ -279,6 +280,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
             type="button"
             onClick={handleSave}
             disabled={saving}
+            data-glossy
             className="xm-host h-[58px] rounded-[20px] bg-selected text-lg font-bold text-selected-foreground disabled:opacity-60 md:h-[54px] md:rounded-[18px] md:text-[17px]"
           >
             <SnowCap side="left" seed={13} />
@@ -293,6 +295,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
+              data-frost
               className="h-12 rounded-[18px] text-base font-semibold text-warn"
             >
               Delete this income
@@ -327,6 +330,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
                       onClick={async () => {
                         if (await removeRecord(item)) setAdded((prev) => prev.filter((a) => a.id !== item.id));
                       }}
+                      data-frost
                       className="flex h-9 w-9 flex-none items-center justify-center rounded-full border-[1.5px] border-[#c9cad6] text-muted-foreground dark:border-[#3a3a4a]"
                     >
                       <X size={14} strokeWidth={2.2} />
@@ -343,6 +347,7 @@ const AddIncomePanel = ({ mode, income }: AddIncomePanelProps) => {
           <button
             type="button"
             onClick={closePanel}
+            data-frost
             className="xm-host mt-3 h-14 flex-none rounded-[20px] border-[1.5px] border-foreground text-[17px] font-bold"
           >
             <SnowCap side="left" seed={19} />

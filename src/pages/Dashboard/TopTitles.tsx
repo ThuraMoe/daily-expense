@@ -75,6 +75,7 @@ const TopTitles = ({ expenses, currency, from, to }: TopTitlesProps) => {
                 to={spendingPath(r.category, { from, to, cur: currency })}
                 aria-label={`${r.category}: top title ${r.top.name}`}
                 data-top-title={r.category}
+                data-inner-card
                 className="flex w-[158px] flex-none snap-start flex-col gap-1 rounded-[20px] bg-panel p-3 transition-colors hover:bg-panel/70 md:w-[210px] md:p-4"
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -93,7 +94,8 @@ const TopTitles = ({ expenses, currency, from, to }: TopTitlesProps) => {
           })}
         </div>
         {!edges.start && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex w-14 items-center bg-gradient-to-r from-card from-30% to-transparent pl-1.5">
+          <div data-fade
+                className="pointer-events-none absolute inset-y-0 left-0 flex w-14 items-center bg-gradient-to-r from-card from-30% to-transparent pl-1.5">
             <button
               type="button"
               tabIndex={-1}
@@ -106,7 +108,8 @@ const TopTitles = ({ expenses, currency, from, to }: TopTitlesProps) => {
           </div>
         )}
         {!edges.end && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-end bg-gradient-to-l from-card from-30% to-transparent pr-1.5">
+          <div data-fade
+                className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-end bg-gradient-to-l from-card from-30% to-transparent pr-1.5">
             <button
               type="button"
               tabIndex={-1}

@@ -53,7 +53,7 @@ const CurrenciesSheet = ({ open, onClose }: CurrenciesSheetProps) => {
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center md:items-center">
-      <button type="button" aria-label="Close" className="absolute inset-0 bg-[#0b0b12]/45" onClick={onClose} />
+      <button type="button" data-dim aria-label="Close" className="absolute inset-0 bg-[#0b0b12]/45" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
@@ -70,7 +70,8 @@ const CurrenciesSheet = ({ open, onClose }: CurrenciesSheetProps) => {
             aria-label="Close"
             onClick={onClose}
             data-xm-solid
-            className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
+            data-frost
+                className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
           >
             <X size={18} />
           </button>

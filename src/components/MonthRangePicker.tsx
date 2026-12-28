@@ -217,6 +217,7 @@ const MonthRangePicker = ({
                 key={m}
                 type="button"
                 aria-pressed={on}
+                data-frost={on ? undefined : "month"}
                 onClick={() => onReplace([m])}
                 className={`h-11 rounded-[14px] text-[15px] font-semibold transition-colors ${
                   on
@@ -235,6 +236,7 @@ const MonthRangePicker = ({
                 key={m}
                 type="button"
                 disabled={isChosen || atMax}
+                data-frost="month"
                 onClick={() => onAdd([m])}
                 className={`relative h-11 rounded-[14px] text-[15px] font-semibold text-foreground transition-colors hover:bg-panel disabled:hover:bg-transparent ${
                   isCurrent ? "border-[1.5px] border-foreground" : ""
@@ -267,6 +269,8 @@ const MonthRangePicker = ({
               disabled={tooFar}
               onClick={() => tapRange(m)}
               aria-pressed={!!(isStart || isEnd || inRange)}
+              data-frost={isStart || isEnd || inRange ? undefined : "month"}
+              data-gloss={isStart || isEnd ? "" : undefined}
               className={`relative h-11 rounded-[14px] text-[15px] font-semibold transition-colors disabled:opacity-30 ${
                 isStart || isEnd
                   ? "bg-blue text-white"

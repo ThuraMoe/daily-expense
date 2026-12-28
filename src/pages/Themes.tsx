@@ -6,6 +6,7 @@ import TopBar from "@/layout/TopBar";
 import Switch from "@/components/Switch";
 import { useToast } from "@/components/Toast";
 import { FluentIcon, RowDeco, SnowCap } from "@/components/theme/Christmas";
+import { FirSprays } from "@/components/theme/Forest";
 import { useAppearance } from "@/context/AppearanceContext";
 import { COLORS, THEMES, festivalOn, themeInfo, type ThemeId } from "@/theme/appearance";
 import type { FluentName } from "@/theme/christmas/fluent";
@@ -29,7 +30,7 @@ const THEME_ICONS: Record<ThemeId, FluentName> = {
  * @param {React.ReactNode} children - The text.
  */
 const Label = ({ children }: { children: React.ReactNode }) => (
-  <span className="pl-1.5 text-[13px] font-bold text-muted-foreground">{children}</span>
+  <span data-photo-chip className="pl-1.5 text-[13px] font-bold text-muted-foreground">{children}</span>
 );
 
 /**
@@ -184,7 +185,7 @@ const Themes = () => {
       />
 
       <div className="flex flex-col gap-3.5 md:max-w-[640px]">
-        <div role="tablist" aria-label="Themes and color" className="flex gap-0.5 rounded-[15px] bg-panel p-[3px]">
+        <div role="tablist" aria-label="Themes and color" data-frost className="flex gap-0.5 rounded-[15px] bg-panel p-[3px]">
           {(
             [
               ["themes", "Themes"],
@@ -212,7 +213,8 @@ const Themes = () => {
           <>
             <div className="flex flex-col gap-1.5">
               <Label>Theme</Label>
-              <div role="radiogroup" aria-label="Theme" className="relative grid grid-cols-2 gap-2.5 rounded-[24px] bg-card p-3">
+              <div role="radiogroup" aria-label="Theme" className="xm-host relative grid grid-cols-2 gap-2.5 rounded-[24px] bg-card p-3">
+                <FirSprays />
                 {THEMES.map((t) => (
                   <ThemeTile key={t.id} id={t.id} shown={t.id === active} onPick={() => pick(t.id)} />
                 ))}
@@ -221,7 +223,8 @@ const Themes = () => {
             </div>
             <div className="flex flex-col gap-1.5">
               <Label>Options</Label>
-              <div className="relative rounded-[24px] bg-card px-4">
+              <div className="xm-host relative rounded-[24px] bg-card px-4">
+                <FirSprays />
                 <OptionRow
                   title="Seasonal themes"
                   text="Festival themes turn on by themselves on their days"
@@ -242,7 +245,8 @@ const Themes = () => {
         ) : (
           <>
             {active !== "color" && (
-              <div className="relative flex flex-col gap-3 rounded-[24px] bg-card p-4">
+              <div className="xm-host relative flex flex-col gap-3 rounded-[24px] bg-card p-4">
+                <FirSprays />
                 <span className="relative flex flex-col gap-[3px]">
                   <span className="text-base font-bold">{shownName} is on now</span>
                   <span className="text-[13px] text-muted-foreground">
@@ -265,8 +269,9 @@ const Themes = () => {
               <div
                 role="radiogroup"
                 aria-label="Color"
-                className="relative grid grid-cols-3 gap-2.5 rounded-[24px] bg-card px-3 pb-[18px] pt-[26px]"
+                className="xm-host relative grid grid-cols-3 gap-2.5 rounded-[24px] bg-card px-3 pb-[18px] pt-[26px]"
               >
+                <FirSprays />
                 {COLORS.map((c) => {
                   const saved = c.id === appearance.color;
                   return (

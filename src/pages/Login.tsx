@@ -55,7 +55,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-panel md:flex md:items-center md:justify-center md:bg-page md:p-6">
+    <div data-fo-login className="min-h-dvh bg-panel md:flex md:items-center md:justify-center md:bg-page md:p-6">
       <div
         data-xm-login
         className="xm-host flex min-h-dvh flex-col gap-[22px] px-[22px] pb-[max(30px,env(safe-area-inset-bottom))] pt-7 text-foreground md:min-h-0 md:w-full md:max-w-[460px] md:rounded-[40px] md:p-10"
@@ -84,10 +84,13 @@ const Login = () => {
           </div>
         </div>
 
-        <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-1px] text-title">Know where every dollar goes.</h1>
-        <p className="text-[17px] leading-normal text-muted-foreground">
-          Log a day of spending in seconds, in $, ៛ or Ks.
-        </p>
+        {/* Same 22px gap as the page column; Forest puts a soft fog band behind this pair. */}
+        <div data-fo-login-text className="flex flex-col gap-[22px]">
+          <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-1px] text-title">Know where every dollar goes.</h1>
+          <p className="text-[17px] leading-normal text-muted-foreground">
+            Log a day of spending in seconds, in $, ៛ or Ks.
+          </p>
+        </div>
 
         <div className="xm-host min-h-6 flex-1">
           <LoginGround />
@@ -103,6 +106,7 @@ const Login = () => {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isLoading}
+          data-glossy
           className="xm-host flex h-[60px] items-center justify-center gap-3 rounded-[22px] bg-selected text-[17px] font-bold text-selected-foreground disabled:opacity-60"
         >
           <SnowCap side="left" seed={9} />

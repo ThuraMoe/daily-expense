@@ -55,6 +55,7 @@ import LimitsSheet from "@/components/LimitsSheet";
 import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
 import { CategoryDeco, SnowCap } from "@/components/theme/Christmas";
+import { FirSprays, type SprayPlan } from "@/components/theme/Forest";
 
 /** Donut colors for the top 3 categories and "Others" (theme colors; see --donut-* in index.css). */
 const DONUT_COLORS = ["var(--donut-1)", "var(--donut-2)", "var(--donut-3)", "var(--donut-4)"];
@@ -91,10 +92,22 @@ function currentMonth(): string {
  * Card
  *
  * White rounded card used on the dashboard (`xm-host`: theme decoration can sit in it).
+ * `fir` puts Forest fir branches in its corners (nothing in other themes).
  */
-const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <section className={`xm-host rounded-[28px] bg-card md:rounded-[32px] ${className}`}>{children}</section>
+const Card = ({ children, className = "", fir }: { children: React.ReactNode; className?: string; fir?: SprayPlan[] }) => (
+  <section className={`xm-host rounded-[28px] bg-card md:rounded-[32px] ${className}`}>
+    {fir && <FirSprays plan={fir} />}
+    {children}
+  </section>
 );
+
+/** Forest fir branches on Home, as in the approved mockup. */
+const FIR_TILES: Record<string, SprayPlan[]> = {
+  Today: [["bl", 62], ["br", 62]],
+  "Avg / day": [["br", 64]],
+  "Days left": [["br", 58]],
+};
+const FIR_BY_CATEGORY: SprayPlan[] = [["tl", 110], ["tr", 130, true], ["bl", 100], ["br", 100]];
 
 /**
  * Dashboard
@@ -514,6 +527,7 @@ const Dashboard = () => {
     <div className={`grid grid-cols-3 gap-2.5 ${isCurrentMonth ? "md:hidden" : "md:gap-3"}`}>
       {statTiles.map((s) => (
         <div key={s.label} className="xm-host flex min-w-0 flex-col rounded-[18px] bg-card px-3.5 py-3 md:rounded-[22px] md:px-5 md:py-4">
+          {FIR_TILES[s.label] && <FirSprays plan={FIR_TILES[s.label]} />}
           <span className="text-xs text-muted-foreground md:text-sm">{s.label}</span>
           <span className={`truncate text-lg font-bold md:text-[22px] ${s.tone ?? ""}`}>{s.value}</span>
           {s.sub && <span className="text-xs font-semibold text-muted-foreground md:text-[13px]">{s.sub}</span>}
@@ -525,9 +539,12 @@ const Dashboard = () => {
   );
 
   // PC, this month: the stat tiles are not shown, so today's limit and the safe pace
-  // get two tiles of the same look under the money cards.
+  // get two tiles of the same look under the money cards. The row is as wide as the
+  // card stack above it (a 440px card plus 75px for each card behind it, up to two),
+  // so their right edges line up.
+  const stackWidth = 440 + (Math.min(Math.max(cards.length, 1), 3) - 1) * 75;
   const limitTiles = isCurrentMonth && (dayLimit || pace !== null) && (
-    <div className="hidden max-w-[590px] grid-cols-2 gap-3 md:grid">
+    <div className="hidden grid-cols-2 gap-3 md:grid" style={{ maxWidth: stackWidth }}>
       {dayLimit && (
         <div className="flex min-w-0 flex-col rounded-[22px] bg-card px-5 py-4">
           <span className="text-sm text-muted-foreground">Today</span>
@@ -588,7 +605,7 @@ const Dashboard = () => {
   );
 
   const categoryCard = (
-    <Card className="flex flex-col gap-4 p-5 md:px-8 md:py-7">
+    <Card className="flex flex-col gap-4 p-5 md:px-8 md:py-7" fir={FIR_BY_CATEGORY}>
       <h2 className="text-[21px] font-bold md:text-[28px]">By category</h2>
       {slices.length === 0 ? (
         <p className="py-6 text-center text-[15px] text-muted-foreground">
@@ -688,7 +705,8 @@ const Dashboard = () => {
                       type="button"
                       aria-label={`Edit ${e.name}`}
                       onClick={() => openEditExpense(e)}
-                      className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
+                      data-frost
+                className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
                     >
                       <Pencil size={17} strokeWidth={1.8} />
                     </button>
@@ -698,7 +716,8 @@ const Dashboard = () => {
                       type="button"
                       aria-label={off ? `Count ${e.name} in totals` : `Don't count ${e.name} in totals`}
                       onClick={() => toggleActive(e)}
-                      className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
+                      data-frost
+                className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
                     >
                       {off ? <CirclePlus size={18} strokeWidth={1.8} /> : <CircleMinus size={18} strokeWidth={1.8} />}
                     </button>

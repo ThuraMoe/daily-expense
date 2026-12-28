@@ -859,13 +859,13 @@ const History = () => {
           {summaryPhone}
           {chips}
           {groups.length > 0 && !swipeKnown && (
-            <p className="-mb-1 flex items-center justify-center gap-1.5 px-2 text-[13px] font-semibold text-muted-foreground md:pointer-fine:hidden lg:hidden">
+            <p data-photo-chip="center" className="-mb-1 flex items-center justify-center gap-1.5 px-2 text-[13px] font-semibold text-muted-foreground md:pointer-fine:hidden lg:hidden">
               <ChevronsLeft size={16} className="text-link" />
               Swipe a row left to delete it or not count it.
             </p>
           )}
 
-          <section className="xm-host rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
+          <section data-tall className="xm-host rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
             {groups.length === 0 ? (
               <div className="flex flex-col items-center gap-1 py-14 text-center">
                 <p className="text-base font-semibold">{emptyText}</p>

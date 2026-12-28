@@ -314,6 +314,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
               type="button"
               aria-label="Close"
               data-xm-solid
+              data-frost
               onClick={handleClose}
               className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
             >
@@ -471,7 +472,8 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
           </div>
             {/* Phone: fade and arrow at each edge that still has chips beyond it. */}
             {!chipEdges.start && (
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex w-14 items-center bg-gradient-to-r from-card from-30% to-transparent pl-1.5 md:hidden">
+              <div data-fade
+                className="pointer-events-none absolute inset-y-0 left-0 flex w-14 items-center bg-gradient-to-r from-card from-30% to-transparent pl-1.5 md:hidden">
                 <button
                   type="button"
                   tabIndex={-1}
@@ -484,7 +486,8 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
               </div>
             )}
             {!chipEdges.end && (
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-end bg-gradient-to-l from-card from-30% to-transparent pr-1.5 md:hidden">
+              <div data-fade
+                className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-end bg-gradient-to-l from-card from-30% to-transparent pr-1.5 md:hidden">
                 <button
                   type="button"
                   tabIndex={-1}
@@ -507,6 +510,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
             type="button"
             onClick={handleSave}
             disabled={saving}
+            data-glossy
             className="xm-host h-[58px] rounded-[20px] bg-blue text-lg font-bold text-white transition-opacity disabled:opacity-60 md:h-[54px] md:rounded-[18px] md:text-[17px]"
           >
             <SnowCap side="left" seed={13} />
@@ -557,6 +561,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
                           type="button"
                           aria-label={`Remove ${item.name}`}
                           onClick={() => handleRemoveAdded(item)}
+                          data-frost
                           className="flex h-9 w-9 flex-none items-center justify-center rounded-full border-[1.5px] border-[#c9cad6] text-muted-foreground dark:border-[#3a3a4a]"
                         >
                           <X size={14} strokeWidth={2.2} />
@@ -584,6 +589,7 @@ const AddExpensePanel = ({ mode, initialDate, expense }: AddExpensePanelProps) =
               closePanel();
               if (dayList.length > 0) navigate(`/history?mode=day&date=${date}`);
             }}
+            data-frost
             className="xm-host mt-3 h-14 flex-none rounded-[20px] border-[1.5px] border-foreground text-[17px] font-bold"
           >
             <SnowCap side="left" seed={19} />

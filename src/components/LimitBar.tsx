@@ -116,6 +116,7 @@ export const TileLimit = ({ spent, limit, currency }: TileLimitProps) => {
         aria-valuemin={0}
         aria-valuemax={limit}
         aria-valuenow={Math.min(spent, limit)}
+        data-bar-track
         className="mt-2 block h-[5px] overflow-hidden rounded-full bg-panel"
       >
         <span className={`block h-full rounded-full ${fill}`} style={{ width: `${pct}%` }} />

@@ -20,6 +20,7 @@ import { todayKey } from "@/utils/period";
 import { CATEGORY_SHORTCUTS } from "@/utils/CategoryConfig";
 import { canInstall, isInstalled, onInstallChange, promptInstall } from "@/utils/install";
 import { Garland, RowDeco, SantaHat, SnowCap } from "@/components/theme/Christmas";
+import { FirSprays } from "@/components/theme/Forest";
 import { useAppearance } from "@/context/AppearanceContext";
 import { themeInfo } from "@/theme/appearance";
 
@@ -37,8 +38,9 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
  */
 const Section = ({ title, children, deco }: { title?: string; children: React.ReactNode; deco?: React.ReactNode }) => (
   <div className="flex flex-col gap-1.5">
-    {title && <span className="pl-1.5 text-[13px] font-bold text-muted-foreground">{title}</span>}
+    {title && <span data-photo-chip className="pl-1.5 text-[13px] font-bold text-muted-foreground">{title}</span>}
     <div className="xm-host rounded-[24px] bg-card px-4">
+      <FirSprays />
       <div className="[&>*:last-child]:border-b-0">{children}</div>
       {deco}
     </div>
@@ -172,6 +174,7 @@ const Settings = () => {
 
       <div className="flex flex-col gap-3.5 md:max-w-[640px]">
         <div className="xm-host flex items-center gap-3.5 rounded-[26px] bg-card p-4">
+          <FirSprays />
           <div className="xm-host flex h-14 w-14 flex-none items-center justify-center rounded-full bg-avatar-card text-[22px] font-bold text-avatar-foreground">
             {initial}
             <SantaHat />
@@ -268,6 +271,7 @@ const Settings = () => {
           <button
             type="button"
             aria-label="Close"
+            data-dim
             className="absolute inset-0 bg-[#0b0b12]/45"
             onClick={() => setShortcutsOpen(false)}
           />
@@ -283,6 +287,7 @@ const Settings = () => {
                 type="button"
                 aria-label="Close"
                 onClick={() => setShortcutsOpen(false)}
+                data-frost
                 className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground"
               >
                 <X size={18} />

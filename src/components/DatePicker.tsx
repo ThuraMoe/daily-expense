@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { endAt, get, getDatabase, orderByKey, query, ref, startAt } from "firebase/database";
 import type { User } from "firebase/auth";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -122,11 +123,13 @@ const DatePicker = ({ open, value, onConfirm, onClose, showMarks = true, instant
     setMonth(date.slice(0, 7));
   };
 
-  return (
+  // In document.body, so a glass (blurred) panel around it can never trap this fixed layer.
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center" role="presentation">
       <button
         type="button"
         aria-label="Close date picker"
+        data-dim
         className="absolute inset-0 bg-[#0b0b12]/45"
         onClick={onClose}
       />
@@ -243,7 +246,8 @@ const DatePicker = ({ open, value, onConfirm, onClose, showMarks = true, instant
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

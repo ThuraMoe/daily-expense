@@ -400,6 +400,423 @@ html[data-motion="on"] .xm-bulb {
   z-index: 1;
 }
 
+/* ── Forest theme, "glass" style (TASK-033; guide .ai-rules/design/themes/forest/IMPLEMENT.md,
+   mockups .ai-rules/design/themes/forest/glass/). A forest photo fixed behind everything,
+   frosted glass cards, a moss money card, glossy green buttons and a floating menu bar.
+   Light, then dark (moonlit stream with fireflies). Colors and decoration only: no layout changes,
+   so rings and borders are drawn with inset shadows instead of real borders. */
+[data-theme="forest"] {
+  --page: transparent;
+  --glow-main: transparent;
+  --glow-phone: transparent;
+  --login-glow-a: transparent;
+  --login-glow-b: transparent;
+  --blue: #1f5a3c;
+  --link: #1d5638;
+  --highlight: #e3ece6;
+  --avatar: #dde8e0;
+  --avatar-foreground: #1d5638;
+  --avatar-card: #dde8e0;
+  --card: #eef3ea;
+  --popover: #eef3ea;
+  --panel: #e8efe3;
+  --soft: #e8efe3;
+  --border: rgba(60, 70, 50, 0.16);
+  --input: rgba(60, 70, 50, 0.16);
+  --sidebar-border: rgba(60, 70, 50, 0.16);
+  --muted-foreground: #46534a;
+  --selected: #1f5a3c;
+  --selected-foreground: #ffffff;
+  --title: #13281b;
+  --subtitle: #3c4a40;
+  --bar: transparent;
+  --money-gradient: linear-gradient(135deg, #6b8f5c 0%, #4f7445 55%, #3a5a34 100%);
+  --money-behind-1: #3f6038;
+  --money-behind-2: #2f4a2a;
+  --money-left: #3a5a34;
+  --money-shadow: rgba(20, 45, 25, 0.28);
+  --button-shadow: rgba(31, 90, 60, 0.28);
+  --income-card: linear-gradient(135deg, #2f6f4c 0%, #24583c 55%, #1b4630 100%);
+  --income-card-foreground: #ffffff;
+  --donut-1: #d48fb3;
+  --donut-2: #8eb69b;
+  --donut-3: #ecc36b;
+  --donut-4: #eb7f78;
+  --ring-near: #ecc36b;
+  --ring-over: #ee8a7f;
+  --month-newest: #1f5a3c;
+  --toast-action: #9fd6b2;
+  --ring: #1f5a3c;
+  --primary: #1f5a3c;
+  /* Glass and frost (used below) */
+  --fo-base: #f6f2e7;
+  --fo-glass: rgba(255, 253, 246, 0.64);
+  --fo-glass-sheen: none;
+  --fo-glass-tall: rgba(255, 253, 246, 0.76);
+  --fo-glass-rim: rgba(255, 255, 255, 0.7);
+  --fo-glass-top: rgba(255, 255, 255, 0.85);
+  --fo-glass-shadow: rgba(40, 50, 25, 0.14);
+  --fo-line: rgba(60, 70, 50, 0.16);
+  --fo-sheet: rgba(250, 248, 238, 0.6);
+  --fo-sticky: rgba(246, 243, 233, 0.95);
+  --fo-dim: rgba(20, 30, 20, 0.22);
+  --fo-frost: rgba(255, 253, 246, 0.42);
+  --fo-frost-rim: rgba(255, 255, 255, 0.75);
+  --fo-frost-top: rgba(255, 255, 255, 0.7);
+  --fo-chip: rgba(255, 253, 246, 0.72);
+  --fo-chip-text: #1f2d24;
+  --fo-bar: rgba(240, 243, 236, 0.97);
+  --fo-bar-rim: rgba(255, 255, 255, 0.75);
+  --fo-bar-top: rgba(255, 255, 255, 0.8);
+  --fo-bar-shadow: rgba(40, 50, 25, 0.16);
+  --fo-branch-filter: none;
+}
+.dark[data-theme="forest"] {
+  --blue: #2e7a52;
+  /* Good-news green (income, money saved, a drop from last month): light enough to read on dark glass. */
+  --good: #7cc59c;
+  --link: #9fd6b2;
+  --highlight: #17281e;
+  --avatar: #1c3226;
+  --avatar-foreground: #9ed6b2;
+  --avatar-card: #1c3226;
+  --card: #13211a;
+  --popover: #13211a;
+  --panel: #0f1a14;
+  --soft: #17281e;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.12);
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-accent: #13211a;
+  --muted-foreground: #b9c7bd;
+  --selected: #2e7a52;
+  --title: #f1f5ef;
+  --subtitle: #c5d3c9;
+  --money-gradient: linear-gradient(135deg, #4d6e45 0%, #3b5a36 55%, #2b4428 100%);
+  --money-behind-1: #2b4428;
+  --money-behind-2: #1f331d;
+  --money-shadow: rgba(0, 0, 0, 0.4);
+  --income-card: linear-gradient(135deg, #2a6446 0%, #1f5238 55%, #173f2b 100%);
+  --chart-1: #9fd6b2;
+  --month-newest: #7cc59c;
+  --toast-action: #9fd6b2;
+  --ring: #2e7a52;
+  --primary: #2e7a52;
+  --fo-base: #0a130d;
+  /* Dark glass is a lighter moss than the photo, with a soft sheen at the top and a clear rim,
+     so cards stand out from the dark forest (owner: too hard to see when darker). */
+  --fo-glass: rgba(30, 52, 40, 0.66);
+  --fo-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 60%);
+  --fo-glass-tall: rgba(30, 52, 40, 0.8);
+  --fo-glass-rim: rgba(255, 255, 255, 0.26);
+  --fo-glass-top: rgba(255, 255, 255, 0.42);
+  --fo-glass-shadow: rgba(0, 0, 0, 0.55);
+  --fo-line: rgba(255, 255, 255, 0.14);
+  --fo-sheet: rgba(14, 28, 20, 0.72);
+  --fo-sticky: rgba(28, 48, 37, 0.96);
+  --fo-dim: rgba(0, 0, 0, 0.42);
+  --fo-frost: rgba(255, 255, 255, 0.07);
+  --fo-frost-rim: rgba(255, 255, 255, 0.22);
+  --fo-frost-top: rgba(255, 255, 255, 0.12);
+  --fo-chip: rgba(14, 28, 20, 0.55);
+  --fo-chip-text: #e2ece5;
+  --fo-bar: rgba(13, 24, 18, 0.97);
+  --fo-bar-rim: rgba(255, 255, 255, 0.14);
+  --fo-bar-top: rgba(255, 255, 255, 0.12);
+  --fo-bar-shadow: rgba(0, 0, 0, 0.4);
+  --fo-branch-filter: brightness(0.6) saturate(0.85);
+}
+/* The photo, fixed behind everything (it only downloads while Forest is shown). Phones get
+   the tall cut; wide screens get the owner's original wide photo (dark: with the same fireflies). */
+html[data-theme="forest"] body {
+  background: var(--fo-base);
+}
+html[data-theme="forest"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #f6f2e7 url("./theme/forest/bg-light.webp") center top / cover no-repeat;
+}
+/* Dark, phones: the photo follows the screen width only (not its height), and moves up so the
+   moon's centre stays about 108px from the top, between the top buttons and the money card, on
+   every phone. Above 430px wide the photo stops growing (so the moon does too) and the night
+   colour fills the sides. */
+html.dark[data-theme="forest"] body::before {
+  background: #0a130d url("./theme/forest/bg-dark.webp") no-repeat;
+  background-size: min(100%, 430px) auto;
+  background-position: center min(0px, calc(108px - min(29.744vw, 127.9px)));
+}
+@media (min-width: 768px) {
+  html[data-theme="forest"] body::before {
+    background: #f6f2e7 url("./theme/forest/bg-light-wide.webp") center / cover no-repeat;
+  }
+  html.dark[data-theme="forest"] body::before {
+    background: #0a130d url("./theme/forest/bg-dark-wide.webp") center / cover no-repeat;
+  }
+}
+/* Glass: every card, the PC menu rail and the round header buttons. */
+[data-theme="forest"] :is(.bg-card, [data-rail]) {
+  background: var(--fo-glass-sheen), var(--fo-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow:
+    inset 0 0 0 1px var(--fo-glass-rim),
+    inset 0 1px 0 var(--fo-glass-top),
+    0 8px 26px var(--fo-glass-shadow);
+}
+/* Very tall cards (History's list): browsers may drop the blur, so a little more tint. */
+[data-theme="forest"] .bg-card[data-tall] {
+  background: var(--fo-glass-tall);
+}
+/* No fill inside glass: inner boxes keep only a thin line. */
+[data-theme="forest"] .bg-card :is(.bg-card, .bg-panel, .bg-soft) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--fo-line);
+}
+/* Bar tracks (the empty part of Compare, Category and limit bars) keep a soft fill, so the
+   coloured part stands out; a bare line was too faint on glass. */
+[data-theme="forest"] .bg-card [data-bar-track][data-bar-track] {
+  background: rgba(40, 60, 40, 0.14);
+  box-shadow: none;
+}
+.dark[data-theme="forest"] .bg-card [data-bar-track][data-bar-track] {
+  background: rgba(255, 255, 255, 0.12);
+}
+/* Category icon tiles: on glass the 10% tint almost vanished. Forest gives them a whitish base
+   with more of the category colour, a white rim and a soft shadow (dark: a stronger tint), and
+   slightly thicker icon lines. The tile colour comes from the icon's own colour (currentColor);
+   !important because the default tint is an inline style. */
+[data-theme="forest"] [data-cat-icon] {
+  /* Through a variable, so the build adds no flat-colour fallback for old browsers (that
+     would hide the icon); without color-mix the tile just keeps no fill. */
+  --fo-cat-bg: color-mix(in srgb, currentColor 18%, rgba(255, 253, 246, 0.85));
+  background-color: var(--fo-cat-bg) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 2px 6px rgba(40, 50, 25, 0.16);
+}
+.dark[data-theme="forest"] [data-cat-icon] {
+  --fo-cat-bg: color-mix(in srgb, currentColor 30%, rgba(14, 28, 20, 0.6));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+[data-theme="forest"] [data-cat-icon] svg {
+  stroke-width: 2.2;
+}
+/* Light mode: cards inside a glass card (Home's Top titles) get a light frosted fill, a white
+   rim and a soft shadow, so they read as cards (a bare line was too faint on the light photo). */
+html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
+  background: rgba(255, 253, 246, 0.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px rgba(40, 50, 25, 0.12);
+}
+/* Sticky table headers inside glass (Compare on PC): clear, part of the glass, until they are
+   pinned (`data-stuck`, set by the page) and rows scroll under them; then a frosted fill. A box
+   inside glass can't see the photo, so an always-on fill showed as a pale white band. */
+[data-theme="forest"] .bg-card .sticky.bg-card {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+[data-theme="forest"] .bg-card[data-stuck] .sticky.bg-card {
+  background: var(--fo-sticky);
+}
+/* History's swipe rows are clear, so the list is one even glass card; the swipe actions
+   behind a row stay hidden until the row is swiped. */
+[data-theme="forest"] [data-swipe-cover].bg-card {
+  background: transparent;
+  box-shadow: none;
+}
+[data-theme="forest"] [data-swipe-actions][aria-hidden="true"] {
+  visibility: hidden;
+}
+/* Popups (sheets, panels, pickers) are glass too, never plain white, with a light dim behind. */
+[data-theme="forest"] .bg-card:is([role="dialog"], [role="alertdialog"]) {
+  background: var(--fo-sheet);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  backdrop-filter: blur(26px) saturate(1.3);
+}
+[data-theme="forest"] [data-dim] {
+  background: var(--fo-dim);
+}
+/* Full-screen windows over the page (currency setup) blur what is behind them. */
+[data-theme="forest"] .bg-page[role="dialog"] {
+  background: var(--fo-dim);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  backdrop-filter: blur(26px) saturate(1.3);
+}
+/* Scroll fades painted in the card colour would leave a pale strip on glass. */
+[data-theme="forest"] [data-fade] {
+  background-image: none;
+}
+/* Frosted: chips and round icon buttons inside glass, outline buttons, and the Delete
+   button of the edit panels (red text, never solid red). */
+[data-theme="forest"] :is(.bg-card button.rounded-full:is(.bg-card, .bg-panel, .bg-soft), [data-fade] .bg-card, [data-frost], [data-frost].bg-card) {
+  background: var(--fo-frost);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow:
+    inset 0 0 0 1px var(--fo-frost-rim),
+    inset 0 1px 0 var(--fo-frost-top),
+    0 4px 14px rgba(20, 40, 28, 0.1);
+}
+[data-theme="forest"] [data-frost]:not([data-frost="month"]) {
+  border-color: var(--fo-frost-rim);
+}
+/* Selected chips, pills and segments: theme green with a small gloss. */
+[data-theme="forest"] :is(.bg-selected, [data-gloss], .aria-\[current\=page\]\:bg-selected[aria-current="page"]) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 3px 10px rgba(20, 60, 38, 0.22);
+}
+/* Big filled buttons (Add expense, Add to <day>, Add income, Continue with Google): glossy green. */
+[data-theme="forest"] [data-glossy][data-glossy] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #36805a 0%, #24623f 50%, #1e5638 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.12),
+    0 6px 16px rgba(31, 90, 60, 0.28);
+}
+[data-theme="forest"] [data-glossy][data-glossy]::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 1px;
+  height: 38%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+/* Money card (moss) and Income card (deep green): not glass; a thin light rim and a soft shine
+   on top, drawn in the background so the text stays crisp. */
+[data-theme="forest"] :is(.bg-money, .bg-income-card) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%),
+    var(--money-gradient);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 30px var(--money-shadow);
+}
+[data-theme="forest"] .bg-income-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 45%),
+    var(--income-card);
+}
+/* Titles and notes that sit right on the photo get a small frosted chip. */
+[data-theme="forest"] [data-photo-chip]:not(.bg-card *) {
+  width: fit-content;
+  margin-left: -10px;
+  padding: 1px 10px;
+  border-radius: 10px;
+  background: var(--fo-chip);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--fo-chip-text);
+}
+[data-theme="forest"] [data-photo-chip][data-photo-chip="center"]:not(.bg-card *) {
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+/* Phone menu bar: a floating frosted pill, round at all corners, set in from the sides and
+   the bottom; the strip behind it and the Add button is clear, so the photo shows around them. */
+[data-theme="forest"] [data-bottom-bar] > nav {
+  position: relative;
+  isolation: isolate;
+}
+[data-theme="forest"] [data-bottom-bar] > nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -8px;
+  right: -8px;
+  top: -2px;
+  bottom: calc(4px - max(6px, env(safe-area-inset-bottom)));
+  border-radius: 30px;
+  background: var(--fo-bar);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow:
+    inset 0 0 0 1px var(--fo-bar-rim),
+    inset 0 1px 0 var(--fo-bar-top),
+    0 8px 24px var(--fo-bar-shadow);
+}
+/* Elements that hold fir branches are positioned only in themes that draw them. */
+[data-theme="forest"] .xm-host {
+  position: relative;
+}
+/* Login: the photo shows through (no panel colour); a soft fog band in the photo behind the
+   title and the small text, and a text glow. */
+[data-theme="forest"] [data-fo-login] {
+  background: transparent;
+}
+[data-theme="forest"] [data-xm-login] {
+  background: transparent !important;
+  overflow: hidden;
+}
+[data-theme="forest"] [data-fo-login-text] {
+  position: relative;
+  z-index: 0;
+}
+[data-theme="forest"] [data-fo-login-text]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -60px;
+  right: -60px;
+  top: -70px;
+  bottom: -70px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 242, 231, 0) 0%,
+    rgba(246, 242, 231, 0.8) 30%,
+    rgba(246, 242, 231, 0.8) 70%,
+    rgba(246, 242, 231, 0) 100%
+  );
+}
+.dark[data-theme="forest"] [data-fo-login-text]::before {
+  background: linear-gradient(180deg, rgba(10, 19, 15, 0) 0%, rgba(10, 19, 15, 0.72) 30%, rgba(10, 19, 15, 0.72) 70%, rgba(10, 19, 15, 0) 100%);
+}
+[data-theme="forest"] [data-fo-login-text] > * {
+  text-shadow: 0 1px 14px rgba(255, 250, 235, 0.9);
+}
+[data-theme="forest"] [data-fo-login-text] > p {
+  color: #3c4a40;
+}
+.dark[data-theme="forest"] [data-fo-login-text] > * {
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+}
+.dark[data-theme="forest"] [data-fo-login-text] > p {
+  color: var(--subtitle);
+}
+/* Login sample cards: the two behind the moss card are frosted glass, not solid. */
+[data-theme="forest"] [data-fo-login] :is(.bg-money-behind-1, .bg-money-behind-2) {
+  background: var(--fo-chip);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow:
+    inset 0 0 0 1px var(--fo-glass-rim),
+    0 8px 22px var(--fo-glass-shadow);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

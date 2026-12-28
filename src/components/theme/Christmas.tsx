@@ -40,7 +40,7 @@ import { contentBoxes, hits, largestGap, svgId, type Box } from "./measure";
  * @param {React.RefObject<Element | null>} watch - Element (usually the decoration's host) to watch.
  * @param {boolean} on - Whether to run at all.
  */
-function useRemeasure(run: () => void, watch: () => Element | null | undefined, on: boolean) {
+export function useRemeasure(run: () => void, watch: () => Element | null | undefined, on: boolean) {
   const runRef = useRef(run);
   runRef.current = run;
   useLayoutEffect(() => {
