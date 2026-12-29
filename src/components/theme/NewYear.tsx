@@ -10,6 +10,10 @@ import artPhoneDarkJpg from "@/theme/newyear/art-phone-dark.jpg";
 import artPhoneDarkWebp from "@/theme/newyear/art-phone-dark.webp";
 import artPhoneLightJpg from "@/theme/newyear/art-phone-light.jpg";
 import artPhoneLightWebp from "@/theme/newyear/art-phone-light.webp";
+import petalsPcDark from "@/theme/newyear/petals-pc-dark.webp";
+import petalsPcLight from "@/theme/newyear/petals-pc-light.webp";
+import petalsPhoneDark from "@/theme/newyear/petals-phone-dark.webp";
+import petalsPhoneLight from "@/theme/newyear/petals-phone-light.webp";
 
 import { useNewYear } from "@/context/AppearanceContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -205,6 +209,70 @@ const ART = {
   },
 };
 
+/** The fallen petals, cut out of the owner's paintings as one transparent strip each (from
+ *  height `y0` of the painting down), with each petal's box in the painting's own pixels
+ *  [x, y from y0, width, height]. Each petal is shown on its own (a window into the strip), so
+ *  it can drift gently. PC strips keep the painting's full 2986 px, phone strips 1344 px. */
+const PETALS = {
+  pc: {
+    light: { src: petalsPcLight, w: 2986, h: 1280, y0: 1004, boxes: [[85, 75, 46, 23], [140, 124, 74, 44], [208, 182, 52, 40], [234, 20, 144, 130], [353, 134, 53, 49], [425, 48, 45, 30], [481, 116, 121, 116], [622, 53, 87, 73], [708, 139, 51, 31], [747, 184, 74, 48], [894, 124, 82, 69], [1010, 115, 46, 27], [1114, 170, 48, 29], [1542, 0, 46, 13], [1907, 130, 75, 67], [2074, 128, 46, 31], [2136, 183, 67, 38], [2219, 114, 67, 59], [2307, 74, 77, 82], [2420, 117, 120, 115], [2525, 67, 55, 35], [2620, 27, 132, 121], [2747, 166, 81, 49], [2825, 66, 65, 44]] as [number, number, number, number][] },
+    dark: { src: petalsPcDark, w: 2986, h: 1280, y0: 947, boxes: [[96, 102, 36, 26], [112, 202, 59, 35], [196, 63, 117, 108], [334, 134, 113, 113], [462, 100, 51, 39], [521, 147, 127, 117], [752, 144, 70, 44], [974, 218, 58, 37], [1106, 200, 41, 22], [1897, 229, 53, 31], [2073, 148, 52, 29], [2217, 182, 90, 80], [2368, 115, 94, 82], [2388, 218, 55, 35], [2538, 123, 116, 111], [2668, 75, 78, 64], [2684, 196, 69, 49], [2797, 39, 39, 29], [2812, 134, 64, 36]] as [number, number, number, number][] },
+  },
+  phone: {
+    light: { src: petalsPhoneLight, w: 2688, h: 1512, y0: 1262, boxes: [[104, 52, 53, 32], [190, 45, 126, 126], [351, 10, 90, 85], [394, 144, 69, 47], [483, 65, 55, 33], [570, 75, 112, 105], [773, 146, 67, 37], [930, 86, 81, 84], [1600, 122, 54, 30], [1818, 159, 69, 39], [1886, 47, 80, 83], [2060, 62, 122, 124], [2263, 8, 99, 90], [2305, 152, 57, 36], [2418, 67, 115, 113], [2533, 31, 51, 31]] as [number, number, number, number][] },
+    dark: { src: petalsPhoneDark, w: 2688, h: 1512, y0: 1209, boxes: [[119, 108, 57, 37], [219, 61, 37, 24], [224, 119, 118, 111], [336, 55, 109, 112], [488, 181, 62, 38], [558, 103, 85, 46], [637, 165, 70, 66], [740, 102, 45, 27], [855, 168, 50, 29], [1917, 165, 57, 36], [2058, 85, 48, 30], [2077, 193, 59, 34], [2158, 121, 92, 92], [2296, 63, 106, 102], [2386, 148, 73, 71], [2510, 79, 53, 35]] as [number, number, number, number][] },
+  },
+};
+
+/**
+ * NyPetals
+ *
+ * The fallen petals at the foot of the Home sky, as a crisp layer of their own (the painting
+ * fades out there). Each petal drifts slowly in place (a small sway and turn, each at its own
+ * pace); still when Animations are off or the phone asks for reduced motion. Behind the page
+ * content and never in the way of a tap.
+ *
+ * @param {boolean} pc - PC (the strip sits at the bottom of the 340px band) or phone (the
+ *   petals sit exactly where they are painted).
+ * @param {boolean} dark - Night painting.
+ */
+const NyPetals = ({ pc, dark }: { pc: boolean; dark: boolean }) => {
+  const p = PETALS[pc ? "pc" : "phone"][dark ? "dark" : "light"];
+  const stripH = p.h - p.y0;
+  return (
+    <div
+      data-ny-petals
+      data-deco
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden"
+      style={pc ? { height: 340 } : { aspectRatio: `${p.w} / ${p.h}` }}
+    >
+      <div
+        className="absolute inset-x-0"
+        style={{ aspectRatio: `${p.w} / ${stripH}`, ...(pc ? { bottom: 0 } : { top: `${(p.y0 / p.h) * 100}%` }) }}
+      >
+        {p.boxes.map(([x, y, w, h], i) => (
+          <span
+            key={i}
+            className="ny-petal absolute bg-no-repeat"
+            style={{
+              left: `${(x / p.w) * 100}%`,
+              top: `${(y / stripH) * 100}%`,
+              width: `${(w / p.w) * 100}%`,
+              aspectRatio: `${w} / ${h}`,
+              backgroundImage: `url(${p.src})`,
+              backgroundSize: `${(p.w / w) * 100}% auto`,
+              backgroundPosition: `${(x / (p.w - w)) * 100}% ${(y / Math.max(1, stripH - h)) * 100}%`,
+              animationDuration: `${6 + ((i * 7) % 5)}s`,
+              animationDelay: `-${(i * 1.3) % 6}s`,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /**
  * NewYearScene
  *
@@ -235,26 +303,30 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
   // Soft fade into the page; it ends before the fallen petals at the very bottom reach the cards.
   const fade = "linear-gradient(to bottom, #000 0%, #000 52%, transparent 90%)";
   return (
-    <div
-      key={routeKey}
-      data-ny-behind
-      data-deco
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden md:rounded-t-[40px]"
-      style={{ ...size, WebkitMaskImage: fade, maskImage: fade }}
-    >
-      <picture>
-        <source type="image/webp" srcSet={art.webp} />
-        <img
-          src={art.jpg}
-          alt=""
-          decoding="async"
-          draggable={false}
-          className="h-full w-full object-cover"
-          style={{ objectPosition: `0% ${art.y}` }}
-        />
-      </picture>
-    </div>
+    <>
+      <div
+        key={routeKey}
+        data-ny-behind
+        data-deco
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden md:rounded-t-[40px]"
+        style={{ ...size, WebkitMaskImage: fade, maskImage: fade }}
+      >
+        <picture>
+          <source type="image/webp" srcSet={art.webp} />
+          <img
+            src={art.jpg}
+            alt=""
+            decoding="async"
+            draggable={false}
+            className="h-full w-full object-cover"
+            style={{ objectPosition: `0% ${art.y}` }}
+          />
+        </picture>
+      </div>
+      {/* Home: the fallen petals at the foot of the sky, crisp and drifting gently. */}
+      {variant === "home" && <NyPetals key={`p${routeKey}`} pc={isDesktop} dark={dark} />}
+    </>
   );
 };
 

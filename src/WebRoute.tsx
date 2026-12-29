@@ -6,7 +6,7 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from "react";
+import { Component, lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
 
 import { useAuth } from "@/context/AuthContext";
 import AppShell from "@/layout/AppShell";
@@ -27,16 +27,101 @@ const pageFiles = {
   login: () => import("@/pages/Login"),
 };
 
-const Dashboard = lazy(pageFiles.dashboard);
-const History = lazy(pageFiles.history);
-const Income = lazy(pageFiles.income);
-const Compare = lazy(pageFiles.compare);
-const SpendingCategory = lazy(pageFiles.spendingCategory);
-const SpendingTitle = lazy(pageFiles.spendingTitle);
-const Analytics = lazy(pageFiles.analytics);
-const Settings = lazy(pageFiles.settings);
-const Themes = lazy(pageFiles.themes);
-const Login = lazy(pageFiles.login);
+/** Marks that the app already reloaded once to pick up a new version (stops a reload loop). */
+const RELOADED_KEY = "app-reloaded-for-update";
+
+/**
+ * reloadOnceForUpdate
+ *
+ * After a new version is put online, an open tab (or an old saved copy) can still ask for
+ * page files from the old version, which no longer exist. Reloading once fetches the new
+ * page and its new files. It reloads only once per tab session, so it never loops.
+ *
+ * @returns {boolean} True when a reload has started.
+ */
+function reloadOnceForUpdate(): boolean {
+  try {
+    if (sessionStorage.getItem(RELOADED_KEY)) return false;
+    sessionStorage.setItem(RELOADED_KEY, "1");
+  } catch {
+    return false;
+  }
+  window.location.reload();
+  return true;
+}
+
+/**
+ * openPage
+ *
+ * Loads a page file when the page is opened. If the file cannot be loaded (usually an old
+ * version's file after an update), the app reloads once to get the new version; if that
+ * already happened, the error goes on to PageLoadBoundary, which offers a reload button.
+ *
+ * @param {() => Promise<{ default: ComponentType }>} load - The page file loader.
+ * @returns {() => Promise<{ default: ComponentType }>} The same loader with the reload step.
+ */
+const openPage = (load: () => Promise<{ default: ComponentType }>) => () =>
+  load().catch((err: unknown) => {
+    if (reloadOnceForUpdate()) return new Promise<never>(() => undefined);
+    throw err;
+  });
+
+// Vite reports a file it could not load ahead of time; treat it the same way.
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    if (reloadOnceForUpdate()) event.preventDefault();
+  });
+  // The page loaded fine: a later update may reload once again.
+  window.setTimeout(() => {
+    try {
+      sessionStorage.removeItem(RELOADED_KEY);
+    } catch {
+      /* storage blocked: nothing to clear */
+    }
+  }, 10_000);
+}
+
+const Dashboard = lazy(openPage(pageFiles.dashboard));
+const History = lazy(openPage(pageFiles.history));
+const Income = lazy(openPage(pageFiles.income));
+const Compare = lazy(openPage(pageFiles.compare));
+const SpendingCategory = lazy(openPage(pageFiles.spendingCategory));
+const SpendingTitle = lazy(openPage(pageFiles.spendingTitle));
+const Analytics = lazy(openPage(pageFiles.analytics));
+const Settings = lazy(openPage(pageFiles.settings));
+const Themes = lazy(openPage(pageFiles.themes));
+const Login = lazy(openPage(pageFiles.login));
+
+/**
+ * PageLoadBoundary
+ *
+ * If a page still cannot be opened after the one automatic reload, shows a short message
+ * with a Reload button in place of a blank white page.
+ */
+class PageLoadBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div role="alert" className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-6 text-center">
+        <p className="text-lg font-bold text-foreground">This page could not open</p>
+        <p className="text-[15px] text-muted-foreground">A new version may be out. Reload to get it.</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="h-11 rounded-2xl bg-blue px-6 font-semibold text-white"
+        >
+          Reload
+        </button>
+      </div>
+    );
+  }
+}
 
 /**
  * preloadPages
@@ -54,15 +139,18 @@ function preloadPages() {
  * page
  *
  * Wraps a lazily loaded page so it can show while its file is still loading.
- * The fallback is an empty area (the shell, top bar and tabs stay visible).
+ * The fallback is an empty area (the shell, top bar and tabs stay visible). If the
+ * file cannot be loaded at all, PageLoadBoundary shows a Reload button.
  *
  * @param {LazyExoticComponent<ComponentType>} Page - The lazy page component.
  * @returns {JSX.Element} The page inside a Suspense boundary.
  */
 const page = (Page: LazyExoticComponent<ComponentType>) => (
-  <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
-    <Page />
-  </Suspense>
+  <PageLoadBoundary>
+    <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
+      <Page />
+    </Suspense>
+  </PageLoadBoundary>
 );
 
 /**

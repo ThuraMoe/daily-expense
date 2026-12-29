@@ -351,6 +351,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     const art = await p.locator('main [data-ny-behind] img').evaluate((e) => ({ src: e.currentSrc, w: e.naturalWidth }));
     ok(art.w >= 1300 && new RegExp(`art-${w < 768 ? 'phone' : 'pc'}-${scheme}`).test(art.src), `${tag}: painted sky ${art.src.split('/').pop()} ${art.w}px`);
     ok(await p.locator('main [data-ny-hero]').count() === 1, `${tag}: greeting on the sky`);
+    ok(await p.locator('main [data-ny-petals] .ny-petal').count() >= 10, `${tag}: fallen petals at the foot of the sky`);
     const cardTop = await p.locator('.bg-money').first().evaluate((e) => e.getBoundingClientRect().top);
     ok(cardTop < h * 0.5, `${tag}: money card starts in the top half (${Math.round(cardTop)}px)`);
     ok(await p.locator('[data-xm-behind], [data-snow-cap], [data-fir]').count() === 0, `${tag}: no Christmas or Forest decoration`);

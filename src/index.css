@@ -830,6 +830,28 @@ html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
   font-family: "NY Script", cursive;
   font-weight: 400;
 }
+/* New Year: the fallen petals at the foot of the Home sky drift slowly in place (a small sway
+   and turn); still when Animations are off or the phone asks for reduced motion. */
+@keyframes ny-petal-drift {
+  0%,
+  100% {
+    transform: translate3d(0, -2px, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(5px, 3px, 0) rotate(6deg);
+  }
+}
+html[data-motion="on"] .ny-petal {
+  animation-name: ny-petal-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-petal {
+    animation: none !important;
+  }
+}
 /* The year in the greeting: Playfair Display ExtraBold Italic (SIL Open Font License, see
    theme/newyear/playfair-display-OFL.txt), only these ten-odd glyphs are used. */
 @font-face {
@@ -953,7 +975,7 @@ html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
 [data-theme="newyear"] main[data-shell] {
   position: relative;
 }
-[data-theme="newyear"] main[data-shell] > *:not([data-ny-behind]):not(.fixed) {
+[data-theme="newyear"] main[data-shell] > *:not([data-ny-behind]):not([data-ny-petals]):not(.fixed) {
   z-index: 1;
 }
 /* Elements that hold New Year decoration are positioned only in this theme. */
