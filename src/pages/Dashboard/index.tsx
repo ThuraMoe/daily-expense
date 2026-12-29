@@ -56,7 +56,7 @@ import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
 import { CategoryDeco, SnowCap } from "@/components/theme/Christmas";
 import { FirSprays, type SprayPlan } from "@/components/theme/Forest";
-import { NyChartArt, NyGreeting, NyHills, NySpark } from "@/components/theme/NewYear";
+import { NyHero, NyHills, NySpark } from "@/components/theme/NewYear";
 
 /** Donut colors for the top 3 categories and "Others" (theme colors; see --donut-* in index.css). */
 const DONUT_COLORS = ["var(--donut-1)", "var(--donut-2)", "var(--donut-3)", "var(--donut-4)"];
@@ -441,8 +441,6 @@ const Dashboard = () => {
         <h2 className="flex-none text-[28px] font-bold tracking-[-0.5px] text-title md:text-[32px]">
           {isRange ? periodName : month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month, "name") : formatMonth(month)} spending
         </h2>
-        {/* New Year (PC): the greeting in the sky, right of the title. */}
-        <NyGreeting where="sky" />
       </div>
       <span className="flex flex-wrap items-baseline gap-x-3 text-[15px] text-subtitle">
         {cards.length > 1 && (
@@ -580,7 +578,6 @@ const Dashboard = () => {
 
   const dailyCard = linePoints.length > 0 && (
     <Card className="flex flex-col gap-2.5 p-5 md:px-7 md:py-6">
-      <NyChartArt />
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="flex flex-col gap-0.5">
           <span className="text-base text-muted-foreground">{isRange ? "Monthly spending" : "Daily spending"}</span>
@@ -815,6 +812,9 @@ const Dashboard = () => {
           </>
         }
       />
+
+      {/* New Year: the greeting on the painted sky (nothing in other themes). */}
+      <NyHero />
 
       {error && <div className="rounded-2xl bg-warn/10 px-4 py-3 text-sm font-medium text-warn">{error}</div>}
 

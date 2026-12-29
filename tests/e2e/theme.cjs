@@ -317,9 +317,9 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     await c.close();
   }
 
-  // 9. New Year: pick it, saved, no flash on reload; purple colours, the sky at the top, the
-  // greeting with the year from the date, daytime confetti / balloons in light (no fireworks),
-  // fireworks in dark, no lanterns, and decoration that never covers buttons or links.
+  // 9. New Year: pick it, saved, no flash on reload; purple colours, the owner's painted sky
+  // (phone or wide file, light or dark) with the greeting on it, the year from the date, the
+  // money card still in the top half, and decoration that never covers buttons or links.
   {
     const { c, p } = await open('/settings/themes', { init: [persist, watchFirstPaint] });
     const tile = (n) => p.getByRole('radio', { name: new RegExp('^' + n) });
@@ -348,8 +348,12 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     ok(/123, 91, 201|90, 58, 160/.test(money) && /svg/.test(money), `${tag}: purple money card with mountains`);
     const year = await p.evaluate(() => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); });
     ok(new RegExp('Happy\\s*New Year\\s*' + year).test(await p.locator('main').innerText()) || await p.locator(`[aria-label="Happy New Year ${year}"]`).count() > 0, `${tag}: greeting for ${year}`);
-    const fireworks = await p.locator('main svg filter feGaussianBlur').count();
-    ok(scheme === 'dark' ? fireworks > 0 : fireworks === 0, `${tag}: fireworks only at night (${fireworks})`);
+    const art = await p.locator('main [data-ny-behind] img').evaluate((e) => ({ src: e.currentSrc, w: e.naturalWidth }));
+    ok(art.w >= 1300 && new RegExp(`art-${w < 768 ? 'phone' : 'pc'}-${scheme}`).test(art.src), `${tag}: painted sky ${art.src.split('/').pop()} ${art.w}px`);
+    ok(await p.locator('main [data-ny-hero]').count() === 1, `${tag}: greeting on the sky`);
+    ok(await p.locator('main [data-ny-petals] .ny-petal').count() >= 10, `${tag}: fallen petals at the foot of the sky`);
+    const cardTop = await p.locator('.bg-money').first().evaluate((e) => e.getBoundingClientRect().top);
+    ok(cardTop < h * 0.5, `${tag}: money card starts in the top half (${Math.round(cardTop)}px)`);
     ok(await p.locator('[data-xm-behind], [data-snow-cap], [data-fir]').count() === 0, `${tag}: no Christmas or Forest decoration`);
     if (w < 768) {
       const add = await p.locator('[data-bottom-bar] button:has-text("Add expense")').evaluate((e) => getComputedStyle(e).backgroundImage);

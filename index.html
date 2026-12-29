@@ -60,7 +60,7 @@
       // so they are saved even on the very first visit.
       if ("serviceWorker" in navigator && location.hostname !== "localhost") {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("/sw.js").catch(function (err) {
+          navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(function (err) {
             console.error("Service worker failed:", err);
           });
           navigator.serviceWorker.ready.then(function (reg) {

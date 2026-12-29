@@ -7,8 +7,22 @@
  *
  * It never stores expense or income data: Firebase requests are not touched.
  * The page is always fetched fresh when online, so a new version shows at once.
+ * A page sent back in place of a missing script is never saved as that script.
  */
-const CACHE = "daily-expense-app-v2";
+// v3: a new name, so every device drops the old saved copy once (it could hold a page saved
+// in place of a script after an update, which showed a blank white page).
+const CACHE = "daily-expense-app-v3";
+
+/**
+ * Is this a real app file and not the HTML page by mistake? When a file is missing the
+ * host may answer with the page itself; that must never be saved as a script or style.
+ */
+function isRealFile(url, res) {
+  if (!res || !res.ok) return false;
+  const type = (res.headers.get("content-type") || "").toLowerCase();
+  const path = new URL(url, self.location.origin).pathname;
+  return path === "/" || !type.includes("text/html");
+}
 
 /**
  * Saves the page and the scripts, styles and icons it links to, so the app can open
@@ -25,7 +39,7 @@ async function saveAppFiles() {
   await Promise.all(
     [...files].map((f) =>
       fetch(f)
-        .then((r) => (r.ok ? cache.put(f, r) : undefined))
+        .then((r) => (isRealFile(f, r) ? cache.put(f, r) : undefined))
         .catch(() => undefined),
     ),
   );
@@ -59,7 +73,7 @@ self.addEventListener("message", (event) => {
             (hit) =>
               hit ||
               fetch(f)
-                .then((r) => (r.ok ? cache.put(f, r) : undefined))
+                .then((r) => (isRealFile(f, r) ? cache.put(f, r) : undefined))
                 .catch(() => undefined),
           ),
         ),
@@ -109,7 +123,7 @@ self.addEventListener("fetch", (event) => {
         (hit) =>
           hit ||
           fetch(req).then((res) => {
-            if (res.ok) {
+            if (isRealFile(req.url, res)) {
               const copy = res.clone();
               caches.open(CACHE).then((c) => c.put(req, copy));
             }
