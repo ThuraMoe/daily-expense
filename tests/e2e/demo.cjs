@@ -123,6 +123,19 @@ const demoKeys = (p) => p.evaluate(() => Object.keys(sessionStorage).filter((k) 
     await c.close();
   }
 
+  // 8b. The "Try demo" pill at the top shows without scrolling, even on a short phone, and starts the demo.
+  {
+    const { c, p } = await open({ w: 360, h: 640 });
+    await p.goto(BASE + '/login'); await p.waitForTimeout(1200);
+    const pill = p.getByRole('button', { name: 'Try demo', exact: true });
+    const box = await pill.boundingBox();
+    ok(box && box.y >= 0 && box.y + box.height <= 640, 'short phone: Try demo pill is on screen without scrolling');
+    await pill.click(); await p.waitForTimeout(1800);
+    ok(new URL(p.url()).pathname === '/' && await p.locator('[data-demo-bar]').isVisible(), 'Try demo pill opens the demo');
+    ok((await calls(p)).length === 0, 'Try demo pill: no Firebase call');
+    await c.close();
+  }
+
   // 9. The /demo link starts the demo; Sign in on the Demo bar ends it.
   {
     const { c, p } = await open();
