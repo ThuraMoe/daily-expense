@@ -6,7 +6,8 @@ import { ChevronRight, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useMask } from "@/context/MaskContext";
 import { useTheme, type ThemePreference } from "@/context/ThemeContext";
-import { auth } from "@/firebaseConfig";
+import { getAppAuth } from "@/firebaseConfig";
+import { leaveDemo } from "@/demo/mode";
 import TopBar from "@/layout/TopBar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Switch from "@/components/Switch";
@@ -20,7 +21,7 @@ import { todayKey } from "@/utils/period";
 import { CATEGORY_SHORTCUTS } from "@/utils/CategoryConfig";
 import { canInstall, isInstalled, onInstallChange, promptInstall } from "@/utils/install";
 import { Garland, RowDeco, SantaHat, SnowCap } from "@/components/theme/Christmas";
-import { FirSprays } from "@/components/theme/Forest";
+import { FirSprays, ForestAnimal } from "@/components/theme/Forest";
 import { useAppearance } from "@/context/AppearanceContext";
 import { themeInfo } from "@/theme/appearance";
 
@@ -101,12 +102,15 @@ const Row = ({
  *
  * The "Me" page: profile, links to Income, Spending limits (opens a window) and Compare, theme (Light / Dark / Auto),
  * "Hide amounts when app opens", Add to home screen, keyboard shortcuts (PC) and Sign out.
+ * In the demo: "Sample data" under the name, no Add to home screen, and "Sign in with
+ * Google" and "Leave demo" in place of Sign out (both end the demo and clear its data).
  *
  * @returns {JSX.Element} The Me / Settings page.
  */
 const Settings = () => {
-  const { currentUser } = useAuth() as unknown as {
+  const { currentUser, isDemo } = useAuth() as unknown as {
     currentUser: { displayName?: string | null; email?: string | null; photoURL?: string | null } | null;
+    isDemo: boolean;
   };
   const { preference, setPreference } = useTheme();
   const { active } = useAppearance();
@@ -175,6 +179,7 @@ const Settings = () => {
       <div className="flex flex-col gap-3.5 md:max-w-[640px]">
         <div className="xm-host flex items-center gap-3.5 rounded-[26px] bg-card p-4">
           <FirSprays />
+          <ForestAnimal name="hedgehog" corners={["tr", "br"]} />
           <div className="xm-host flex h-14 w-14 flex-none items-center justify-center rounded-full bg-avatar-card text-[22px] font-bold text-avatar-foreground">
             {initial}
             <SantaHat />
@@ -182,7 +187,11 @@ const Settings = () => {
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-[19px] font-bold">{name}</span>
             <span className="truncate text-[13px] text-muted-foreground">
-              {currentUser?.email ? `Signed in with Google · ${currentUser.email}` : "Signed in with Google"}
+              {isDemo
+                ? "Sample data · nothing is saved"
+                : currentUser?.email
+                  ? `Signed in with Google · ${currentUser.email}`
+                  : "Signed in with Google"}
             </span>
           </div>
           <SnowCap seed={11} />
@@ -244,6 +253,8 @@ const Settings = () => {
         </Section>
 
         <Section title="App" deco={<Garland />}>
+          {/* Not offered in the demo: installing is for the real app. */}
+          {!isDemo && (
           <Row
             label="Add to home screen"
             value={installValue}
@@ -257,11 +268,19 @@ const Settings = () => {
                   }
             }
           />
+          )}
           <Row label="Keyboard shortcuts (PC)" arrow onClick={() => setShortcutsOpen(true)} />
         </Section>
 
-        <Section>
-          <Row label="Sign out" danger onClick={() => setConfirmSignOut(true)} />
+        <Section deco={<ForestAnimal name="raccoon" />}>
+          {isDemo ? (
+            <>
+              <Row label="Sign in with Google" onClick={leaveDemo} arrow />
+              <Row label="Leave demo" danger onClick={() => setConfirmSignOut(true)} />
+            </>
+          ) : (
+            <Row label="Sign out" danger onClick={() => setConfirmSignOut(true)} />
+          )}
         </Section>
       </div>
 
@@ -327,13 +346,18 @@ const Settings = () => {
       />
       <ConfirmDialog
         open={confirmSignOut}
-        title="Sign out?"
-        message="You can sign in again with Google at any time."
-        confirmLabel="Sign out"
+        title={isDemo ? "Leave the demo?" : "Sign out?"}
+        message={
+          isDemo
+            ? "The sample data and anything you changed in the demo are cleared."
+            : "You can sign in again with Google at any time."
+        }
+        confirmLabel={isDemo ? "Leave demo" : "Sign out"}
         danger
         onConfirm={() => {
           setConfirmSignOut(false);
-          signOut(auth).catch((err) => console.error("Sign out failed:", err));
+          if (isDemo) leaveDemo();
+          else signOut(getAppAuth()).catch((err) => console.error("Sign out failed:", err));
         }}
         onCancel={() => setConfirmSignOut(false)}
       />

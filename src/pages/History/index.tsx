@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { endAt, getDatabase, onValue, orderByKey, query, ref, remove, startAt, update } from "firebase/database";
+import { appStorage } from "@/demo/mode";
+import { endAt, getDatabase, onValue, orderByKey, query, ref, remove, startAt, update } from "@/data/db";
 import type { User } from "firebase/auth";
 import { useSearchParams } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
@@ -50,6 +51,7 @@ import {
 import type { DateFilter } from "@/components/DateFilter/types";
 import { useSwipe } from "@/hooks/useSwipe";
 import Tip from "@/components/Tip";
+import { ForestAnimal } from "@/components/theme/Forest";
 
 type Mode = "day" | "month" | "year" | "range";
 
@@ -246,7 +248,7 @@ const History = () => {
   // Phone: has the user swiped a row yet? Until then, show the hint and peek the first row.
   const [swipeKnown, setSwipeKnown] = useState(() => {
     try {
-      return localStorage.getItem(SWIPE_HINT_KEY) === "1";
+      return appStorage.getItem(SWIPE_HINT_KEY) === "1";
     } catch {
       return false;
     }
@@ -256,7 +258,7 @@ const History = () => {
     if (swipeKnown) return;
     setSwipeKnown(true);
     try {
-      localStorage.setItem(SWIPE_HINT_KEY, "1");
+      appStorage.setItem(SWIPE_HINT_KEY, "1");
     } catch {
       // Only a hint: fine if it cannot be remembered.
     }
@@ -868,6 +870,7 @@ const History = () => {
           <section data-tall className="xm-host rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
             {groups.length === 0 ? (
               <div className="flex flex-col items-center gap-1 py-14 text-center">
+                <ForestAnimal name="frog" inline />
                 <p className="text-base font-semibold">{emptyText}</p>
                 {!q && <p className="text-sm text-muted-foreground">Use Add expense to log one.</p>}
               </div>
@@ -912,6 +915,8 @@ const History = () => {
             )}
             <SnowCap seed={23} />
             {groups.length > 0 && <Garland />}
+            {/* Forest: a rabbit sitting at the end of the list. */}
+            {groups.length > 0 && <ForestAnimal name="rabbit" inline />}
           </section>
         </>
       )}

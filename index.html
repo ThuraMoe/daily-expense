@@ -24,21 +24,29 @@
       // Themes & Color theme. The app (src/context/AppearanceContext.tsx) saves the theme
       // shown and the days it holds; outside those days the user's own theme is used
       // until the app works out the new one.
+      // In the demo (src/demo/mode.ts) the demo's own choices are read from this tab's
+      // sessionStorage ("demo:" keys), never the signed-in person's saved choices.
       (function () {
         var html = document.documentElement;
         try {
-          var mode = localStorage.getItem("theme");
+          var demo = sessionStorage.getItem("demo-mode") === "1";
+          var store = {
+            getItem: function (k) {
+              return demo ? sessionStorage.getItem("demo:" + k) : localStorage.getItem(k);
+            },
+          };
+          var mode = store.getItem("theme");
           var dark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           if (dark) html.classList.add("dark");
           html.style.colorScheme = dark ? "dark" : "light";
-          var saved = JSON.parse(localStorage.getItem("appearance") || "null") || {};
-          var span = JSON.parse(localStorage.getItem("appearance-active") || "null");
+          var saved = JSON.parse(store.getItem("appearance") || "null") || {};
+          var span = JSON.parse(store.getItem("appearance-active") || "null");
           var d = new Date();
           var today = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
           var theme = span && span.from <= today && today <= span.to ? span.theme : saved.theme === "christmas" || saved.theme === "forest" || saved.theme === "newyear" ? saved.theme : "color";
           html.setAttribute("data-theme", theme);
           html.setAttribute("data-color", saved.color === "violet" || saved.color === "plum" ? saved.color : "blue");
-          var bars = { christmas: ["#f6efe2", "#24100f"], forest: ["#f6f2e7", "#0a130d"], newyear: ["#f6ebf6", "#151029"] }[theme];
+          var bars = { christmas: ["#f6efe2", "#24100f"], forest: ["#f3f4e8", "#0e2c25"], newyear: ["#f6ebf6", "#151029"] }[theme];
           if (bars) {
             var metas = document.querySelectorAll('meta[name="theme-color"]');
             for (var i = 0; i < metas.length; i++)

@@ -11,6 +11,7 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 ## What Users Can Do
 
 - Sign in with Google via Firebase Authentication
+- Try the app without signing in (demo): "Try the demo" on the login page or the `/demo` link opens the whole app with made-up sample data that stays in that browser tab only; nothing is saved and Firebase is never used (owner decision, 2026-12-29; see DECISIONS, "Demo mode")
 - Log a new expense (amount, category, date, optional note)
 - View a list of their past expenses
 - Filter or browse expenses by date or category
@@ -45,7 +46,7 @@ Its job is simple: let a user log what they spent, when, and on what - then show
 
 - Create, rename, or delete expense categories - categories are predefined and fixed
 - See or access another user's data
-- Use the app without signing in
+- Use the app with their own data without signing in (only the demo, with sample data that is never saved)
 - Export data
 - Set budgets per category, or get blocked or reminded when over a limit (simple daily and monthly limits that only show progress are allowed, see Planned Features)
 - Receive notifications or reminders

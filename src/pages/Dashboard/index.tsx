@@ -9,7 +9,7 @@ import {
   ref,
   startAt,
   update,
-} from "firebase/database";
+} from "@/data/db";
 import type { User } from "firebase/auth";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowUp, CalendarDays, CircleMinus, CirclePlus, Columns3, Pencil, Search, Sparkles } from "lucide-react";
@@ -55,7 +55,7 @@ import LimitsSheet from "@/components/LimitsSheet";
 import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
 import { CategoryDeco, SnowCap } from "@/components/theme/Christmas";
-import { FirSprays, type SprayPlan } from "@/components/theme/Forest";
+import { FirSprays, ForestAnimal, ForestChartPals, ForestVine, type SprayPlan } from "@/components/theme/Forest";
 import { NyHero, NyHills, NySpark } from "@/components/theme/NewYear";
 
 /** Donut colors for the top 3 categories and "Others" (theme colors; see --donut-* in index.css). */
@@ -97,18 +97,19 @@ function currentMonth(): string {
  */
 const Card = ({ children, className = "", fir }: { children: React.ReactNode; className?: string; fir?: SprayPlan[] }) => (
   <section data-ny-host className={`xm-host rounded-[28px] bg-card md:rounded-[32px] ${className}`}>
-    {fir && <FirSprays plan={fir} />}
+    {/* Forest: leaves where `fir` says, and a vine in a free top-right corner. */}
+    <FirSprays plan={fir ?? []} />
     {children}
   </section>
 );
 
-/** Forest fir branches on Home, as in the approved mockup. */
+/** Forest leaves on Home cards (corners to try; Today: one in the top-right, owner 2026-12-29). */
 const FIR_TILES: Record<string, SprayPlan[]> = {
-  Today: [["bl", 62], ["br", 62]],
+  Today: [["tr", 62]],
   "Avg / day": [["br", 64]],
   "Days left": [["br", 58]],
 };
-const FIR_BY_CATEGORY: SprayPlan[] = [["tl", 110], ["tr", 130, true], ["bl", 100], ["br", 100]];
+const FIR_BY_CATEGORY: SprayPlan[] = [["bl", 100], ["br", 100]];
 
 /**
  * Dashboard
@@ -436,7 +437,7 @@ const Dashboard = () => {
   /* ── Sections ── */
 
   const heading = (
-    <div className="flex flex-col gap-0.5">
+    <div data-fo-glow className="flex flex-col gap-0.5">
       <div className="flex min-w-0 items-center gap-6">
         <h2 className="flex-none text-[28px] font-bold tracking-[-0.5px] text-title md:text-[32px]">
           {isRange ? periodName : month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month, "name") : formatMonth(month)} spending
@@ -603,6 +604,7 @@ const Dashboard = () => {
         height={200}
         defaultIndex={linePoints.length - 1}
         labelEvery={isRange ? (linePoints.length > 7 ? 2 : 1) : linePoints.length > 12 ? 5 : 1}
+        overlay={(pts) => <ForestChartPals pts={pts} />}
       />
     </Card>
   );
@@ -666,6 +668,8 @@ const Dashboard = () => {
         </span>
       )}
       <CategoryDeco />
+      {/* Forest: a vine hanging from the top-right corner (owner, 2026-12-29). */}
+      <ForestVine />
     </Card>
   );
 
@@ -684,6 +688,7 @@ const Dashboard = () => {
           {/* New Year: a sparkle each side of the empty message. */}
           <NySpark size={56} seed={61} className="absolute left-1 top-1/2 -translate-y-1/2 md:left-[10%]" />
           <NySpark size={48} seed={67} className="absolute right-1 top-2 md:right-[12%]" />
+          <ForestAnimal name="frog" inline />
           <p className="text-[15px] text-muted-foreground">Nothing logged today.</p>
           <button type="button" onClick={() => openAddExpense(today)} className="text-[15px] font-semibold text-link">
             Add expense

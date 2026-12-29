@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { Eye } from "lucide-react";
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 
-import { auth } from "@/firebaseConfig";
+import { getAppAuth } from "@/firebaseConfig";
+import { startDemo } from "@/demo/mode";
 import appIcon from "@/assets/app-icon.svg";
 import { FreeFlakes, GoldBorder, LoginGround, PanelScene, SantaHat, SnowCap } from "@/components/theme/Christmas";
+import { ForestScene } from "@/components/theme/Forest";
 import { NewYearScene } from "@/components/theme/NewYear";
 
 /**
@@ -25,8 +28,10 @@ function friendlyError(err: unknown): string | null {
 /**
  * Login
  *
- * Sign-in page: a stack of sample money cards, the headline and a
- * "Continue with Google" button (Firebase popup). Redirect to / after
+ * Sign-in page: a stack of sample money cards, the headline, a
+ * "Continue with Google" button (Firebase popup) and "Try the demo" (the app with
+ * sample data, no account; see src/demo/mode.ts), also as a "Try demo" pill at the
+ * top right so it shows without scrolling on every screen. Redirect to / after
  * sign-in is handled by PublicRoute in WebRoute.tsx.
  *
  * @returns {JSX.Element} The login page.
@@ -42,11 +47,15 @@ const Login = () => {
    *
    * @returns {Promise<void>}
    */
+  const tryDemo = () => {
+    if (!startDemo()) setError("This browser blocks the storage the demo needs.");
+  };
+
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await signInWithPopup(getAppAuth(), new GoogleAuthProvider());
     } catch (err: unknown) {
       console.error("Sign-in failed:", err);
       setError(friendlyError(err));
@@ -68,11 +77,24 @@ const Login = () => {
       >
         <PanelScene />
         <NewYearScene variant="login" />
+        <ForestScene variant="login" />
         <FreeFlakes count={18} seed={3} />
-        <span className="xm-host h-12 w-12 flex-none">
-          <img src={appIcon} alt="Daily Expense" width={48} height={48} className="h-12 w-12" />
-          <SantaHat />
-        </span>
+        <div className="flex items-center justify-between gap-3">
+          <span className="xm-host h-12 w-12 flex-none">
+            <img src={appIcon} alt="Daily Expense" width={48} height={48} className="h-12 w-12" />
+            <SantaHat />
+          </span>
+          {/* Seen at once on every screen, even short phones where the buttons at the bottom need a scroll. */}
+          <button
+            type="button"
+            onClick={tryDemo}
+            data-glossy
+            className="relative z-[2] flex h-11 items-center gap-2 rounded-full bg-selected px-4 text-[15px] font-bold text-selected-foreground shadow-[0_4px_14px_rgba(0,0,0,0.18)]"
+          >
+            <Eye size={18} strokeWidth={2.2} aria-hidden="true" />
+            Try demo
+          </button>
+        </div>
 
         {/* Sample card stack (illustration only) */}
         <div className="relative mt-6 h-[230px]" aria-hidden="true">
@@ -87,7 +109,7 @@ const Login = () => {
           </div>
         </div>
 
-        {/* Same 22px gap as the page column; Forest puts a soft fog band behind this pair. */}
+        {/* Same 22px gap as the page column. */}
         <div data-fo-login-text className="flex flex-col gap-[22px]">
           <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-1px] text-title">Know where every dollar goes.</h1>
           <p className="text-[17px] leading-normal text-muted-foreground">
@@ -122,6 +144,20 @@ const Login = () => {
             </svg>
           </span>
           {isLoading ? "Signing in…" : "Continue with Google"}
+        </button>
+
+        {/* Try the app without signing in: sample data in this tab only (src/demo). */}
+        <button
+          type="button"
+          onClick={tryDemo}
+          data-frost
+          className="relative z-[2] -mt-2 flex h-[60px] items-center justify-center gap-3 rounded-[22px] border-2 border-selected bg-card text-left text-foreground shadow-[0_4px_14px_rgba(0,0,0,0.10)]"
+        >
+          <Eye size={22} strokeWidth={2} aria-hidden="true" className="flex-none" />
+          <span className="flex flex-col">
+            <span className="text-[17px] font-bold leading-tight">Try the demo</span>
+            <span className="text-xs font-medium text-muted-foreground">No account needed · nothing is saved</span>
+          </span>
         </button>
       </div>
     </div>

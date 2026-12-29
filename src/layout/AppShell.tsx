@@ -14,11 +14,13 @@ import { NavLink, Outlet, useLocation, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext";
 import { useAppearance } from "@/context/AppearanceContext";
 import { PanelProvider, usePanels } from "@/context/PanelContext";
+import DemoBar from "@/demo/DemoBar";
 import PanelHost from "@/layout/PanelHost";
 import { formatDay } from "@/utils/period";
 import appIcon from "@/assets/app-icon.svg";
 import Tip from "@/components/Tip";
 import { FallingSnow, SnowCap, TopScene } from "@/components/theme/Christmas";
+import { ForestScene } from "@/components/theme/Forest";
 import { NewYearScene, NySpark } from "@/components/theme/NewYear";
 
 interface NavItem {
@@ -391,7 +393,9 @@ const ShellLayout = () => {
       >
         <TopScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
         <NewYearScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
+        <ForestScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
         <FallingSnow />
+        <DemoBar />
         <Outlet />
       </main>
       <PhoneBottomBar />

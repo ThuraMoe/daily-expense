@@ -92,22 +92,24 @@ function read(q: any) {
 }
 function notify() { for (const l of [...listeners]) l.cb(read(l.q)); }
 const delay = () => new Promise((r) => setTimeout(r, W.__delay ?? 120));
-export const getDatabase = () => ({});
-export const ref = (_db: any, path = "") => ({ path, key: parts(path).pop() ?? null });
-export const orderByKey = () => ({});
-export const limitToFirst = (n: number) => ({ limit: n });
-export const startAt = (v: string) => ({ start: v });
-export const endAt = (v: string) => ({ end: v });
-export const query = (r: any, ...c: any[]) => Object.assign({}, r, ...c);
-export const get = async (q: any) => { await delay(); if (W.__fail) throw new Error("boom"); return read(q); };
-export const onValue = (q: any, cb: any, err?: any) => {
+// Every call is noted in window.__fbCalls, so demo.cjs can check the demo never uses Firebase.
+const note = (name: string) => { (W.__fbCalls ??= []).push(`db.${name}`); };
+export const getDatabase = () => { note("getDatabase"); return ({}); };
+export const ref = (_db: any, path = "") => { note("ref"); return ({ path, key: parts(path).pop() ?? null }); };
+export const orderByKey = () => { note("orderByKey"); return ({}); };
+export const limitToFirst = (n: number) => { note("limitToFirst"); return ({ limit: n }); };
+export const startAt = (v: string) => { note("startAt"); return ({ start: v }); };
+export const endAt = (v: string) => { note("endAt"); return ({ end: v }); };
+export const query = (r: any, ...c: any[]) => { note("query"); return Object.assign({}, r, ...c); };
+export const get = async (q: any) => { note("get"); await delay(); if (W.__fail) throw new Error("boom"); return read(q); };
+export const onValue = (q: any, cb: any, err?: any) => { note("onValue");
   const l = { path: q.path, q, cb };
   setTimeout(() => { if (W.__fail) { err?.(new Error("boom")); return; } listeners.push(l); cb(read(q)); }, W.__delay ?? 120);
   return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); };
 };
-export const push = (r: any) => { const key = `-Z${String(Date.now())}${String(pushN++).padStart(4, "0")}`; return { path: `${r.path}/${key}`, key }; };
-export const set = async (r: any, v: any) => { await delay(); setAt(r.path, v); notify(); };
-export const update = async (r: any, v: any) => { await delay(); for (const [k, val] of Object.entries(v)) setAt(`${r.path}/${k}`, val); notify(); };
-export const remove = async (r: any) => { await delay(); setAt(r.path, null); notify(); };
-export const child = (r: any, p: string) => ({ path: `${r.path}/${p}`, key: p });
+export const push = (r: any) => { note("push"); const key = `-Z${String(Date.now())}${String(pushN++).padStart(4, "0")}`; return { path: `${r.path}/${key}`, key }; };
+export const set = async (r: any, v: any) => { note("set"); await delay(); setAt(r.path, v); notify(); };
+export const update = async (r: any, v: any) => { note("update"); await delay(); for (const [k, val] of Object.entries(v)) setAt(`${r.path}/${k}`, val); notify(); };
+export const remove = async (r: any) => { note("remove"); await delay(); setAt(r.path, null); notify(); };
+export const child = (r: any, p: string) => { note("child"); return ({ path: `${r.path}/${p}`, key: p }); };
 export type DataSnapshot = Snap;

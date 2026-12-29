@@ -10,6 +10,7 @@ import { Component, lazy, Suspense, useEffect, type ComponentType, type LazyExot
 
 import { useAuth } from "@/context/AuthContext";
 import AppShell from "@/layout/AppShell";
+import DemoStart from "@/demo/DemoStart";
 
 // Each page is its own file, loaded when it is first opened, so the first screen
 // downloads less. After the first screen shows, the other pages load quietly in
@@ -157,6 +158,7 @@ const page = (Page: LazyExoticComponent<ComponentType>) => (
  * ProtectedRoute
  *
  * Wraps child routes and redirects to /login if the user is not authenticated.
+ * In demo mode the made-up demo account counts as signed in (see AuthContext).
  *
  * @returns {JSX.Element} The child outlet if authenticated, or a redirect to /login.
  */
@@ -173,7 +175,8 @@ const ProtectedRoute = () => {
 /**
  * PublicRoute
  *
- * Wraps public routes and redirects to / if the user is already authenticated.
+ * Wraps public routes (/login, /demo) and redirects to / if the user is already
+ * authenticated or the demo is on.
  *
  * @returns {JSX.Element} The child outlet if not authenticated, or a redirect to /.
  */
@@ -234,6 +237,8 @@ const buildRouter = () => {
       element: <PublicRoute />,
       children: [
         { path: "/login", element: page(Login) },
+        // Try the app without signing in (sample data in this tab only).
+        { path: "/demo", element: <DemoStart /> },
       ],
     },
   ]);

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { getDatabase, onValue, ref, set, update } from "firebase/database";
+import { getDatabase, onValue, ref, set, update } from "@/data/db";
 
 import { app } from "@/firebaseConfig";
 import { useAuth } from "@/context/AuthContext";

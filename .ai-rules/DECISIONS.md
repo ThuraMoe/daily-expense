@@ -255,7 +255,21 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 ---
 
-## Forest theme: how it is built (TASK-033, 2026-12-28)
+## Forest theme: redone with a painted banner (2026-12-29)
+
+**Decision:** (replaces the glass style below; the owner did not like it)
+- No full-page photo and no glass. The owner's own painted forest (morning sun for light, moonlit night for dark; phone 1672 px and PC 2172 px wide, never upscaled, webp with a jpg fallback in `src/theme/forest/`) is a band at the top of every page and the login card that fades into the page, like New Year: `ForestScene` in `src/components/theme/Forest.tsx` (PC: about half the screen high on every page, owner 2026-12-29; phone Home 290px, other phone pages 200px; login 300px).
+- Dark green colours: pine green money card and big buttons, cream page with white cards (light), deep green page and cards (dark). Cards are solid with a thin rim and a soft shadow.
+- Titles and notes on the painting have no box: a soft glow in the page colour behind the letters (`text-shadow` on `<main>`, taken off inside cards, buttons, fields and popups).
+- Leaves: a few fall slowly over the banner (`ForestFall`), and one or two rest on card corners (`FirSprays`, the old name kept; art in `src/theme/forest/leaf.ts`). Card leaves measure the card and never cover text, numbers, icons, buttons or fields. Never in the way of a tap; still with Animations off or reduced motion.
+- Animals (owner's paintings, 2026-12-29, cut out without their grass, webp at 2x in `src/theme/forest/animals/`): `ForestAnimal` puts one in a free card corner (measured, like the leaves; left out when no corner is free) or in the flow (`inline`); `ForestChartPals` puts a bird (an owl at night) on the highest point of the right half of the daily line and a small butterfly above its lowest stretch. Vine (owner's painting, `ForestVine`): hanging from the By category top-right corner, the largest size that clears everything; other cards (via `FirSprays`) get the green or the purple vine, mixed per card, sized to fit, only where the top-right corner is free and no corner animal or vine is there; frog: empty lists; rabbit: end of the History list; fawn: Income card; fox: end of Compare; hedgehog and raccoon: Me. A little dimmer in dark mode, soft shadow under each, never in the way of a tap; the butterfly is still with reduced motion. The daily line is forest green in Forest. At night (dark mode only): the owl, a luna moth in place of the butterfly, half the falling leaves, a few softly glowing fireflies drifting over the banner and three or four bats of different sizes crossing the sky each way at their own times.
+- The old glass hooks (`data-frost`, `data-photo-chip`, `data-dim`, `data-fade`, `data-tall`, …) stay in the markup but do nothing now; `data-glossy` still marks the big filled buttons.
+
+**Why:** The owner asked for Forest in the New Year way (short banner, data visible at once), sent the paintings and approved `previews/forest-art-preview-v3.png`.
+
+---
+
+## Forest theme: how it is built (TASK-033, 2026-12-28) (replaced 2026-12-29)
 
 **Decision:**
 - Forest is one CSS block in `src/index.css` (`[data-theme="forest"]` and `.dark[data-theme="forest"]`): theme tokens plus rules on existing classes (`.bg-card` becomes glass; `.bg-card`, `.bg-panel` and `.bg-soft` inside glass lose their fill and keep a thin line; `.bg-selected` gets a small gloss; `.bg-money` and `.bg-income-card` get a rim and shine). Rims and lines are inset shadows, never real borders, so nothing moves by a pixel.
@@ -281,3 +295,18 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 - Colours are CSS variables in `[data-theme="newyear"]` / `.dark[data-theme="newyear"]` in `src/index.css`; money cards (Home, History summary, Income, Login sample) get the mountains art through CSS on `.bg-money` / `.bg-income-card`.
 - The only layout change: on phone the money card is 54px taller in this theme, for the greeting.
 - Update 2026-12-29 (owner): the drawn sky (gradient, sun, clouds, mountains, balloons, fireworks) is replaced by the owner's own painted backgrounds, which he gave for this app (blossom branch, dawn sky, mountains, fireworks; light = morning, dark = night). The owner then sent large versions (PC 2986 x 1280, phone 2688 x 1512; smaller branch, fallen petals at the bottom) and approved the composite preview `previews/new-year-art-preview-v3.png`. Files: `src/theme/newyear/art-pc-{light,dark}-{1x,2x}.webp` (1493 / 2986 px, picked by screen density) + `.jpg` (1493 px), `art-phone-{light,dark}.{webp,jpg}` (1344 px); never upscaled. `NewYearScene` shows them pinned left (the branch always shows), covering the width and fading into the page before the fallen petals reach the cards: phone Home the whole painting (16:9), PC Home 340px (light keeps the part from the branch to the mountains, dark from the branch to the horizon), other pages 170 / 230px, Login 300px; it scrolls with the page. The greeting is real text over it (`NyHero`, between the top bar and the Home content): "Happy New Year" in Great Vibes and the year in Playfair Display ExtraBold Italic (OFL, self-hosted), gold gradient with a glow. The year is `greetingYear()` (December: next year; from 1 January: this year), so it changes by itself every year. The fallen petals at the bottom of the paintings are cut out into their own transparent strips (`petals-{pc,phone}-{light,dark}.webp`, boxes in `PETALS`) and shown by `NyPetals` on Home as a crisp layer where the painting fades out (phone: where they are painted; PC: along the bottom of the 340px band), each petal drifting slowly in place (owner chose this over a taller band, 2026-12-29). The owner asked to keep this band short so the spending card shows at once, so `NyGreeting` (inside the phone money card and beside the PC title), the 54px taller phone money card and `NyChartArt` are gone.
+
+## Demo mode: try the app without signing in (owner decision, 2026-12-29)
+
+**Decision:** Visitors can try the whole app without signing in. "Try the demo" on the login page and the `/demo` link start it. The owner chose: the demo's changes stay until the tab closes (reset on Leave demo and Sign in); both ways in; the demo opens with today's festival theme when there is one (New Year now), otherwise Color. Every built theme can be picked on any day in the demo (as in the app); themes not built yet stay "Coming soon".
+
+**Safety first (owner: the demo must never be a way into his data):**
+- The demo never uses Firebase. `src/data/db.ts` gives the demo its own small database (`src/demo/store.ts`); every real database function there also throws while the demo switch is on. `getAppAuth()` in `src/firebaseConfig.ts` throws in the demo, so Firebase sign-in is never started and a saved sign-in on the browser is never read. Analytics is not started in the demo.
+- The demo account is made up (`uid` "demo", name "Demo", no email). The demo store only reads and writes inside `expenses/users/demo`; any other path reads as empty and writing there fails.
+- Sample data (`src/demo/seed.ts`, about 95 days ending today, $ ៛ Ks, income, a limit) and every demo choice live in this tab's sessionStorage: the switch `demo-mode` and keys starting `demo:`. The signed-in person's localStorage keys (theme, appearance, last currency, hints) are never read or written in the demo (`appStorage` in `src/demo/mode.ts`; the start-up script in index.html does the same).
+- A signed-in browser cannot start the demo: `/demo` and `/login` send a signed-in person to their own Home. Starting and leaving the demo reload the page, so nothing in memory carries across.
+- `scripts/check-demo-safety.mjs` (part of `npm run lint`) fails if a file goes around these doors. `tests/e2e/demo.cjs` fails if the demo makes any Firebase call.
+
+**What the demo changes on screen:** a Demo bar at the top of every page ("Sample data. Nothing you do here is saved." and Sign in); Me shows "Demo · Sample data · nothing is saved", no Add to home screen, and "Sign in with Google" and "Leave demo" in place of Sign out.
+
+**Outside the code (owner checks in the Firebase console):** see `.ai-rules/firebase-rules.md`. The database rules are not in this repo, so they cannot be checked here.

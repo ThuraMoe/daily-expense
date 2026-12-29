@@ -20,6 +20,9 @@ interface LineChartProps {
   defaultIndex?: number;
   /** Show only every n-th x label (others stay empty). */
   labelEvery?: number;
+  /** Extra things drawn on the line, under the tooltip (theme decoration). Gets each point:
+   *  across the chart in percent and down from the top in px. */
+  overlay?: (pts: { x: number; y: number }[]) => React.ReactNode;
 }
 
 /**
@@ -66,7 +69,7 @@ function smoothPath(pts: { x: number; y: number }[]): string {
  *
  * @param {LineChartProps} props
  */
-const LineChart = ({ points, height = 200, defaultIndex, labelEvery = 1 }: LineChartProps) => {
+const LineChart = ({ points, height = 200, defaultIndex, labelEvery = 1, overlay }: LineChartProps) => {
   const { masked } = useMask();
   const gradientId = useId();
   const [hover, setHover] = useState<number | null>(null);
@@ -150,6 +153,7 @@ const LineChart = ({ points, height = 200, defaultIndex, labelEvery = 1 }: LineC
           );
         })}
       </svg>
+      {overlay?.(coords.map((c) => ({ x: (c.x / W) * 100, y: c.y })))}
       {/* Point dot (HTML so it stays round when the SVG stretches) */}
       <span
         className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card bg-chart-violet"
