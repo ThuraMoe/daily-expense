@@ -28,6 +28,7 @@ import { useForest } from "@/context/AppearanceContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { leafSvg } from "@/theme/forest/leaf";
+import vineImg from "@/theme/forest/vine.webp";
 import { useRemeasure } from "./Christmas";
 import { contentBoxes, hits, type Box } from "./measure";
 
@@ -504,5 +505,71 @@ export const ForestChartPals = ({ pts }: { pts: ChartSpot[] }) => {
         </span>
       )}
     </>
+  );
+};
+
+/** Where the corner vine has leaves, as parts of its box (left, top, right, bottom, 0 to 1):
+ *  the branch along the top, then the vine hanging down the right side. */
+const VINE_SHAPE = [
+  [0, 0, 1, 0.34],
+  [0.5, 0.34, 1, 0.5],
+  [0.66, 0.5, 1, 1],
+] as const;
+
+/**
+ * ForestVine
+ *
+ * The owner's painted vine hanging from a card's top-right corner, inside its rounded corner
+ * (Forest theme only; a little dimmer at night). It measures the card and takes the largest
+ * size at which no leaf covers text, numbers, bars, icons or buttons, or is left out. Put it
+ * as a direct child of a card that has the `xm-host` class.
+ */
+export const ForestVine = () => {
+  const forest = useForest();
+  const ref = useRef<HTMLDivElement>(null);
+  const last = useRef("");
+
+  useRemeasure(
+    () => {
+      const layer = ref.current;
+      const card = layer?.parentElement;
+      const img = layer?.firstElementChild as HTMLImageElement | null;
+      if (!layer || !card || !img) return;
+      const W = card.clientWidth;
+      const H = card.clientHeight;
+      const obstacles = [...contentBoxes(card, true), ...filledBoxes(card)].filter((b) => b.right - b.left < W * 0.9 || b.bottom - b.top < H * 0.9);
+      const key = `${W}/${H}/${obstacles.map((b) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`).join(";")}`;
+      if (key === last.current) return;
+      last.current = key;
+      for (const w of [124, 110, 96, 84, 72]) {
+        // The right tenth of the painting runs off the card edge, so the hanging vine follows it.
+        const h = (w * 259) / 240;
+        const off = Math.round(w * 0.12);
+        const parts: Box[] = VINE_SHAPE.map(([l, t, r, b]) => ({ left: W + off - w + l * w, top: t * h, right: Math.min(W, W + off - w + r * w), bottom: b * h }));
+        if (parts.some((p) => hits(p, obstacles, 4))) continue;
+        img.style.width = `${w}px`;
+        img.style.right = `-${off}px`;
+        img.style.visibility = "visible";
+        return;
+      }
+      img.style.visibility = "hidden";
+    },
+    () => ref.current?.parentElement,
+    forest
+  );
+
+  if (!forest) return null;
+  return (
+    <div ref={ref} data-deco aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] overflow-hidden rounded-[inherit]">
+      <img
+        data-fo-animal
+        src={vineImg}
+        alt=""
+        draggable={false}
+        decoding="async"
+        className="fo-animal-img absolute right-0 top-0 h-auto"
+        style={{ width: 96, visibility: "hidden" }}
+      />
+    </div>
   );
 };

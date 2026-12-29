@@ -55,7 +55,7 @@ import LimitsSheet from "@/components/LimitsSheet";
 import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
 import { CategoryDeco, SnowCap } from "@/components/theme/Christmas";
-import { FirSprays, ForestAnimal, ForestChartPals, type SprayPlan } from "@/components/theme/Forest";
+import { FirSprays, ForestAnimal, ForestChartPals, ForestVine, type SprayPlan } from "@/components/theme/Forest";
 import { NyHero, NyHills, NySpark } from "@/components/theme/NewYear";
 
 /** Donut colors for the top 3 categories and "Others" (theme colors; see --donut-* in index.css). */
@@ -667,8 +667,8 @@ const Dashboard = () => {
         </span>
       )}
       <CategoryDeco />
-      {/* Forest: a squirrel at the free end of the title row. */}
-      <ForestAnimal name="squirrel" corners={["tr"]} />
+      {/* Forest: a vine hanging from the top-right corner (owner, 2026-12-29). */}
+      <ForestVine />
     </Card>
   );
 
