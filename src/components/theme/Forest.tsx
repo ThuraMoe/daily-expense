@@ -1,11 +1,15 @@
 import { useId, useRef } from "react";
 
+import batImg from "@/theme/forest/animals/bat.webp";
 import birdImg from "@/theme/forest/animals/bird.webp";
 import butterflyImg from "@/theme/forest/animals/butterfly.webp";
 import fawnImg from "@/theme/forest/animals/fawn.webp";
 import foxImg from "@/theme/forest/animals/fox.webp";
 import frogImg from "@/theme/forest/animals/frog.webp";
+import fireflyAImg from "@/theme/forest/animals/firefly-a.webp";
+import fireflyBImg from "@/theme/forest/animals/firefly-b.webp";
 import hedgehogImg from "@/theme/forest/animals/hedgehog.webp";
+import lunaMothImg from "@/theme/forest/animals/luna-moth.webp";
 import owlImg from "@/theme/forest/animals/owl.webp";
 import rabbitImg from "@/theme/forest/animals/rabbit.webp";
 import raccoonImg from "@/theme/forest/animals/raccoon.webp";
@@ -216,17 +220,30 @@ const ART = {
  * ForestFall
  *
  * A few leaves falling slowly over the banner, each swaying and turning at its own pace and
- * fading out before the cards. Still (scattered over the banner) when Animations are off or
- * the phone asks for reduced motion.
+ * fading out before the cards; at night fewer leaves, a few softly glowing fireflies drifting
+ * and one bat crossing the sky now and then. Still (scattered over the banner) when
+ * Animations are off or the phone asks for reduced motion.
  *
  * @param {number} count - How many leaves.
  * @param {number} height - The banner's height (px): leaves fall that far.
- * @param {boolean} dark - Night colours.
+ * @param {boolean} dark - Night colours (and the night creatures).
+ * @param {boolean} wide - The PC banner (a few more fireflies).
  */
-const ForestFall = ({ count, height, dark }: { count: number; height: number; dark: boolean }) => {
+const ForestFall = ({ count, height, dark, wide }: { count: number; height: number; dark: boolean; wide: boolean }) => {
   const rn = seeded(count * 13 + height);
-  const leaves = Array.from({ length: count }, (_, i) => ({
-    x: ((i + 0.2 + rn() * 0.6) / count) * 100,
+  // At night half the leaves make room for a few glowing fireflies and one bat.
+  const leafCount = dark ? Math.ceil(count / 2) : count;
+  const flies = dark
+    ? Array.from({ length: wide ? 5 : 3 }, (_, i) => ({
+        x: 8 + ((i + 0.3 + rn() * 0.4) / (wide ? 5 : 3)) * 84,
+        y: Math.round(height * (0.3 + rn() * 0.45)),
+        dur: 13 + Math.round(rn() * 7),
+        delay: Math.round(rn() * 12),
+        src: i % 2 ? fireflyBImg : fireflyAImg,
+      }))
+    : [];
+  const leaves = Array.from({ length: leafCount }, (_, i) => ({
+    x: ((i + 0.2 + rn() * 0.6) / leafCount) * 100,
     size: 13 + Math.round(rn() * 6),
     rest: Math.round(height * (0.12 + rn() * 0.6)),
     dur: 14 + Math.round(rn() * 9),
@@ -261,6 +278,20 @@ const ForestFall = ({ count, height, dark }: { count: number; height: number; da
           />
         </span>
       ))}
+      {flies.map((f, i) => (
+        <span
+          key={`f${i}`}
+          className="fo-firefly absolute"
+          style={{ left: `${f.x}%`, top: f.y, animationDuration: `${f.dur}s, ${3 + (i % 3)}s`, animationDelay: `-${f.delay}s, -${i}s` }}
+        >
+          <img src={f.src} alt="" draggable={false} decoding="async" className="block h-[13px] w-[14px]" />
+        </span>
+      ))}
+      {dark && (
+        <span className="fo-bat absolute" style={{ top: Math.round(height * (wide ? 0.14 : 0.2)) }}>
+          <Critter name="bat" shadow={false} className="fo-bat-bob block" />
+        </span>
+      )}
     </div>
   );
 };
@@ -307,7 +338,7 @@ export const ForestScene = ({ variant, routeKey }: { variant: "home" | "page" | 
           </picture>
         </div>
       </div>
-      <ForestFall key={`f${routeKey}`} count={variant === "home" ? (isDesktop ? 10 : 6) : isDesktop ? 6 : 4} height={height} dark={dark} />
+      <ForestFall key={`f${routeKey}`} count={variant === "home" ? (isDesktop ? 10 : 6) : isDesktop ? 6 : 4} height={height} dark={dark} wide={wide} />
     </>
   );
 };
@@ -325,6 +356,8 @@ const ANIMALS = {
   hedgehog: { src: hedgehogImg, w: 42, ratio: 69 / 88 },
   raccoon: { src: raccoonImg, w: 40, ratio: 82 / 84 },
   frog: { src: frogImg, w: 44, ratio: 66 / 88 },
+  bat: { src: batImg, w: 32, ratio: 30 / 64 },
+  lunaMoth: { src: lunaMothImg, w: 18, ratio: 24 / 36 },
 };
 
 /** One of the Forest animals. */
@@ -430,8 +463,8 @@ export interface ChartSpot {
  * ForestChartPals
  *
  * Forest animals on the daily line chart: a bird (an owl at night) perched on the highest
- * point of the right half of the line, so it follows the data, and a small butterfly
- * fluttering slowly above the lowest point of the rest. Under the chart's tooltip, never
+ * point of the right half of the line, so it follows the data, and a small butterfly (a luna
+ * moth at night) fluttering slowly above the lowest stretch of the rest. Under the chart's tooltip, never
  * in the way of a tap. Nothing in other themes, or with too few points.
  *
  * @param {ChartSpot[]} pts - The line's points.
@@ -467,7 +500,7 @@ export const ForestChartPals = ({ pts }: { pts: ChartSpot[] }) => {
       />
       {low >= 0 && lowTop > 40 && (
         <span className="pointer-events-none absolute z-[1]" style={{ left: `${pts[low].x}%`, top: lowTop - 30 }}>
-          <Critter name="butterfly" shadow={false} className="fo-flutter block" />
+          <Critter name={dark ? "lunaMoth" : "butterfly"} shadow={false} className="fo-flutter block" />
         </span>
       )}
     </>
