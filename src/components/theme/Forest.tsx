@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import batImg from "@/theme/forest/animals/bat.webp";
 import birdImg from "@/theme/forest/animals/bird.webp";
@@ -222,7 +222,7 @@ const ART = {
  *
  * A few leaves falling slowly over the banner, each swaying and turning at its own pace and
  * fading out before the cards; at night fewer leaves, a few softly glowing fireflies drifting
- * and one bat crossing the sky now and then. Still (scattered over the banner) when
+ * and a few bats of different sizes crossing the sky each way now and then. Still (scattered over the banner) when
  * Animations are off or the phone asks for reduced motion.
  *
  * @param {number} count - How many leaves.
@@ -241,6 +241,18 @@ const ForestFall = ({ count, height, dark, wide }: { count: number; height: numb
         dur: 13 + Math.round(rn() * 7),
         delay: Math.round(rn() * 12),
         src: i % 2 ? fireflyBImg : fireflyAImg,
+      }))
+    : [];
+  // A few bats of different sizes cross the sky now and then, some each way, at their own
+  // heights and times (never all at once).
+  const bats = dark
+    ? Array.from({ length: wide ? 4 : 3 }, (_, i) => ({
+        back: i % 2 === 1,
+        size: [30, 22, 26, 18][i],
+        top: Math.round(height * [0.1, 0.24, 0.16, 0.32][i]),
+        x: [62, 28, 80, 45][i],
+        dur: [46, 58, 52, 64][i],
+        delay: [8, 30, 44, 18][i],
       }))
     : [];
   const leaves = Array.from({ length: leafCount }, (_, i) => ({
@@ -288,21 +300,51 @@ const ForestFall = ({ count, height, dark, wide }: { count: number; height: numb
           <img src={f.src} alt="" draggable={false} decoding="async" className="block h-[13px] w-[14px]" />
         </span>
       ))}
-      {dark && (
-        <span className="fo-bat absolute" style={{ top: Math.round(height * (wide ? 0.14 : 0.2)) }}>
-          <Critter name="bat" shadow={false} className="fo-bat-bob block" />
+      {bats.map((b, i) => (
+        <span
+          key={`b${i}`}
+          className={`absolute ${b.back ? "fo-bat-back" : "fo-bat"}`}
+          style={{ top: b.top, left: `${b.x}%`, animationDuration: `${b.dur}s`, animationDelay: `-${b.delay}s` }}
+        >
+          <Critter
+            name="bat"
+            shadow={false}
+            className="fo-bat-bob block"
+            style={{ width: b.size, height: Math.round((b.size * 30) / 64), animationDuration: `${1.5 + (i % 3) * 0.3}s` }}
+          />
         </span>
-      )}
+      ))}
     </div>
   );
 };
+
+/**
+ * useScreenHeight
+ *
+ * The window's height in px, kept up to date while `on` (for the PC banner's height).
+ *
+ * @param {boolean} on - Listen only while the Forest theme is shown.
+ * @returns {number} The height.
+ */
+function useScreenHeight(on: boolean): number {
+  const [h, setH] = useState(() => (typeof window === "undefined" ? 800 : window.innerHeight));
+  useEffect(() => {
+    if (!on) return;
+    const update = () => setH(window.innerHeight);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [on]);
+  return h;
+}
 
 /**
  * ForestScene
  *
  * The owner's painted forest at the top of every page: a band across the width that fades
  * softly into the page, with a few leaves falling over it. It scrolls away with the page.
- * Phone Home gets a 290px band, PC Home 320px; other pages and the login card a shorter one.
+ * On PC it reaches down to about half the screen; phone Home gets a 290px band, other phone
+ * pages and the login card a shorter one.
  * Put it first in `<main>` (or a page's own frame); it sits behind the page.
  *
  * @param {"home" | "page" | "login"} variant - Home gets the taller band.
@@ -312,10 +354,19 @@ export const ForestScene = ({ variant, routeKey }: { variant: "home" | "page" | 
   const on = useForest();
   const dark = useTheme().theme === "dark";
   const isDesktop = useIsDesktop();
+  const screenH = useScreenHeight(on);
   if (!on) return null;
   const wide = isDesktop && variant !== "login";
   const art = ART[wide ? "pc" : "phone"][dark ? "dark" : "light"];
-  const height = variant === "home" ? (isDesktop ? 320 : 290) : variant === "login" ? 300 : isDesktop ? 230 : 200;
+  // PC: the painting reaches down to about half the screen (owner, 2026-12-29), never less
+  // than before.
+  const height = wide
+    ? Math.max(variant === "home" ? 320 : 230, Math.round(screenH * 0.5))
+    : variant === "home"
+      ? 290
+      : variant === "login"
+        ? 300
+        : 200;
   const fade = "linear-gradient(to bottom, #000 0%, #000 55%, transparent 96%)";
   // Phone Home at night: the painting sits 52px lower, so the moon shows to the right of the
   // page title instead of behind the round buttons (owner, 2026-12-29). The strip above it is
