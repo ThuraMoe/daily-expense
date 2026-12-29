@@ -102,9 +102,9 @@ const Card = ({ children, className = "", fir }: { children: React.ReactNode; cl
   </section>
 );
 
-/** Forest fir branches on Home, as in the approved mockup. */
+/** Forest leaves on Home cards (corners to try; Today: one in the top-right, owner 2026-12-29). */
 const FIR_TILES: Record<string, SprayPlan[]> = {
-  Today: [["bl", 62], ["br", 62]],
+  Today: [["tr", 62]],
   "Avg / day": [["br", 64]],
   "Days left": [["br", 58]],
 };

@@ -71,6 +71,28 @@ function autoPlan(w: number, h: number): SprayPlan[] {
 }
 
 /**
+ * filledBoxes
+ *
+ * Boxes of elements inside a card that are painted with a gradient or picture (such as the
+ * coloured part of a bar), which a background-colour check alone would miss.
+ *
+ * @param {HTMLElement} card - The card.
+ * @returns {Box[]} Boxes relative to the card's top-left corner.
+ */
+function filledBoxes(card: HTMLElement): Box[] {
+  const cr = card.getBoundingClientRect();
+  const out: Box[] = [];
+  for (const el of Array.from(card.querySelectorAll<HTMLElement>("*"))) {
+    if (el.closest("[data-deco]") || el.closest("svg")) continue;
+    if (getComputedStyle(el).backgroundImage === "none") continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    out.push({ left: r.left - cr.left, top: r.top - cr.top, right: r.right - cr.left, bottom: r.bottom - cr.top });
+  }
+  return out;
+}
+
+/**
  * FirSprays
  *
  * A leaf or two resting in the corners of a card (Forest theme only), as if they had just
@@ -97,7 +119,10 @@ export const FirSprays = ({ plan, seed, as = "div" }: { plan?: SprayPlan[]; seed
       if (!layer || !card) return;
       const W = card.clientWidth;
       const H = card.clientHeight;
-      const obstacles = contentBoxes(card);
+      // Text, icons and controls, plus anything with its own fill (bars, chips, inner boxes),
+      // so a leaf never sits on a progress bar either.
+      // (A layer that fills the whole card, like the money card's colour, is not in the way.)
+      const obstacles = [...contentBoxes(card, true), ...filledBoxes(card)].filter((b) => b.right - b.left < W * 0.9 || b.bottom - b.top < H * 0.9);
       const spots = (plan ?? autoPlan(W, H)).slice(0, 2);
       const key = `${dark}/${W}/${H}/${obstacles.map((b) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`).join(";")}`;
       if (key === last.current) return;
@@ -120,7 +145,7 @@ export const FirSprays = ({ plan, seed, as = "div" }: { plan?: SprayPlan[]; seed
               right: right ? W - inset : inset + s,
               bottom: bottom ? H - inset : inset + s,
             };
-            if (hits(box, obstacles, 3)) continue;
+            if (hits(box, obstacles, 4)) continue;
             out.push(
               `<span class="fo-rest" style="position:absolute;left:${box.left}px;top:${box.top}px;width:${s}px;height:${s}px;--fo-r:${angle}deg;animation-delay:-${delay}s">${leafSvg(kind, dark)}</span>`
             );
