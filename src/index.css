@@ -818,9 +818,9 @@ html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
 }
 
 /* ── New Year theme (29 Dec – 4 Jan; guide .ai-rules/design/themes/newyear/IMPLEMENT.md) ──
-   Purple and gold. Light mode is a daytime New Year (balloons, confetti, clouds, the sun);
-   dark mode is the night (stars and fireworks). One sun only, in the sky at the top; no
-   lanterns (owner's choices, 2026-12-28). Decorations live in src/components/theme/NewYear.tsx. */
+   Purple and gold; no lanterns. The sky at the top is the owner's painted background (blossom
+   branch, dawn, mountains, fireworks; light = morning, dark = night), with the greeting as real
+   text over it (owner, 2026-12-29). Decorations live in src/components/theme/NewYear.tsx. */
 @font-face {
   font-family: "NY Script";
   src: url("./theme/newyear/great-vibes.woff2") format("woff2");
@@ -829,6 +829,37 @@ html:not(.dark)[data-theme="forest"] [data-inner-card][data-inner-card] {
 .ny-script {
   font-family: "NY Script", cursive;
   font-weight: 400;
+}
+/* The year in the greeting: Playfair Display ExtraBold Italic (SIL Open Font License, see
+   theme/newyear/playfair-display-OFL.txt), only these ten-odd glyphs are used. */
+@font-face {
+  font-family: "NY Year";
+  src: url("./theme/newyear/playfair-display-800-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+}
+.ny-year {
+  display: inline-block;
+  padding: 0 0.08em;
+  font-family: "NY Year", Georgia, serif;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Night: bright gold with a warm glow. */
+.ny-year-night {
+  background-image: linear-gradient(180deg, #fff6cf 0%, #ffd66b 38%, #f3a63a 72%, #d9822a 100%);
+  filter: drop-shadow(0 2px 3px rgba(40, 10, 60, 0.55)) drop-shadow(0 0 14px rgba(255, 196, 110, 0.55));
+}
+/* Morning: deeper gold so it reads on the pale sky, a white edge and a soft warm glow. */
+.ny-year-day {
+  background-image: linear-gradient(180deg, #ffd46a 0%, #f2a634 45%, #d9801c 78%, #b8621a 100%);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9)) drop-shadow(0 3px 10px rgba(240, 160, 70, 0.55));
 }
 [data-theme="newyear"] {
   --page: #fbf6fa;

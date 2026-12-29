@@ -1,14 +1,23 @@
 import { useId } from "react";
 
+import artPhoneDarkJpg from "@/theme/newyear/art-phone-dark.jpg";
+import artPhoneDarkWebp from "@/theme/newyear/art-phone-dark.webp";
+import artPhoneLightJpg from "@/theme/newyear/art-phone-light.jpg";
+import artPhoneLightWebp from "@/theme/newyear/art-phone-light.webp";
+import artWideDarkJpg from "@/theme/newyear/art-wide-dark.jpg";
+import artWideDarkWebp from "@/theme/newyear/art-wide-dark.webp";
+import artWideLightJpg from "@/theme/newyear/art-wide-light.jpg";
+import artWideLightWebp from "@/theme/newyear/art-wide-light.webp";
+
 import { useNewYear } from "@/context/AppearanceContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 
 /*
  * New Year theme decorations (guide: .ai-rules/design/themes/newyear/IMPLEMENT.md).
- * Owner's choices (2026-12-28): purple and gold; light mode is daytime (balloons, confetti,
- * clouds and the sun, no fireworks); dark mode is the night (stars and fireworks); one sun
- * only (in the sky at the top); no lanterns; the year in the greeting follows the date.
+ * Owner's choices: purple and gold; no lanterns; the year in the greeting follows the date.
+ * From 2026-12-29 the sky at the top is the owner's own painted background (NewYearScene) with
+ * the greeting as real text over it (NyHero).
  * Every part renders nothing in other themes. Decorations are static (no animation) and
  * sit only in empty space, behind or beside text, never over it.
  */
@@ -178,144 +187,42 @@ export const NySpark = ({
   );
 };
 
-/**
- * ridgePath
- *
- * A smooth mountain ridge (sum of a few sine waves) across `width`, filled down to `bottom`.
- *
- * @param {number} width - Width of the drawing.
- * @param {number} base - Lowest line of the ridge.
- * @param {number} amp - Height of the peaks.
- * @param {number} seed - Changes the shape.
- * @param {number} peaks - Number of big peaks.
- * @param {number} bottom - Where the fill ends.
- * @returns {string} An SVG path.
- */
-function ridgePath(width: number, base: number, amp: number, seed: number, peaks: number, bottom: number): string {
-  const rn = seeded(seed);
-  const ph = [rn(), rn(), rn(), rn()].map((v) => v * 6.28);
-  const fr = [1, 1.9, 3.7, 7.3].map((k) => ((peaks * Math.PI * 2) / width) * k);
-  const am = [1, 0.4, 0.12, 0.03];
-  const sum = am.reduce((a, b) => a + b, 0);
-  let d = `M0 ${bottom}`;
-  for (let x = 0; x <= width + 4; x += 4) {
-    const v = am.reduce((acc, a, i) => acc + a * (0.5 + 0.5 * Math.sin(fr[i] * x + ph[i])), 0) / sum;
-    d += ` L${x} ${(base - amp * v).toFixed(1)}`;
-  }
-  return `${d} L${width + 4} ${bottom} Z`;
-}
-
-/** Sky and mountain colours of the scene at the top of the page, by mode. */
-const SKY = {
-  light: { sky: ["#b49cf0", "#e2b2e6", "#ffd3a6"], far: "#dcc0f2", back: "#b892e6", front: "#8d66d4", haze: "rgba(255,240,250,.6)" },
-  dark: { sky: ["#120c2e", "#2a1a55", "#4b2a73"], far: "#4a2e78", back: "#3a2463", front: "#2b1a4d", haze: "rgba(201,166,232,.18)" },
+/** The owner's painted New Year backgrounds (blossom branch, dawn sky, mountains, fireworks),
+ *  given for this app on 2026-12-29. Served as they were drawn (no upscaling): webp, with a jpg
+ *  for old browsers. Phone: the 16:9 painting (1344 px wide, over 3 px per CSS px on a phone).
+ *  PC: the wide painting (1493 px wide). */
+const ART = {
+  phone: {
+    light: { webp: artPhoneLightWebp, jpg: artPhoneLightJpg },
+    dark: { webp: artPhoneDarkWebp, jpg: artPhoneDarkJpg },
+  },
+  wide: {
+    light: { webp: artWideLightWebp, jpg: artWideLightJpg },
+    dark: { webp: artWideDarkWebp, jpg: artWideDarkJpg },
+  },
 };
-
-/** Mountains: three layers with a soft haze between them (drawn 400 × 150, stretched to fit). */
-function mountainsSvg(dark: boolean, seed = 3): string {
-  const c = SKY[dark ? "dark" : "light"];
-  return `<defs><linearGradient id="nyhz${seed}${dark ? "d" : "l"}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haze}" stop-opacity="0"/><stop offset=".6" stop-color="${c.haze}"/><stop offset="1" stop-color="${c.haze}" stop-opacity="0"/></linearGradient></defs>
-<path d="${ridgePath(400, 70, 58, seed, 2, 150)}" fill="${c.far}" opacity="${dark ? 0.85 : 0.85}"/>
-<rect y="40" width="404" height="50" fill="url(#nyhz${seed}${dark ? "d" : "l"})"/>
-<path d="${ridgePath(400, 100, 52, seed + 8, 2.5, 150)}" fill="${c.back}" opacity="${dark ? 0.95 : 0.85}" ${dark ? "" : 'stroke="#ffe6b8" stroke-width="1.4" stroke-opacity=".8"'}/>
-<rect y="72" width="404" height="44" fill="url(#nyhz${seed}${dark ? "d" : "l"})"/>
-<path d="${ridgePath(400, 128, 40, seed + 16, 3, 150)}" fill="${c.front}" opacity="${dark ? 1 : 0.85}" ${dark ? "" : 'stroke="#ffd9a0" stroke-width="1.2" stroke-opacity=".7"'}/>`;
-}
-
-/** A soft white cloud, about 70 × 30 at scale 1. */
-const CLOUD = `<ellipse cx="0" cy="0" rx="34" ry="14" fill="#fff"/><ellipse cx="-14" cy="-8" rx="16" ry="13" fill="#fff"/><ellipse cx="10" cy="-12" rx="18" ry="15" fill="#fff"/>`;
-
-/** One five-petal blossom at (x, y), radius r. */
-function blossom(x: number, y: number, r: number, petal: string, heart = "#f2b33d"): string {
-  let out = "";
-  for (let k = 0; k < 5; k++) {
-    const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
-    out += `<circle cx="${(x + Math.cos(a) * r * 0.62).toFixed(1)}" cy="${(y + Math.sin(a) * r * 0.62).toFixed(1)}" r="${(r * 0.5).toFixed(1)}" fill="${petal}"/>`;
-  }
-  return `${out}<circle cx="${x}" cy="${y}" r="${(r * 0.3).toFixed(1)}" fill="${heart}"/>`;
-}
-
-/** Blossom branch for the top-left corner (behind the avatar): a branch full of pink blossoms and buds. Drawn 100 × 64. */
-const BRANCH = `<path d="M-8 10 Q34 26 64 18 Q80 14 98 22" stroke="#6b3f24" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M44 21 Q58 38 52 58" stroke="#6b3f24" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M74 17 Q86 4 96 2" stroke="#6b3f24" stroke-width="1.6" fill="none" stroke-linecap="round"/>${[
-  [14, 14, 6, "#f7b6cf"],
-  [30, 20, 7, "#fbcfe0"],
-  [50, 13, 6.5, "#f7b6cf"],
-  [66, 22, 5.5, "#fbcfe0"],
-  [86, 12, 6, "#f7b6cf"],
-  [56, 40, 6, "#fbcfe0"],
-  [50, 56, 4.5, "#f7b6cf"],
-  [96, 4, 4, "#fbcfe0"],
-]
-  .map(([x, y, r, c]) => blossom(x as number, y as number, r as number, c as string))
-  .join("")}${[
-  [22, 8],
-  [40, 26],
-  [78, 26],
-  [62, 50],
-]
-  .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#ef8fb4"/>`)
-  .join("")}`;
-
-/** Soft gold and pink light spots (bokeh) in the daytime sky, drawn 400 wide. */
-function bokehSvg(height: number): string {
-  const rn = seeded(19);
-  let out = `<defs><radialGradient id="nybk"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><radialGradient id="nybp"><stop offset="0" stop-color="#ffe3f0" stop-opacity=".9"/><stop offset=".5" stop-color="#f5a6cf" stop-opacity=".35"/><stop offset="1" stop-color="#f5a6cf" stop-opacity="0"/></radialGradient></defs>`;
-  for (let i = 0; i < 16; i++) {
-    const x = 110 + rn() * 290;
-    const y = 8 + rn() * (height * 0.55);
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4 + rn() * 9).toFixed(1)}" fill="url(#${rn() < 0.65 ? "nybk" : "nybp"})" opacity="${(0.5 + rn() * 0.5).toFixed(2)}"/>`;
-  }
-  return out;
-}
-
-/** Balloons on strings (daytime), about 80 × 110. */
-const BALLOONS = [
-  [12, 26, "#8a5ad6", "#c9a8f5", 0.95],
-  [34, 16, "#f2b33d", "#ffe3a0", 1.1],
-  [58, 24, "#ef6fa8", "#ffc3dc", 1],
-  [24, 44, "#5fb8e8", "#c8ecff", 0.75],
-  [48, 40, "#ffffff", "#ffffff", 0.7],
-]
-  .map(
-    ([x, y, col, hi, s]) =>
-      `<path d="M${x} ${(y as number) + 15 * (s as number)} q-3 10 2 18 q4 7 -1 15" stroke="#9a86b8" stroke-width=".8" fill="none"/><ellipse cx="${x}" cy="${y}" rx="${10 * (s as number)}" ry="${12.5 * (s as number)}" fill="${col}"/><path d="M${(x as number) - 2} ${(y as number) + 12.5 * (s as number)} l2 3 l2 -3z" fill="${col}"/><ellipse cx="${(x as number) - 3.5 * (s as number)}" cy="${(y as number) - 4.5 * (s as number)}" rx="${2.5 * (s as number)}" ry="${4 * (s as number)}" fill="${hi}" opacity=".7" transform="rotate(-20 ${(x as number) - 3.5 * (s as number)} ${(y as number) - 4.5 * (s as number)})"/>`
-  )
-  .join("");
 
 /**
  * NewYearScene
  *
- * The sky at the top of every page: a gradient that fades into the page colour, the sun
- * glow on the right, three layers of mountains, a blossom branch in the top-left corner
- * (behind the avatar) and, on Home, balloons (day) or fireworks (night) in the free space
- * between the date button and the round buttons. Dark mode adds small stars. Only the sky
- * and the mountains stretch to the width; the branch, balloons and fireworks keep their size.
- * Put it first in `<main>` (or a page's own frame); it sits behind the page.
+ * The painted New Year sky at the top of every page: the owner's background art, pinned to the
+ * top left (so the blossom branch always shows), covering the width and fading softly into the
+ * page at the bottom. It scrolls away with the page. Home gets a taller band (the greeting sits
+ * on it, see NyHero); other pages and the login card a shorter one. Put it first in `<main>` (or
+ * a page's own frame); it sits behind the page.
  *
- * @param {"home" | "page" | "login"} variant - Home gets the taller scene with balloons / fireworks.
- * @param {string} routeKey - The page path (a new page draws a fresh scene).
+ * @param {"home" | "page" | "login"} variant - Home gets the taller band.
+ * @param {string} routeKey - The page path (a new page starts a fresh band).
  */
 export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" | "login"; routeKey?: string }) => {
   const on = useNewYear();
   const dark = useTheme().theme === "dark";
   const isDesktop = useIsDesktop();
-  const id = `nys${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!on) return null;
-  const home = variant === "home";
-  const height = home ? (isDesktop ? 300 : 330) : 210;
-  const c = SKY[dark ? "dark" : "light"];
-  const page = dark ? "#151029" : "#f6ebf6";
-  let stars = "";
-  if (dark) {
-    const rn = seeded(7);
-    for (let i = 0; i < 46; i++)
-      stars += `<circle cx="${(rn() * 400).toFixed(1)}" cy="${(rn() * 150).toFixed(1)}" r="${(0.5 + rn() * 1.1).toFixed(1)}" fill="#fff" opacity="${(0.3 + rn() * 0.6).toFixed(2)}"/>`;
-  }
-  const twinkles = [
-    [0.52, 18, 0.6],
-    [0.94, 26, 0.5],
-    [0.4, 86, 0.45],
-  ];
+  const height =
+    variant === "login" ? 300 : variant === "home" ? (isDesktop ? 330 : 250) : isDesktop ? 230 : 170;
+  const art = ART[isDesktop && variant !== "login" ? "wide" : "phone"][dark ? "dark" : "light"];
+  const fade = "linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%)";
   return (
     <div
       key={routeKey}
@@ -323,145 +230,59 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
       data-deco
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden md:rounded-t-[40px]"
-      style={{ height, background: `linear-gradient(to bottom, ${c.sky[0]} 0%, ${c.sky[1]} 40%, ${c.sky[2]} 68%, ${page} 100%)` }}
+      style={{ height, WebkitMaskImage: fade, maskImage: fade }}
     >
-      {dark && (
-        <svg className="absolute inset-x-0 top-0 h-[150px] w-full" viewBox="0 0 400 150" preserveAspectRatio="none" dangerouslySetInnerHTML={{ __html: stars }} />
-      )}
-      {/* The one sun, daytime only: a warm glow and the sun itself on the right (no moon or glow at night). */}
-      {!dark && (
-      <div
-        className="absolute"
-        style={{
-          right: isDesktop ? "6%" : -30,
-          top: home ? 30 : 0,
-          width: dark ? 180 : 230,
-          height: dark ? 180 : 230,
-          borderRadius: "50%",
-          background: dark
-            ? "radial-gradient(circle, rgba(255,207,122,.5) 0%, rgba(255,194,118,.28) 35%, rgba(255,194,118,0) 70%)"
-            : "radial-gradient(circle, #fffbe8 0%, #fff3c8 13%, rgba(255,222,150,.9) 21%, rgba(255,190,110,.5) 42%, rgba(255,170,110,0) 70%)",
-        }}
-      />
-      )}
-      {!dark && (
-        <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 400 ${height}`} preserveAspectRatio="xMidYMin slice">
-          <g dangerouslySetInnerHTML={{ __html: bokehSvg(height) }} />
-          <g opacity=".85" dangerouslySetInnerHTML={{ __html: `<g transform="translate(250 34) scale(.9)">${CLOUD}</g><g transform="translate(372 18) scale(.7)">${CLOUD}</g><g transform="translate(150 12) scale(.55)" opacity=".7">${CLOUD}</g>` }} />
-        </svg>
-      )}
-      {/* Mountains on the right, fading in from the left; stretched to the width on PC. */}
-      <svg
-        className="absolute right-0"
-        style={{
-          top: home ? (isDesktop ? 96 : 120) : 56,
-          width: isDesktop ? "72%" : "62%",
-          minWidth: 230,
-          height: home ? (dark ? 150 : 170) : 110,
-          WebkitMaskImage: "linear-gradient(to right, transparent, #000 35%)",
-          maskImage: "linear-gradient(to right, transparent, #000 35%)",
-        }}
-        viewBox="0 0 400 150"
-        preserveAspectRatio="none"
-        dangerouslySetInnerHTML={{ __html: mountainsSvg(dark) }}
-      />
-      <div className="absolute inset-x-0 bottom-0" style={{ height: "48%", background: `linear-gradient(to bottom, ${page}00, ${page})` }} />
-      {/* Blossom branch in the top-left corner (no lanterns: owner's choice). */}
-      {variant !== "login" && (
-        <svg className="absolute left-0 top-0" width={dark ? 120 : 140} height={dark ? 77 : 90} viewBox="0 0 100 64" dangerouslySetInnerHTML={{ __html: BRANCH }} />
-      )}
-      {/* Small gold stars. */}
-      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 400 ${height}`} preserveAspectRatio="xMidYMin slice">
-        {twinkles.map(([x, y, s], i) => (
-          <path key={i} transform={`translate(${x * 400} ${y}) scale(${s})`} d={STAR} fill="#f2b33d" opacity={0.75} />
-        ))}
-      </svg>
-      {/* Night, top right: more fireworks, in the free sky right of the title and above the round
-          buttons (behind them, never over them). */}
-      {dark &&
-        (isDesktop
-          ? [
-              { right: 455, top: 20, size: 52, seed: 23, tone: "pink" as const, cls: "hidden lg:block" },
-              { right: 24, top: -16, size: 52, seed: 29, tone: "gold" as const, cls: "" },
-              { right: 210, top: -12, size: 40, seed: 31, tone: "gold" as const, cls: "" },
-            ]
-          : home
-            ? [
-                { right: -8, top: 60, size: 72, seed: 23, tone: "pink" as const, cls: "" },
-                { right: 36, top: -12, size: 44, seed: 29, tone: "gold" as const, cls: "" },
-                { right: 58, top: 112, size: 34, seed: 31, tone: "gold" as const, cls: "" },
-              ]
-            : [{ right: 4, top: 62, size: 46, seed: 23, tone: "pink" as const, cls: "" }]
-        ).map((f, i) => (
-          <svg
-            key={i}
-            className={`absolute ${f.cls}`}
-            style={{ right: f.right, top: f.top, width: f.size, height: f.size }}
-            viewBox="-50 -50 100 100"
-            dangerouslySetInnerHTML={{
-              __html: fireworkSvg(`${id}n${i}`, 40, FW[f.tone].dark[0], FW[f.tone].dark[1], 20, f.seed),
-            }}
-          />
-        ))}
-      {/* Home: balloons (day) or a firework (night) in the gap between the date button and the
-          round buttons, above them (PC: only when the top bar is one row, from lg). */}
-      {home &&
-        (dark ? (
-          <svg
-            className={`absolute ${isDesktop ? "hidden lg:block" : ""}`}
-            style={isDesktop ? { right: 360, top: 4, width: 92, height: 92 } : { right: 100, top: -8, width: 64, height: 64 }}
-            viewBox="-50 -50 100 100"
-            dangerouslySetInnerHTML={{ __html: fireworkSvg(`${id}a`, 40, FW.gold.dark[0], FW.gold.dark[1], 22, 11) }}
-          />
-        ) : (
-          <svg
-            className={`absolute ${isDesktop ? "hidden lg:block" : ""}`}
-            style={isDesktop ? { right: 370, top: 6, width: 70, height: 96 } : { right: 106, top: -4, width: 52, height: 72 }}
-            viewBox="0 0 80 110"
-            dangerouslySetInnerHTML={{ __html: BALLOONS }}
-          />
-        ))}
+      <picture>
+        <source type="image/webp" srcSet={art.webp} />
+        <img
+          src={art.jpg}
+          alt=""
+          decoding="async"
+          draggable={false}
+          className="h-full w-full object-cover"
+          style={{ objectPosition: "0% 0%" }}
+        />
+      </picture>
     </div>
   );
 };
 
 /**
- * NyGreeting
+ * NyHero
  *
- * "Happy New Year <year>" in gold handwriting. On the phone money card it is three lines,
- * tilted, between the top row and the amount (the card is taller in this theme to make
- * room). On PC it is one line in the sky, right of the "December spending" title, and it
- * shrinks with the space so it never overlaps.
- *
- * @param {"card" | "sky"} where - Inside the phone money card, or beside the PC title.
+ * Home's New Year greeting on the painted sky: "Happy New Year" in gold handwriting above the
+ * year in big gold letters with a soft glow and a small gold swoosh (real text, so it stays
+ * sharp at any size). The year follows the date (greetingYear: the coming year in December,
+ * the new year from 1 January), so it changes by itself every year. Kept short so the money
+ * card shows right away; it scrolls away with the page.
  */
-export const NyGreeting = ({ where }: { where: "card" | "sky" }) => {
+export const NyHero = () => {
   const on = useNewYear();
   const dark = useTheme().theme === "dark";
   if (!on) return null;
   const year = greetingYear();
-  if (where === "card")
-    return (
-      <div
-        data-ny-deco
-        aria-hidden="true"
-        className="ny-script ny-gold pointer-events-none absolute left-[100px] top-[34px] z-[2] -rotate-[7deg] text-center leading-[0.9]"
-      >
-        <div className="text-[24px]">Happy</div>
-        <div className="ml-2 text-[33px]">New Year</div>
-        <div className="ml-[30px] text-[29px]">{year}</div>
-      </div>
-    );
   return (
-    <span
+    <div
+      data-ny-hero
+      role="img"
       aria-label={`Happy New Year ${year}`}
-      className={`ny-script pointer-events-none hidden min-w-0 -rotate-[4deg] overflow-hidden whitespace-nowrap py-2 leading-none md:inline-block ${
-        dark ? "ny-gold" : "ny-gold-day"
-      }`}
-      style={{ fontSize: "clamp(22px, 2.4vw, 34px)" }}
+      className="pointer-events-none relative z-[1] -my-1 flex select-none flex-col items-center pl-[16%] leading-none md:-my-2 md:pl-[22%]"
     >
-      Happy New Year {year}
-    </span>
+      <span aria-hidden="true" className={`ny-script ${dark ? "ny-gold" : "ny-gold-day"} -mb-1 -rotate-[4deg] text-[30px] md:-mb-2 md:text-[42px]`}>
+        Happy New Year
+      </span>
+      <span aria-hidden="true" className="relative">
+        <span className={`ny-year ${dark ? "ny-year-night" : "ny-year-day"} text-[62px] md:text-[88px]`}>{year}</span>
+        <svg
+          aria-hidden="true"
+          className="absolute -bottom-1 -right-6 h-[18px] w-[96px] md:-right-9 md:h-[26px] md:w-[140px]"
+          viewBox="0 0 140 26"
+          fill="none"
+        >
+          <path d="M2 20 C40 24 92 20 136 4" stroke={dark ? "#ffd27a" : "#e39a2e"} strokeWidth="3" strokeLinecap="round" opacity=".85" />
+        </svg>
+      </span>
+    </div>
   );
 };
 
@@ -511,29 +332,6 @@ export const NyHills = ({ firs = true }: { firs?: boolean }) => {
       {firs && (
         <svg className="absolute bottom-2 right-4" width={66} height={34} viewBox="0 0 66 34" dangerouslySetInnerHTML={{ __html: `<g transform="translate(0 8) scale(.75)">${FIR}</g><g transform="translate(20 0) scale(1)">${FIR}</g><g transform="translate(46 10) scale(.65)">${FIR}</g>` }} />
       )}
-    </div>
-  );
-};
-
-/**
- * NyChartArt
- *
- * Soft mountains behind the Daily spending chart, at the bottom right, at 60% opacity (no
- * sun: the owner keeps one sun, in the sky). Put it inside a card that has `data-ny-host`.
- */
-export const NyChartArt = () => {
-  const on = useNewYear();
-  const dark = useTheme().theme === "dark";
-  if (!on) return null;
-  return (
-    <div data-ny-deco aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit] opacity-60">
-      <svg
-        className="absolute bottom-0 right-0 h-[120px] w-[70%]"
-        style={{ WebkitMaskImage: "linear-gradient(to right, transparent, #000 40%)", maskImage: "linear-gradient(to right, transparent, #000 40%)" }}
-        viewBox="0 0 400 150"
-        preserveAspectRatio="none"
-        dangerouslySetInnerHTML={{ __html: mountainsSvg(dark, 31) }}
-      />
     </div>
   );
 };

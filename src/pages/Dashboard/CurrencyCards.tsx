@@ -5,8 +5,7 @@ import MaskedAmount from "@/components/MaskedAmount";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { GoldBorder, SnowCap } from "@/components/theme/Christmas";
 import { FirSprays } from "@/components/theme/Forest";
-import { NyGift, NyGreeting } from "@/components/theme/NewYear";
-import { useNewYear } from "@/context/AppearanceContext";
+import { NyGift } from "@/components/theme/NewYear";
 import { currencyName, currencySymbol, formatMoney, type CurrencyTotals } from "@/utils/money";
 
 /**
@@ -30,11 +29,6 @@ const PHONE_SLOTS = [
  * plain Spent block.
  */
 const LIMIT_EXTRA = { web: 30, phone: 34 };
-/**
- * New Year on phone: the money cards are this much taller, so the greeting fits between
- * the top row and the amount (the one layout change of that theme, from its guide).
- */
-const NEWYEAR_PHONE_EXTRA = 54;
 
 /** How far (px) a swipe must travel to change the card. */
 const SWIPE_DISTANCE = 50;
@@ -106,9 +100,7 @@ const CardFace = ({
   compact,
   monthLimit,
   onLimitClick,
-  greetingSpace,
 }: {
-  greetingSpace?: boolean;
   currency: string;
   spent: number;
   income: number;
@@ -124,8 +116,6 @@ const CardFace = ({
         <span className="truncate">{currencyName(currency)}</span>
         <span className="flex-none">{periodLabel}</span>
       </div>
-      {/* New Year (phone): room for the greeting under the top row. */}
-      {greetingSpace && <div aria-hidden="true" className="h-[46px] flex-none" />}
       {monthLimit ? (
         <div className="flex items-center gap-3">
           <div className="@container flex min-w-0 flex-1 flex-col">
@@ -221,9 +211,7 @@ const CurrencyCards = ({
   const isDesktop = useIsDesktop();
   const n = currencies.length;
   // The whole stack grows while the front card shows a limit ring.
-  const newYear = useNewYear();
-  const extra =
-    (monthLimits?.[front] ? LIMIT_EXTRA[isDesktop ? "web" : "phone"] : 0) + (newYear && !isDesktop ? NEWYEAR_PHONE_EXTRA : 0);
+  const extra = monthLimits?.[front] ? LIMIT_EXTRA[isDesktop ? "web" : "phone"] : 0;
   const slots = (isDesktop ? WEB_SLOTS : PHONE_SLOTS).map((sl) => ({ ...sl, height: sl.height + extra }));
   const frontIndex = Math.max(0, currencies.indexOf(front));
   // The cards behind, in deck order: next one first. The old front card goes to the back.
@@ -314,11 +302,9 @@ const CurrencyCards = ({
                   compact={!isDesktop}
                   monthLimit={monthLimits?.[c]}
                   onLimitClick={onLimitClick}
-                  greetingSpace={newYear && !isDesktop}
                 />
-                {/* New Year: the greeting (phone) and the gift on the corner (nothing in other themes). */}
-                {isFront && !isDesktop && <NyGreeting where="card" />}
               </div>
+              {/* New Year: the gift on the corner (nothing in other themes). */}
               {isFront && <NyGift />}
               {isFront && <SnowCap key={c} seed={11} />}
 
