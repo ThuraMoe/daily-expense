@@ -4,6 +4,7 @@ import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "@/firebaseConfig";
 import appIcon from "@/assets/app-icon.svg";
 import { FreeFlakes, GoldBorder, LoginGround, PanelScene, SantaHat, SnowCap } from "@/components/theme/Christmas";
+import { ForestScene } from "@/components/theme/Forest";
 import { NewYearScene } from "@/components/theme/NewYear";
 
 /**
@@ -68,6 +69,7 @@ const Login = () => {
       >
         <PanelScene />
         <NewYearScene variant="login" />
+        <ForestScene variant="login" />
         <FreeFlakes count={18} seed={3} />
         <span className="xm-host h-12 w-12 flex-none">
           <img src={appIcon} alt="Daily Expense" width={48} height={48} className="h-12 w-12" />
@@ -87,7 +89,7 @@ const Login = () => {
           </div>
         </div>
 
-        {/* Same 22px gap as the page column; Forest puts a soft fog band behind this pair. */}
+        {/* Same 22px gap as the page column. */}
         <div data-fo-login-text className="flex flex-col gap-[22px]">
           <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-1px] text-title">Know where every dollar goes.</h1>
           <p className="text-[17px] leading-normal text-muted-foreground">

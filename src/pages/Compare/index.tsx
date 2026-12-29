@@ -109,51 +109,6 @@ const MONTH_COLORS_NEWYEAR = {
   dark: ["#f5b73b", "#ff8cc0", "#c9b4ff", "#ffa24d", "#ff7f9e", "#63bdb6", "#e0a0f0", "#c49a78", "#9db4f0", "#ddd07a", "#b3aec0"],
 };
 
-/**
- * useStuckHeader
- *
- * Marks the PC category table with `data-stuck` while its month header is pinned to the top
- * of the scrolling page, so the Forest theme can keep the header clear (part of the glass)
- * until rows scroll under it. The header sits 32px above the grid's top when not pinned
- * (see the -32px margin below); once it moves down from there, it is pinned.
- *
- * @param {React.RefObject<HTMLElement | null>} sectionRef - The table card.
- * @param {React.RefObject<HTMLElement | null>} gridRef - The table grid (its first child is a header cell).
- * @param {boolean} on - Only while the Forest theme is shown and the table is drawn.
- */
-function useStuckHeader(
-  sectionRef: React.RefObject<HTMLElement | null>,
-  gridRef: React.RefObject<HTMLElement | null>,
-  on: boolean
-) {
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!on || !section) return;
-    let frame = 0;
-    const check = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const grid = gridRef.current;
-        const head = grid?.firstElementChild;
-        if (!grid || !head) return;
-        const stuck = head.getBoundingClientRect().top - (grid.getBoundingClientRect().top - 32) > 1;
-        if (stuck) section.dataset.stuck = "";
-        else delete section.dataset.stuck;
-      });
-    };
-    check();
-    // Scroll events don't bubble, so listen in the capture phase for any scrolling box.
-    document.addEventListener("scroll", check, { capture: true, passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener("scroll", check, { capture: true });
-      window.removeEventListener("resize", check);
-      delete section.dataset.stuck;
-    };
-  }, [sectionRef, gridRef, on]);
-}
-
 interface ExpenseRecord {
   amount: number | string;
   currency?: string;
@@ -520,7 +475,6 @@ const Compare = () => {
   const useTable = months.length <= TABLE_MAX_MONTHS && (areaWidth === 0 || areaWidth >= tableNeeds);
   // Cards on web: as many per row as fit well.
   const cardCols = areaWidth >= 1100 ? "md:grid-cols-3" : areaWidth >= 760 ? "md:grid-cols-2" : "md:grid-cols-1";
-  useStuckHeader(tableRef, tableGridRef, active === "forest" && useTable && !loading && catRows.length > 0);
   const maxValue = Math.max(0, ...shownRows.flatMap((r) => r.values));
   const barWidth = (v: number) => `${maxValue ? Math.round((v / maxValue) * 100) : 0}%`;
 

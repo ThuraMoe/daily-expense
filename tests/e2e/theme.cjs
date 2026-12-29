@@ -1,7 +1,7 @@
 // Themes & Color (TASK-034): seasonal dates and overlaps, picking a theme, saving to the
 // browser and Firebase, reload without a flash of the wrong theme, Animations off and
 // reduced motion, "Coming soon" themes and colors that cannot be picked, the
-// Color · Blue look staying as it was, and the Forest theme (glass style).
+// Color · Blue look staying as it was, and the Forest theme (painted banner, dark green).
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:5199';
 let pass = 0, fail = 0;
@@ -242,8 +242,9 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     await c.close();
   }
 
-  // 8. Forest (glass style): pick it, saved, no flash on reload; photo, glass cards, moss money
-  // card, glossy Add expense, floating menu bar, fir branches that never cover text or buttons.
+  // 8. Forest (redone 2026-12-29): pick it, saved, no flash on reload; the owner's painted
+  // banner (phone or PC file, light or dark) with falling leaves, solid cards, a pine green money
+  // card and Add expense, and leaves on cards that never cover text or buttons.
   {
     const { c, p } = await open('/settings/themes', { init: [persist, watchFirstPaint] });
     const tile = (n) => p.getByRole('radio', { name: new RegExp('^' + n) });
@@ -252,7 +253,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     ok(await tile('Forest').getAttribute('aria-checked') === 'true', 'Forest tile checked');
     const s = await saved(p);
     ok(s.fb && s.fb.theme === 'forest' && s.ls && s.ls.theme === 'forest', `Forest saved ${JSON.stringify(s.fb)}`);
-    ok(await meta(p) === '#f6f2e7,#0a130d', `Forest status bar colors ${await meta(p)}`);
+    ok(await meta(p) === '#f3f4e8,#0e2c25', `Forest status bar colors ${await meta(p)}`);
     await p.reload(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => window.__themeAtBody) === 'forest', `reload: Forest before the app loads (${await p.evaluate(() => window.__themeAtBody)})`);
     await c.close();
@@ -267,17 +268,18 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     const { c, p } = await open('/', { init: [forestInit], scheme, w, h });
     const tag = `Forest ${scheme} ${w}`;
     ok(await html(p, 'theme') === 'forest', `${tag}: data-theme forest`);
-    ok(await p.evaluate(() => /bg-(light|dark)(-wide)?-?.*\.webp/.test(getComputedStyle(document.body, '::before').backgroundImage)), `${tag}: forest photo behind the page`);
+    const art = await p.locator('[data-fo-behind] img').evaluate((e) => e.currentSrc || e.src);
+    ok(new RegExp(`banner-${w < 768 ? 'phone' : 'pc'}-${scheme}`).test(art), `${tag}: painted banner (${art})`);
+    ok(await p.locator('[data-fo-fall] .fo-fall').count() > 0, `${tag}: leaves falling over the banner`);
     const glass = await p.locator('main section.bg-card').first().evaluate((e) => getComputedStyle(e).backdropFilter);
-    ok(/blur/.test(glass), `${tag}: cards are glass (${glass})`);
+    ok(!/blur/.test(glass), `${tag}: cards are solid (${glass})`);
     const money = await p.locator('.bg-money').first().evaluate((e) => getComputedStyle(e).backgroundImage);
-    ok(/107, 143, 92|77, 110, 69/.test(money), `${tag}: moss money card`);
+    ok(/31, 107, 69|29, 90, 58/.test(money), `${tag}: pine green money card`);
     if (w < 768) {
       const add = await p.locator('[data-bottom-bar] button:has-text("Add expense")').evaluate((e) => getComputedStyle(e).backgroundImage);
-      ok(/54, 128, 90/.test(add), `${tag}: glossy green Add expense`);
-      ok(await p.locator('[data-bottom-bar]').evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', `${tag}: clear strip behind the menu bar`);
+      ok(/31, 107, 69/.test(add), `${tag}: pine green Add expense`);
     }
-    ok(await p.locator('[data-fir] svg').count() > 0, `${tag}: fir branches drawn`);
+    ok(await p.locator('[data-fir] .fo-rest').count() > 0, `${tag}: leaves resting on cards`);
     ok(await p.locator('[data-xm-behind], [data-snow-cap]').count() === 0, `${tag}: no Christmas decoration`);
     const covered = await p.evaluate(() => [...document.querySelectorAll('main button, main a, nav button, nav a')].filter((e) => {
       const r = e.getBoundingClientRect(); if (!r.width || r.top < 0 || r.bottom > innerHeight) return false;
@@ -285,7 +287,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
       return t && !e.contains(t) && t.closest('[data-deco]');
     }).map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 20)));
     ok(covered.length === 0, `${tag}: decoration covers ${covered.join(', ')}`);
-    // No fir branch box overlaps text inside its card.
+    // No leaf on a card overlaps text inside that card.
     const overText = await p.evaluate(() => {
       const bad = [];
       for (const layer of document.querySelectorAll('[data-fir]')) {
@@ -304,16 +306,13 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
       }
       return bad;
     });
-    ok(overText.length === 0, `${tag}: fir branch over text: ${overText.join(', ')}`);
+    ok(overText.length === 0, `${tag}: leaf over text: ${overText.join(', ')}`);
     await c.close();
   }
-  // History: the swipe actions stay hidden until a row is swiped (rows are clear glass).
-  // The first visit peeks the first row on purpose, so mark the hint as seen to check the resting state.
+  // Other pages get the shorter banner too.
   {
     const { c, p } = await open('/history', { init: [forestInit, () => localStorage.setItem('swipeHintSeen', '1')] });
-    const vis = await p.locator('[data-swipe-actions]').first().evaluate((e) => getComputedStyle(e).visibility);
-    ok(vis === 'hidden', `Forest History: swipe actions hidden (${vis})`);
-    ok(await p.locator('[data-swipe-cover]').first().evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'Forest History: rows are clear');
+    ok(await p.locator('[data-fo-behind] img').count() === 1, 'Forest History: painted banner');
     await c.close();
   }
 

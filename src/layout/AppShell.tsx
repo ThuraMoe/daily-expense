@@ -19,6 +19,7 @@ import { formatDay } from "@/utils/period";
 import appIcon from "@/assets/app-icon.svg";
 import Tip from "@/components/Tip";
 import { FallingSnow, SnowCap, TopScene } from "@/components/theme/Christmas";
+import { ForestScene } from "@/components/theme/Forest";
 import { NewYearScene, NySpark } from "@/components/theme/NewYear";
 
 interface NavItem {
@@ -391,6 +392,7 @@ const ShellLayout = () => {
       >
         <TopScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
         <NewYearScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
+        <ForestScene variant={pathname === "/" ? "home" : "page"} routeKey={pathname} />
         <FallingSnow />
         <Outlet />
       </main>

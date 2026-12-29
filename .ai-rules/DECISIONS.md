@@ -255,7 +255,20 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 
 ---
 
-## Forest theme: how it is built (TASK-033, 2026-12-28)
+## Forest theme: redone with a painted banner (2026-12-29)
+
+**Decision:** (replaces the glass style below; the owner did not like it)
+- No full-page photo and no glass. The owner's own painted forest (morning sun for light, moonlit night for dark; phone 1672 px and PC 2172 px wide, never upscaled, webp with a jpg fallback in `src/theme/forest/`) is a band at the top of every page and the login card that fades into the page, like New Year: `ForestScene` in `src/components/theme/Forest.tsx` (Home: phone 290px, PC 320px; other pages 200 / 230px; login 300px).
+- Dark green colours: pine green money card and big buttons, cream page with white cards (light), deep green page and cards (dark). Cards are solid with a thin rim and a soft shadow.
+- Titles and notes on the painting have no box: a soft glow in the page colour behind the letters (`text-shadow` on `<main>`, taken off inside cards, buttons, fields and popups).
+- Leaves: a few fall slowly over the banner (`ForestFall`), and one or two rest on card corners (`FirSprays`, the old name kept; art in `src/theme/forest/leaf.ts`). Card leaves measure the card and never cover text, numbers, icons, buttons or fields. Never in the way of a tap; still with Animations off or reduced motion.
+- The old glass hooks (`data-frost`, `data-photo-chip`, `data-dim`, `data-fade`, `data-tall`, …) stay in the markup but do nothing now; `data-glossy` still marks the big filled buttons.
+
+**Why:** The owner asked for Forest in the New Year way (short banner, data visible at once), sent the paintings and approved `previews/forest-art-preview-v3.png`.
+
+---
+
+## Forest theme: how it is built (TASK-033, 2026-12-28) (replaced 2026-12-29)
 
 **Decision:**
 - Forest is one CSS block in `src/index.css` (`[data-theme="forest"]` and `.dark[data-theme="forest"]`): theme tokens plus rules on existing classes (`.bg-card` becomes glass; `.bg-card`, `.bg-panel` and `.bg-soft` inside glass lose their fill and keep a thin line; `.bg-selected` gets a small gloss; `.bg-money` and `.bg-income-card` get a rim and shine). Rims and lines are inset shadows, never real borders, so nothing moves by a pixel.
