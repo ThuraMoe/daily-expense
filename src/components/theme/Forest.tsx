@@ -229,6 +229,11 @@ export const ForestScene = ({ variant, routeKey }: { variant: "home" | "page" | 
   const art = ART[wide ? "pc" : "phone"][dark ? "dark" : "light"];
   const height = variant === "home" ? (isDesktop ? 320 : 290) : variant === "login" ? 300 : isDesktop ? 230 : 200;
   const fade = "linear-gradient(to bottom, #000 0%, #000 55%, transparent 96%)";
+  // Phone Home at night: the painting sits 52px lower, so the moon shows to the right of the
+  // page title instead of behind the round buttons (owner, 2026-12-29). The strip above it is
+  // the painting's own top sky colour, and the painting's top edge blends into it.
+  const drop = variant === "home" && !isDesktop && dark ? 52 : 0;
+  const topBlend = "linear-gradient(to bottom, transparent 0, #000 28px)";
   return (
     <>
       <div
@@ -237,12 +242,14 @@ export const ForestScene = ({ variant, routeKey }: { variant: "home" | "page" | 
         data-deco
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden md:rounded-t-[40px]"
-        style={{ height, WebkitMaskImage: fade, maskImage: fade }}
+        style={{ height, WebkitMaskImage: fade, maskImage: fade, background: drop ? "#0d3241" : undefined }}
       >
-        <picture>
-          <source type="image/webp" srcSet={art.webp} />
-          <img src={art.jpg} alt="" decoding="async" draggable={false} className="h-full w-full object-cover object-top" />
-        </picture>
+        <div className="h-full w-full" style={drop ? { transform: `translateY(${drop}px)`, WebkitMaskImage: topBlend, maskImage: topBlend } : undefined}>
+          <picture>
+            <source type="image/webp" srcSet={art.webp} />
+            <img src={art.jpg} alt="" decoding="async" draggable={false} className="h-full w-full object-cover object-top" />
+          </picture>
+        </div>
       </div>
       <ForestFall key={`f${routeKey}`} count={variant === "home" ? (isDesktop ? 10 : 6) : isDesktop ? 6 : 4} height={height} dark={dark} />
     </>
