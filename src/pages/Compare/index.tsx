@@ -35,7 +35,7 @@ import {
 import Tip from "@/components/Tip";
 import { CategoryFilterButton, CategoryFilterPanel } from "@/pages/Compare/CategoryFilter";
 import { Garland, RowDeco, SnowCap } from "@/components/theme/Christmas";
-import { FirSprays } from "@/components/theme/Forest";
+import { FirSprays, ForestAnimal } from "@/components/theme/Forest";
 import { useAppearance } from "@/context/AppearanceContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -818,6 +818,8 @@ const Compare = () => {
                 {useTable && categoryTableWeb}
               </>
             )}
+            {/* Forest: a fox asleep at the end of the page. */}
+            <ForestAnimal name="fox" inline />
           </>
         )
       )}

@@ -13,7 +13,7 @@ import { formatMoney, formatTotals, sumByCurrency, type CurrencyTotals } from "@
 import { formatDay, formatMonth, todayKey } from "@/utils/period";
 import Tip from "@/components/Tip";
 import { GoldBorder, RowDeco, SnowCap } from "@/components/theme/Christmas";
-import { FirSprays } from "@/components/theme/Forest";
+import { FirSprays, ForestAnimal } from "@/components/theme/Forest";
 
 interface IncomeGroup {
   yearMonth: string;
@@ -165,6 +165,7 @@ const Income = () => {
           <div className="xm-host flex flex-col gap-1.5 rounded-[26px] bg-income-card px-[22px] py-5 text-income-card-foreground">
             <GoldBorder inset={6} radius={20} />
             <SnowCap seed={11} />
+            <ForestAnimal name="fawn" corners={["tr", "br"]} />
             <span className="text-sm opacity-80">{formatMonth(thisMonth)}</span>
             <MaskedAmount
               className={`font-bold leading-tight tracking-[-1px] md:text-[38px] ${
@@ -186,6 +187,7 @@ const Income = () => {
 
           {groups.length === 0 ? (
             <div className="flex flex-col items-center gap-1 rounded-[26px] bg-card py-14 text-center">
+              <ForestAnimal name="frog" inline />
               <p className="text-base font-semibold">No income yet.</p>
               <p className="text-sm text-muted-foreground">Use Add income to log your salary or other money in.</p>
             </div>

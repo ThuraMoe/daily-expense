@@ -20,7 +20,7 @@ import { todayKey } from "@/utils/period";
 import { CATEGORY_SHORTCUTS } from "@/utils/CategoryConfig";
 import { canInstall, isInstalled, onInstallChange, promptInstall } from "@/utils/install";
 import { Garland, RowDeco, SantaHat, SnowCap } from "@/components/theme/Christmas";
-import { FirSprays } from "@/components/theme/Forest";
+import { FirSprays, ForestAnimal } from "@/components/theme/Forest";
 import { useAppearance } from "@/context/AppearanceContext";
 import { themeInfo } from "@/theme/appearance";
 
@@ -175,6 +175,7 @@ const Settings = () => {
       <div className="flex flex-col gap-3.5 md:max-w-[640px]">
         <div className="xm-host flex items-center gap-3.5 rounded-[26px] bg-card p-4">
           <FirSprays />
+          <ForestAnimal name="hedgehog" corners={["tr", "br"]} />
           <div className="xm-host flex h-14 w-14 flex-none items-center justify-center rounded-full bg-avatar-card text-[22px] font-bold text-avatar-foreground">
             {initial}
             <SantaHat />
@@ -260,7 +261,7 @@ const Settings = () => {
           <Row label="Keyboard shortcuts (PC)" arrow onClick={() => setShortcutsOpen(true)} />
         </Section>
 
-        <Section>
+        <Section deco={<ForestAnimal name="raccoon" />}>
           <Row label="Sign out" danger onClick={() => setConfirmSignOut(true)} />
         </Section>
       </div>

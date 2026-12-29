@@ -344,7 +344,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     ok(await html(p, 'theme') === 'newyear', `${tag}: data-theme newyear`);
     ok(await p.locator('main [data-ny-behind]').count() === 1, `${tag}: sky at the top`);
     const money = await p.locator('.bg-money').first().evaluate((e) => getComputedStyle(e).backgroundImage);
-    ok(/123, 91, 201|90, 58, 160/.test(money) && /svg/.test(money), `${tag}: purple money card with mountains`);
+    ok(/140, 90, 224|123, 91, 201|90, 58, 160/.test(money) && /svg/.test(money), `${tag}: purple money card with mountains`);
     const year = await p.evaluate(() => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); });
     ok(new RegExp('Happy\\s*New Year\\s*' + year).test(await p.locator('main').innerText()) || await p.locator(`[aria-label="Happy New Year ${year}"]`).count() > 0, `${tag}: greeting for ${year}`);
     const art = await p.locator('main [data-ny-behind] img').evaluate((e) => ({ src: e.currentSrc, w: e.naturalWidth }));

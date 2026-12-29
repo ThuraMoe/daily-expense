@@ -55,7 +55,7 @@ import LimitsSheet from "@/components/LimitsSheet";
 import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
 import { CategoryDeco, SnowCap } from "@/components/theme/Christmas";
-import { FirSprays, type SprayPlan } from "@/components/theme/Forest";
+import { FirSprays, ForestAnimal, ForestChartPals, type SprayPlan } from "@/components/theme/Forest";
 import { NyHero, NyHills, NySpark } from "@/components/theme/NewYear";
 
 /** Donut colors for the top 3 categories and "Others" (theme colors; see --donut-* in index.css). */
@@ -108,7 +108,7 @@ const FIR_TILES: Record<string, SprayPlan[]> = {
   "Avg / day": [["br", 64]],
   "Days left": [["br", 58]],
 };
-const FIR_BY_CATEGORY: SprayPlan[] = [["tl", 110], ["tr", 130, true], ["bl", 100], ["br", 100]];
+const FIR_BY_CATEGORY: SprayPlan[] = [["bl", 100], ["br", 100]];
 
 /**
  * Dashboard
@@ -603,6 +603,7 @@ const Dashboard = () => {
         height={200}
         defaultIndex={linePoints.length - 1}
         labelEvery={isRange ? (linePoints.length > 7 ? 2 : 1) : linePoints.length > 12 ? 5 : 1}
+        overlay={(pts) => <ForestChartPals pts={pts} />}
       />
     </Card>
   );
@@ -666,6 +667,8 @@ const Dashboard = () => {
         </span>
       )}
       <CategoryDeco />
+      {/* Forest: a squirrel at the free end of the title row. */}
+      <ForestAnimal name="squirrel" corners={["tr"]} />
     </Card>
   );
 
@@ -684,6 +687,7 @@ const Dashboard = () => {
           {/* New Year: a sparkle each side of the empty message. */}
           <NySpark size={56} seed={61} className="absolute left-1 top-1/2 -translate-y-1/2 md:left-[10%]" />
           <NySpark size={48} seed={67} className="absolute right-1 top-2 md:right-[12%]" />
+          <ForestAnimal name="frog" inline />
           <p className="text-[15px] text-muted-foreground">Nothing logged today.</p>
           <button type="button" onClick={() => openAddExpense(today)} className="text-[15px] font-semibold text-link">
             Add expense

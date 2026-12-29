@@ -50,6 +50,7 @@ import {
 import type { DateFilter } from "@/components/DateFilter/types";
 import { useSwipe } from "@/hooks/useSwipe";
 import Tip from "@/components/Tip";
+import { ForestAnimal } from "@/components/theme/Forest";
 
 type Mode = "day" | "month" | "year" | "range";
 
@@ -868,6 +869,7 @@ const History = () => {
           <section data-tall className="xm-host rounded-[26px] bg-card px-4 pb-2 pt-1 md:rounded-[32px] md:px-7 md:pb-5 md:pt-2">
             {groups.length === 0 ? (
               <div className="flex flex-col items-center gap-1 py-14 text-center">
+                <ForestAnimal name="frog" inline />
                 <p className="text-base font-semibold">{emptyText}</p>
                 {!q && <p className="text-sm text-muted-foreground">Use Add expense to log one.</p>}
               </div>
@@ -912,6 +914,8 @@ const History = () => {
             )}
             <SnowCap seed={23} />
             {groups.length > 0 && <Garland />}
+            {/* Forest: a rabbit sitting at the end of the list. */}
+            {groups.length > 0 && <ForestAnimal name="rabbit" inline />}
           </section>
         </>
       )}

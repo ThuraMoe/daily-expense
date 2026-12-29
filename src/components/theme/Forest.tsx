@@ -1,5 +1,16 @@
 import { useId, useRef } from "react";
 
+import birdImg from "@/theme/forest/animals/bird.webp";
+import butterflyImg from "@/theme/forest/animals/butterfly.webp";
+import fawnImg from "@/theme/forest/animals/fawn.webp";
+import foxImg from "@/theme/forest/animals/fox.webp";
+import frogImg from "@/theme/forest/animals/frog.webp";
+import hedgehogImg from "@/theme/forest/animals/hedgehog.webp";
+import owlImg from "@/theme/forest/animals/owl.webp";
+import rabbitImg from "@/theme/forest/animals/rabbit.webp";
+import raccoonImg from "@/theme/forest/animals/raccoon.webp";
+import squirrelImg from "@/theme/forest/animals/squirrel.webp";
+
 import bannerPcDarkJpg from "@/theme/forest/banner-pc-dark.jpg";
 import bannerPcDarkWebp from "@/theme/forest/banner-pc-dark.webp";
 import bannerPcLightJpg from "@/theme/forest/banner-pc-light.jpg";
@@ -93,6 +104,24 @@ function filledBoxes(card: HTMLElement): Box[] {
 }
 
 /**
+ * animalBoxes
+ *
+ * Boxes of the Forest animals shown in a card, so leaves keep clear of them.
+ *
+ * @param {HTMLElement} card - The card.
+ * @returns {Box[]} Boxes relative to the card's top-left corner.
+ */
+function animalBoxes(card: HTMLElement): Box[] {
+  const cr = card.getBoundingClientRect();
+  return Array.from(card.querySelectorAll<HTMLElement>("[data-fo-animal]"))
+    .filter((el) => el.style.visibility !== "hidden")
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left - cr.left, top: r.top - cr.top, right: r.right - cr.left, bottom: r.bottom - cr.top };
+    });
+}
+
+/**
  * FirSprays
  *
  * A leaf or two resting in the corners of a card (Forest theme only), as if they had just
@@ -123,6 +152,8 @@ export const FirSprays = ({ plan, seed, as = "div" }: { plan?: SprayPlan[]; seed
       // so a leaf never sits on a progress bar either.
       // (A layer that fills the whole card, like the money card's colour, is not in the way.)
       const obstacles = [...contentBoxes(card, true), ...filledBoxes(card)].filter((b) => b.right - b.left < W * 0.9 || b.bottom - b.top < H * 0.9);
+      // Leaves keep clear of the animals on the card too.
+      obstacles.push(...animalBoxes(card));
       const spots = (plan ?? autoPlan(W, H)).slice(0, 2);
       const key = `${dark}/${W}/${H}/${obstacles.map((b) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`).join(";")}`;
       if (key === last.current) return;
@@ -277,6 +308,168 @@ export const ForestScene = ({ variant, routeKey }: { variant: "home" | "page" | 
         </div>
       </div>
       <ForestFall key={`f${routeKey}`} count={variant === "home" ? (isDesktop ? 10 : 6) : isDesktop ? 6 : 4} height={height} dark={dark} />
+    </>
+  );
+};
+
+/** The owner's painted forest animals (given 2026-12-29), cut out without their grass, shown
+ *  small (`w` CSS px wide) from webp files at twice that size. `ratio` is height / width. */
+const ANIMALS = {
+  squirrel: { src: squirrelImg, w: 40, ratio: 97 / 96 },
+  bird: { src: birdImg, w: 24, ratio: 64 / 56 },
+  owl: { src: owlImg, w: 24, ratio: 64 / 56 },
+  butterfly: { src: butterflyImg, w: 14, ratio: 1 },
+  fox: { src: foxImg, w: 54, ratio: 91 / 112 },
+  rabbit: { src: rabbitImg, w: 30, ratio: 116 / 80 },
+  fawn: { src: fawnImg, w: 42, ratio: 96 / 92 },
+  hedgehog: { src: hedgehogImg, w: 42, ratio: 69 / 88 },
+  raccoon: { src: raccoonImg, w: 40, ratio: 82 / 84 },
+  frog: { src: frogImg, w: 44, ratio: 66 / 88 },
+};
+
+/** One of the Forest animals. */
+export type AnimalName = keyof typeof ANIMALS;
+
+/**
+ * Critter
+ *
+ * One animal picture with a very soft shadow under it (dimmer in dark mode, by CSS).
+ *
+ * @param {AnimalName} name - Which animal.
+ * @param {string} className - Position classes.
+ * @param {React.CSSProperties} style - Position styles.
+ * @param {boolean} shadow - Draw the soft shadow under it.
+ */
+const Critter = ({ name, className = "", style, shadow = true }: { name: AnimalName; className?: string; style?: React.CSSProperties; shadow?: boolean }) => {
+  const a = ANIMALS[name];
+  return (
+    <span
+      data-fo-animal
+      data-deco
+      aria-hidden="true"
+      className={`pointer-events-none select-none ${className}`}
+      style={{ width: a.w, height: Math.round(a.w * a.ratio), ...style }}
+    >
+      {shadow && <span className="fo-shadow" />}
+      <img src={a.src} alt="" draggable={false} decoding="async" className="fo-animal-img relative block h-full w-full" />
+    </span>
+  );
+};
+
+/**
+ * ForestAnimal
+ *
+ * A small painted animal in a card (Forest theme only). By default it is placed in the
+ * first of `corners` that is free: it measures the card, like the leaves, and never covers
+ * text, numbers, icons, buttons, bars or fields; with no free corner it is left out. Put it
+ * as a direct child of a card that has the `xm-host` class. With `inline` it is simply shown
+ * where it is put (above an empty-list message, for example).
+ *
+ * @param {AnimalName} name - Which animal.
+ * @param {Corner[]} corners - Corners to try, in order (default: top-right, then bottom-right).
+ * @param {boolean} inline - Show it in the flow instead of in a corner.
+ */
+export const ForestAnimal = ({ name, corners = ["tr", "br"], inline = false }: { name: AnimalName; corners?: Corner[]; inline?: boolean }) => {
+  const forest = useForest();
+  const ref = useRef<HTMLSpanElement>(null);
+  const last = useRef("");
+
+  useRemeasure(
+    () => {
+      const el = ref.current;
+      const card = el?.parentElement;
+      if (inline || !el || !card) return;
+      const W = card.clientWidth;
+      const H = card.clientHeight;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const obstacles = [...contentBoxes(card, true), ...filledBoxes(card)].filter((b) => b.right - b.left < W * 0.9 || b.bottom - b.top < H * 0.9);
+      const key = `${W}/${H}/${obstacles.map((b) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`).join(";")}`;
+      if (key === last.current) return;
+      last.current = key;
+      for (const c of corners) {
+        const right = c[1] === "r";
+        const bottom = c[0] === "b";
+        for (const inset of [14, 10]) {
+          const box: Box = {
+            left: right ? W - inset - w : inset,
+            top: bottom ? H - inset - h : inset,
+            right: right ? W - inset : inset + w,
+            bottom: bottom ? H - inset : inset + h,
+          };
+          if (hits(box, obstacles, 4)) continue;
+          el.style.left = `${box.left}px`;
+          el.style.top = `${box.top}px`;
+          el.style.visibility = "visible";
+          return;
+        }
+      }
+      el.style.visibility = "hidden";
+    },
+    () => ref.current?.parentElement,
+    forest && !inline
+  );
+
+  if (!forest) return null;
+  if (inline) return <Critter name={name} className="relative mx-auto my-1 block flex-none" />;
+  const a = ANIMALS[name];
+  return (
+    <span ref={ref} data-fo-animal data-deco aria-hidden="true" className="pointer-events-none absolute z-[2]" style={{ visibility: "hidden", width: a.w, height: Math.round(a.w * a.ratio) }}>
+      <Critter name={name} className="absolute inset-0" />
+    </span>
+  );
+};
+
+/** A point of the line chart: across the chart (0 to 100%) and down from its top (px). */
+export interface ChartSpot {
+  x: number;
+  y: number;
+}
+
+/**
+ * ForestChartPals
+ *
+ * Forest animals on the daily line chart: a bird (an owl at night) perched on the highest
+ * point of the right half of the line, so it follows the data, and a small butterfly
+ * fluttering slowly above the lowest point of the rest. Under the chart's tooltip, never
+ * in the way of a tap. Nothing in other themes, or with too few points.
+ *
+ * @param {ChartSpot[]} pts - The line's points.
+ */
+export const ForestChartPals = ({ pts }: { pts: ChartSpot[] }) => {
+  const forest = useForest();
+  const dark = useTheme().theme === "dark";
+  if (!forest || pts.length < 4) return null;
+  const n = pts.length;
+  // The last point carries the tooltip, so the bird sits on another one.
+  let perch = Math.floor(n / 2);
+  for (let i = perch; i <= n - 2; i++) if (pts[i].y < pts[perch].y) perch = i;
+  // The butterfly: where the line stays lowest over a few points (so the space above it is
+  // empty), away from the bird and the tooltip, a little above the highest of those points.
+  let low = -1;
+  let lowTop = 0;
+  for (let i = 1; i <= n - 3; i++) {
+    if (Math.abs(i - perch) < 4) continue;
+    let top = Infinity;
+    for (let j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 2); j++) top = Math.min(top, pts[j].y);
+    if (top > lowTop) {
+      lowTop = top;
+      low = i;
+    }
+  }
+  const bird = dark ? "owl" : "bird";
+  return (
+    <>
+      <Critter
+        name={bird}
+        className="absolute z-[1]"
+        style={{ left: `${pts[perch].x}%`, top: pts[perch].y + 1, transform: "translate(-55%, -100%)" }}
+      />
+      {low >= 0 && lowTop > 40 && (
+        <span className="pointer-events-none absolute z-[1]" style={{ left: `${pts[low].x}%`, top: lowTop - 30 }}>
+          <Critter name="butterfly" shadow={false} className="fo-flutter block" />
+        </span>
+      )}
     </>
   );
 };
