@@ -28,6 +28,7 @@ import { useForest } from "@/context/AppearanceContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { leafSvg } from "@/theme/forest/leaf";
+import vinePurpleImg from "@/theme/forest/vine-purple.webp";
 import vineImg from "@/theme/forest/vine.webp";
 import { useRemeasure } from "./Christmas";
 import { contentBoxes, hits, type Box } from "./measure";
@@ -126,11 +127,44 @@ function animalBoxes(card: HTMLElement): Box[] {
     });
 }
 
+/** The owner's two painted corner vines (green with white flowers, and with purple flowers):
+ *  height / width, and where they have leaves as parts of their box (left, top, right,
+ *  bottom, 0 to 1): the branch along the top, then the vine hanging down the right side. */
+const VINES = {
+  green: { src: vineImg, ratio: 259 / 240, shape: [[0, 0, 1, 0.34], [0.5, 0.34, 1, 0.5], [0.66, 0.5, 1, 1]] },
+  purple: { src: vinePurpleImg, ratio: 269 / 240, shape: [[0, 0, 1, 0.38], [0.58, 0.38, 1, 1]] },
+} as const;
+
+/**
+ * fitVine
+ *
+ * The largest vine (from `max` down to 56px wide) that can hang from a card's top-right
+ * corner without any of its leaves covering something. The right tenth of the painting runs
+ * off the card edge, so the hanging part follows it.
+ *
+ * @param {"green" | "purple"} kind - Which vine.
+ * @param {number} W - Card width.
+ * @param {Box[]} obstacles - What it must not cover.
+ * @param {number} max - Largest width to try.
+ * @returns {{ w: number; off: number; parts: Box[] } | null} Its width, how far it runs off the edge and its leafy parts.
+ */
+function fitVine(kind: keyof typeof VINES, W: number, obstacles: Box[], max: number): { w: number; off: number; parts: Box[] } | null {
+  const v = VINES[kind];
+  for (let w = Math.round(max); w >= 56; w -= 8) {
+    const h = w * v.ratio;
+    const off = Math.round(w * 0.12);
+    const parts: Box[] = v.shape.map(([l, t, r, b]) => ({ left: W + off - w + l * w, top: t * h, right: Math.min(W, W + off - w + r * w), bottom: b * h }));
+    if (!parts.some((p) => hits(p, obstacles, 4))) return { w, off, parts };
+  }
+  return null;
+}
+
 /**
  * FirSprays
  *
  * A leaf or two resting in the corners of a card (Forest theme only), as if they had just
- * fallen there; each sways a little. Put it as the first child of a card that has the
+ * fallen there; each sways a little. When the card's top-right corner is free, one of the
+ * owner's painted vines hangs there too, sized to the card. Put it as the first child of a card that has the
  * `xm-host` class (positioned in Forest). At most two leaves per card. Each leaf moves
  * toward its corner and shrinks until it clears every word, number, icon and control,
  * and is left out when it cannot. (The name is kept from the earlier fir branches.)
@@ -166,6 +200,19 @@ export const FirSprays = ({ plan, seed, as = "div" }: { plan?: SprayPlan[]; seed
 
       const rn = seeded(seed ?? autoSeed);
       const out: string[] = [];
+      // A vine hangs from the top-right corner when it is free (owner, 2026-12-29): one of the
+      // two paintings, mixed from card to card, sized to the card; not where a vine or an
+      // animal is already.
+      if (W >= 150 && H >= 90 && !card.querySelector("[data-fo-vine]:not([data-fo-auto]), [data-fo-corner]")) {
+        const kind = (seed ?? autoSeed) % 2 ? "purple" : "green";
+        const vine = fitVine(kind, W, obstacles, Math.min(124, W * 0.38));
+        if (vine) {
+          out.push(
+            `<img data-fo-vine data-fo-auto class="fo-animal-img" alt="" draggable="false" src="${VINES[kind].src}" style="position:absolute;top:0;right:-${vine.off}px;width:${vine.w}px;height:auto" />`
+          );
+          obstacles.push(...vine.parts);
+        }
+      }
       spots.forEach(([corner, hint], i) => {
         const right = corner[1] === "r";
         const bottom = corner[0] === "b";
@@ -499,7 +546,7 @@ export const ForestAnimal = ({ name, corners = ["tr", "br"], inline = false }: {
   if (inline) return <Critter name={name} className="relative mx-auto my-1 block flex-none" />;
   const a = ANIMALS[name];
   return (
-    <span ref={ref} data-fo-animal data-deco aria-hidden="true" className="pointer-events-none absolute z-[2]" style={{ visibility: "hidden", width: a.w, height: Math.round(a.w * a.ratio) }}>
+    <span ref={ref} data-fo-animal data-fo-corner data-deco aria-hidden="true" className="pointer-events-none absolute z-[2]" style={{ visibility: "hidden", width: a.w, height: Math.round(a.w * a.ratio) }}>
       <Critter name={name} className="absolute inset-0" />
     </span>
   );
@@ -559,14 +606,6 @@ export const ForestChartPals = ({ pts }: { pts: ChartSpot[] }) => {
   );
 };
 
-/** Where the corner vine has leaves, as parts of its box (left, top, right, bottom, 0 to 1):
- *  the branch along the top, then the vine hanging down the right side. */
-const VINE_SHAPE = [
-  [0, 0, 1, 0.34],
-  [0.5, 0.34, 1, 0.5],
-  [0.66, 0.5, 1, 1],
-] as const;
-
 /**
  * ForestVine
  *
@@ -592,18 +631,14 @@ export const ForestVine = () => {
       const key = `${W}/${H}/${obstacles.map((b) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`).join(";")}`;
       if (key === last.current) return;
       last.current = key;
-      for (const w of [124, 110, 96, 84, 72]) {
-        // The right tenth of the painting runs off the card edge, so the hanging vine follows it.
-        const h = (w * 259) / 240;
-        const off = Math.round(w * 0.12);
-        const parts: Box[] = VINE_SHAPE.map(([l, t, r, b]) => ({ left: W + off - w + l * w, top: t * h, right: Math.min(W, W + off - w + r * w), bottom: b * h }));
-        if (parts.some((p) => hits(p, obstacles, 4))) continue;
-        img.style.width = `${w}px`;
-        img.style.right = `-${off}px`;
-        img.style.visibility = "visible";
+      const vine = fitVine("green", W, obstacles, 124);
+      if (!vine || vine.w < 72) {
+        img.style.visibility = "hidden";
         return;
       }
-      img.style.visibility = "hidden";
+      img.style.width = `${vine.w}px`;
+      img.style.right = `-${vine.off}px`;
+      img.style.visibility = "visible";
     },
     () => ref.current?.parentElement,
     forest
@@ -614,6 +649,7 @@ export const ForestVine = () => {
     <div ref={ref} data-deco aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] overflow-hidden rounded-[inherit]">
       <img
         data-fo-animal
+        data-fo-vine
         src={vineImg}
         alt=""
         draggable={false}

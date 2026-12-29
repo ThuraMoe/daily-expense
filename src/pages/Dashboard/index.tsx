@@ -97,7 +97,8 @@ function currentMonth(): string {
  */
 const Card = ({ children, className = "", fir }: { children: React.ReactNode; className?: string; fir?: SprayPlan[] }) => (
   <section data-ny-host className={`xm-host rounded-[28px] bg-card md:rounded-[32px] ${className}`}>
-    {fir && <FirSprays plan={fir} />}
+    {/* Forest: leaves where `fir` says, and a vine in a free top-right corner. */}
+    <FirSprays plan={fir ?? []} />
     {children}
   </section>
 );
