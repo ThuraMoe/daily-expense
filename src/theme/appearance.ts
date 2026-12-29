@@ -6,7 +6,7 @@
  * the date rules directly (see `window.__theme` in AppearanceContext).
  */
 
-/** The six themes. "color", "forest" and "christmas" are built so far. */
+/** The six themes. "color", "forest", "christmas" and "newyear" are built so far. */
 export type ThemeId = "color" | "forest" | "christmas" | "newyear" | "valentine" | "thingyan";
 
 /** The three colors of the Color theme. Only "blue" is built so far. */
@@ -51,7 +51,7 @@ export const THEMES: ThemeInfo[] = [
   { id: "color", name: "Color", when: "Any day", built: true, preview: "linear-gradient(140deg,#4fb6ff,#2b62ff 55%,#1426f5)", dots: ["#1b2bff", "#4fb6ff"] },
   { id: "forest", name: "Forest", when: "Any day", built: true, preview: "linear-gradient(140deg,#6b8f5c,#3a5a34 55%,#1f3a26)", dots: ["#1f5a3c", "#6b8f5c"] },
   { id: "christmas", name: "Christmas", when: "15 – 28 Dec", built: true, preview: "linear-gradient(140deg,#b3243a,#8e1b2c 55%,#5a0f1c)", dots: ["#8e1b2c", "#c9a227"] },
-  { id: "newyear", name: "New Year", when: "29 Dec – 4 Jan", built: false, preview: "linear-gradient(140deg,#3b3f8f,#22266b 55%,#12143d)", dots: ["#22266b", "#d9b54a"] },
+  { id: "newyear", name: "New Year", when: "29 Dec – 4 Jan", built: true, preview: "linear-gradient(140deg,#7b5bc9,#5f3fb0 55%,#43288a)", dots: ["#5f3fb0", "#f5b73b"] },
   { id: "valentine", name: "Valentine", when: "4 – 17 Feb", built: false, preview: "linear-gradient(140deg,#ff9cbc,#e0457b 55%,#a51d4f)", dots: ["#e0457b", "#ff9cbc"] },
   { id: "thingyan", name: "Thingyan", when: "3 – 20 Apr", built: false, preview: "linear-gradient(140deg,#8fdcf2,#2a9fd6 55%,#1a6fb0)", dots: ["#2a9fd6", "#8fdcf2"] },
 ];
@@ -262,5 +262,6 @@ export function activeSpan(appearance: Appearance, date: string): { theme: Theme
 export function statusBarColor(theme: ThemeId, dark: boolean): string {
   if (theme === "christmas") return dark ? "#24100f" : "#f6efe2";
   if (theme === "forest") return dark ? "#0a130d" : "#f6f2e7";
+  if (theme === "newyear") return dark ? "#151029" : "#f6ebf6";
   return dark ? "#12121a" : "#f3f3f5";
 }

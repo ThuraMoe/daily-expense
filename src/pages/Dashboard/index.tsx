@@ -56,6 +56,7 @@ import { useLimits } from "@/context/LimitsContext";
 import { useToast } from "@/components/Toast";
 import { CategoryDeco, SnowCap } from "@/components/theme/Christmas";
 import { FirSprays, type SprayPlan } from "@/components/theme/Forest";
+import { NyChartArt, NyGreeting, NyHills, NySpark } from "@/components/theme/NewYear";
 
 /** Donut colors for the top 3 categories and "Others" (theme colors; see --donut-* in index.css). */
 const DONUT_COLORS = ["var(--donut-1)", "var(--donut-2)", "var(--donut-3)", "var(--donut-4)"];
@@ -95,7 +96,7 @@ function currentMonth(): string {
  * `fir` puts Forest fir branches in its corners (nothing in other themes).
  */
 const Card = ({ children, className = "", fir }: { children: React.ReactNode; className?: string; fir?: SprayPlan[] }) => (
-  <section className={`xm-host rounded-[28px] bg-card md:rounded-[32px] ${className}`}>
+  <section data-ny-host className={`xm-host rounded-[28px] bg-card md:rounded-[32px] ${className}`}>
     {fir && <FirSprays plan={fir} />}
     {children}
   </section>
@@ -436,9 +437,13 @@ const Dashboard = () => {
 
   const heading = (
     <div className="flex flex-col gap-0.5">
-      <h2 className="text-[28px] font-bold tracking-[-0.5px] text-title md:text-[32px]">
-        {isRange ? periodName : month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month, "name") : formatMonth(month)} spending
-      </h2>
+      <div className="flex min-w-0 items-center gap-6">
+        <h2 className="flex-none text-[28px] font-bold tracking-[-0.5px] text-title md:text-[32px]">
+          {isRange ? periodName : month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month, "name") : formatMonth(month)} spending
+        </h2>
+        {/* New Year (PC): the greeting in the sky, right of the title. */}
+        <NyGreeting where="sky" />
+      </div>
       <span className="flex flex-wrap items-baseline gap-x-3 text-[15px] text-subtitle">
         {cards.length > 1 && (
           <>
@@ -575,6 +580,7 @@ const Dashboard = () => {
 
   const dailyCard = linePoints.length > 0 && (
     <Card className="flex flex-col gap-2.5 p-5 md:px-7 md:py-6">
+      <NyChartArt />
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="flex flex-col gap-0.5">
           <span className="text-base text-muted-foreground">{isRange ? "Monthly spending" : "Daily spending"}</span>
@@ -606,7 +612,12 @@ const Dashboard = () => {
 
   const categoryCard = (
     <Card className="flex flex-col gap-4 p-5 md:px-8 md:py-7" fir={FIR_BY_CATEGORY}>
-      <h2 className="text-[21px] font-bold md:text-[28px]">By category</h2>
+      <div className="flex items-center gap-2">
+        <h2 className="text-[21px] font-bold md:text-[28px]">By category</h2>
+      </div>
+      {/* New Year (phone): a big sparkle in the free space each side of the donut. */}
+      {slices.length > 0 && <NySpark size={58} seed={43} className="absolute left-3 top-[86px] sm:hidden" />}
+      {slices.length > 0 && <NySpark size={52} seed={47} tone="pink" className="absolute right-3 top-[70px] sm:hidden" />}
       {slices.length === 0 ? (
         <p className="py-6 text-center text-[15px] text-muted-foreground">
           No {currencySymbol(front)} spending in {formatMonth(month, "name")}.
@@ -649,8 +660,12 @@ const Dashboard = () => {
         </div>
       )}
       {donutTotal > 0 && (
-        <span className="text-sm text-muted-foreground">
-          Total <MaskedAmount>{formatMoney(donutTotal, front)}</MaskedAmount> in {currencySymbol(front)}
+        <span className="flex items-center gap-3 text-sm text-muted-foreground">
+          <span>
+            Total <MaskedAmount>{formatMoney(donutTotal, front)}</MaskedAmount> in {currencySymbol(front)}
+          </span>
+          {/* New Year (PC): a small sparkle right of "Total". */}
+          <NySpark size={46} seed={53} className="-my-4 hidden md:block" />
         </span>
       )}
       <CategoryDeco />
@@ -668,7 +683,10 @@ const Dashboard = () => {
         </Link>
       </div>
       {todaySorted.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-6 text-center">
+        <div className="relative flex flex-col items-center gap-2 py-6 text-center">
+          {/* New Year: a sparkle each side of the empty message. */}
+          <NySpark size={56} seed={61} className="absolute left-1 top-1/2 -translate-y-1/2 md:left-[10%]" />
+          <NySpark size={48} seed={67} className="absolute right-1 top-2 md:right-[12%]" />
           <p className="text-[15px] text-muted-foreground">Nothing logged today.</p>
           <button type="button" onClick={() => openAddExpense(today)} className="text-[15px] font-semibold text-link">
             Add expense
@@ -729,6 +747,8 @@ const Dashboard = () => {
         </ul>
       )}
       <SnowCap seed={37} />
+      {/* New Year: hills with small firs along the bottom (behind the rows). */}
+      <NyHills firs={todaySorted.length === 0} />
     </Card>
   );
 

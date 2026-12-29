@@ -22,6 +22,8 @@ const ARC = { ok: "#ffffff", near: "#ffc04d", over: "#ff7a9c" };
 const ARC_CHRISTMAS = { ok: "#ffffff", near: "#ffd8a0", over: "#e9c46a" };
 /** Arc colors in the Forest theme: honey when close, coral when over (on the moss card). */
 const ARC_FOREST = { ok: "#ffffff", near: "#ecc36b", over: "#ee8a7f" };
+/** New Year: gold near the limit (the guide's `--ring-near`), soft pink over it, on the purple card. */
+const ARC_NEWYEAR = { ok: "#ffffff", near: "#f5b73b", over: "#ff8fb8" };
 
 /** Radius and stroke of the ring, in the 104 × 104 view box. */
 const R = 44;
@@ -54,7 +56,7 @@ interface LimitRingProps {
 const LimitRing = ({ spent, limit, onClick, className = "size-[104px]" }: LimitRingProps) => {
   const tone = ringTone(spent, limit);
   const { active } = useAppearance();
-  const arcs = active === "christmas" ? ARC_CHRISTMAS : active === "forest" ? ARC_FOREST : ARC;
+  const arcs = active === "christmas" ? ARC_CHRISTMAS : active === "forest" ? ARC_FOREST : active === "newyear" ? ARC_NEWYEAR : ARC;
   const ratio = Math.max(0, spent / limit);
   const pct = Math.round(ratio * 100);
   const dash = Math.min(1, ratio) * CIRC;

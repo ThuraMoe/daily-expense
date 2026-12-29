@@ -4,6 +4,7 @@ import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "@/firebaseConfig";
 import appIcon from "@/assets/app-icon.svg";
 import { FreeFlakes, GoldBorder, LoginGround, PanelScene, SantaHat, SnowCap } from "@/components/theme/Christmas";
+import { NewYearScene } from "@/components/theme/NewYear";
 
 /**
  * friendlyError
@@ -58,6 +59,7 @@ const Login = () => {
     <div data-fo-login className="min-h-dvh bg-panel md:flex md:items-center md:justify-center md:bg-page md:p-6">
       <div
         data-xm-login
+        data-ny-host
         className="xm-host flex min-h-dvh flex-col gap-[22px] px-[22px] pb-[max(30px,env(safe-area-inset-bottom))] pt-7 text-foreground md:min-h-0 md:w-full md:max-w-[460px] md:rounded-[40px] md:p-10"
         style={{
           background:
@@ -65,6 +67,7 @@ const Login = () => {
         }}
       >
         <PanelScene />
+        <NewYearScene variant="login" />
         <FreeFlakes count={18} seed={3} />
         <span className="xm-host h-12 w-12 flex-none">
           <img src={appIcon} alt="Daily Expense" width={48} height={48} className="h-12 w-12" />

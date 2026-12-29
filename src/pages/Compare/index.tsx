@@ -101,6 +101,15 @@ const MONTH_COLORS_FOREST = {
 };
 
 /**
+ * New Year month colors for earlier months, newest first (the latest month is purple,
+ * `--month-newest`): gold, rose, lilac, orange, crimson, then distinct muted colors.
+ */
+const MONTH_COLORS_NEWYEAR = {
+  light: ["#e0a21b", "#e0559a", "#9b7bd8", "#e07b12", "#b0003a", "#3f8f8a", "#c26fd1", "#8a6243", "#5a78c8", "#a8a032", "#8a8494"],
+  dark: ["#f5b73b", "#ff8cc0", "#c9b4ff", "#ffa24d", "#ff7f9e", "#63bdb6", "#e0a0f0", "#c49a78", "#9db4f0", "#ddd07a", "#b3aec0"],
+};
+
+/**
  * useStuckHeader
  *
  * Marks the PC category table with `data-stuck` while its month header is pinned to the top
@@ -383,7 +392,7 @@ const Compare = () => {
   // Width of the page column (read from the totals card), to pick the table or the cards.
   const [areaRef, areaWidth] = useWidth();
   const olderColors =
-    active === "christmas" ? MONTH_COLORS_CHRISTMAS[mode] : active === "forest" ? MONTH_COLORS_FOREST[mode] : MONTH_COLORS;
+    active === "christmas" ? MONTH_COLORS_CHRISTMAS[mode] : active === "forest" ? MONTH_COLORS_FOREST[mode] : active === "newyear" ? MONTH_COLORS_NEWYEAR[mode] : MONTH_COLORS;
   const { currentUser } = useAuth() as unknown as { currentUser: User | null };
 
   const [months, setMonths] = useState<string[]>(buildDefaultMonths);

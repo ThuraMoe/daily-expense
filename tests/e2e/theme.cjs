@@ -70,7 +70,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
         byHand: m.activeTheme(A({ theme: 'christmas', seasonal: false }), '2026-07-01'),
       };
       const span = m.activeSpan(A({}), '2026-12-22');
-      const parsed = [m.parseAppearance({ theme: 'newyear', color: 'violet' }), m.parseAppearance('junk'), m.parseAppearance({ theme: 'christmas', seasonal: false, animations: false }), m.parseAppearance({ theme: 'forest' })];
+      const parsed = [m.parseAppearance({ theme: 'valentine', color: 'violet' }), m.parseAppearance('junk'), m.parseAppearance({ theme: 'christmas', seasonal: false, animations: false }), m.parseAppearance({ theme: 'forest' })];
       return { on, tie, act, span, parsed, def: m.DEFAULT_APPEARANCE };
     });
     const want = { '2026-12-14': null, '2026-12-15': 'christmas', '2026-12-22': 'christmas', '2026-12-28': 'christmas', '2026-12-29': 'newyear',
@@ -82,7 +82,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     ok(r.def.theme === 'color' && r.def.color === 'blue' && r.def.seasonal === true && r.def.animations === true, 'default is Color · Blue, seasonal and animations on');
     ok(r.act.def === 'christmas', 'seasonal on: Christmas on 22 Dec');
     ok(r.act.off === 'color', 'seasonal off: own theme on 22 Dec');
-    ok(r.act.ny === 'color', 'New Year window (not built yet): own theme on 29 Dec');
+    ok(r.act.ny === 'newyear', 'New Year is built: seasonal New Year on 29 Dec');
     ok(r.act.july === 'color', 'ordinary day: own theme');
     ok(r.act.byHand === 'christmas', 'Christmas picked by hand shows any day');
     ok(r.span.theme === 'christmas' && r.span.from === '2026-12-15' && r.span.to === '2026-12-28', `Christmas span ${JSON.stringify(r.span)}`);
@@ -132,12 +132,12 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     const tile = (n) => p.getByRole('radio', { name: new RegExp('^' + n) });
     ok(await tile('Color').getAttribute('aria-checked') === 'true', 'Color tile checked');
     // Coming soon themes cannot be picked.
-    for (const n of ['New Year', 'Valentine', 'Thingyan']) {
+    for (const n of ['Valentine', 'Thingyan']) {
       ok(await tile(n).getAttribute('aria-disabled') === 'true' && /coming soon/i.test(await tile(n).getAttribute('aria-label')), `${n}: coming soon`);
     }
     ok(await tile('Forest').getAttribute('aria-disabled') === 'false', 'Forest: can be picked');
-    await tile('New Year').click({ force: true }); await p.waitForTimeout(300);
-    ok(await html(p, 'theme') === 'color' && (await saved(p)).fb.theme === 'color', 'tapping New Year changes nothing');
+    await tile('Valentine').click({ force: true }); await p.waitForTimeout(300);
+    ok(await html(p, 'theme') === 'color' && (await saved(p)).fb.theme === 'color', 'tapping Valentine changes nothing');
     await tile('Christmas').click(); await p.waitForTimeout(500);
     ok(await html(p, 'theme') === 'christmas', 'picked Christmas: shown');
     ok(await tile('Christmas').getAttribute('aria-checked') === 'true', 'Christmas tile checked');
@@ -314,6 +314,53 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     const vis = await p.locator('[data-swipe-actions]').first().evaluate((e) => getComputedStyle(e).visibility);
     ok(vis === 'hidden', `Forest History: swipe actions hidden (${vis})`);
     ok(await p.locator('[data-swipe-cover]').first().evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'Forest History: rows are clear');
+    await c.close();
+  }
+
+  // 9. New Year: pick it, saved, no flash on reload; purple colours, the sky at the top, the
+  // greeting with the year from the date, daytime confetti / balloons in light (no fireworks),
+  // fireworks in dark, no lanterns, and decoration that never covers buttons or links.
+  {
+    const { c, p } = await open('/settings/themes', { init: [persist, watchFirstPaint] });
+    const tile = (n) => p.getByRole('radio', { name: new RegExp('^' + n) });
+    ok(await tile('New Year').getAttribute('aria-disabled') === 'false', 'New Year: can be picked');
+    await tile('New Year').click(); await p.waitForTimeout(500);
+    ok(await html(p, 'theme') === 'newyear', 'picked New Year: shown');
+    const s = await saved(p);
+    ok(s.fb && s.fb.theme === 'newyear' && s.ls && s.ls.theme === 'newyear', `New Year saved ${JSON.stringify(s.fb)}`);
+    ok(await meta(p) === '#f6ebf6,#151029', `New Year status bar colors ${await meta(p)}`);
+    await p.reload(); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => window.__themeAtBody) === 'newyear', `reload: New Year before the app loads (${await p.evaluate(() => window.__themeAtBody)})`);
+    await c.close();
+  }
+  const nyInit = () => {
+    const a = { theme: 'newyear', color: 'blue', seasonal: false, animations: true };
+    localStorage.setItem('appearance', JSON.stringify(a));
+    let db;
+    Object.defineProperty(window, '__DB', { configurable: true, get: () => db, set: (v) => { db = v; db.expenses.users.test.preferences.appearance = a; } });
+  };
+  for (const [scheme, w, h] of [['light', 390, 844], ['dark', 390, 844], ['light', 360, 780], ['light', 1440, 900], ['dark', 1280, 800]]) {
+    const { c, p } = await open('/', { init: [nyInit], scheme, w, h });
+    const tag = `New Year ${scheme} ${w}`;
+    ok(await html(p, 'theme') === 'newyear', `${tag}: data-theme newyear`);
+    ok(await p.locator('main [data-ny-behind]').count() === 1, `${tag}: sky at the top`);
+    const money = await p.locator('.bg-money').first().evaluate((e) => getComputedStyle(e).backgroundImage);
+    ok(/123, 91, 201|90, 58, 160/.test(money) && /svg/.test(money), `${tag}: purple money card with mountains`);
+    const year = await p.evaluate(() => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); });
+    ok(new RegExp('Happy\\s*New Year\\s*' + year).test(await p.locator('main').innerText()) || await p.locator(`[aria-label="Happy New Year ${year}"]`).count() > 0, `${tag}: greeting for ${year}`);
+    const fireworks = await p.locator('main svg filter feGaussianBlur').count();
+    ok(scheme === 'dark' ? fireworks > 0 : fireworks === 0, `${tag}: fireworks only at night (${fireworks})`);
+    ok(await p.locator('[data-xm-behind], [data-snow-cap], [data-fir]').count() === 0, `${tag}: no Christmas or Forest decoration`);
+    if (w < 768) {
+      const add = await p.locator('[data-bottom-bar] button:has-text("Add expense")').evaluate((e) => getComputedStyle(e).backgroundImage);
+      ok(/123, 91, 201|122, 82, 214/.test(add), `${tag}: purple Add expense`);
+    }
+    const covered = await p.evaluate(() => [...document.querySelectorAll('main button, main a, nav button, nav a')].filter((e) => {
+      const r = e.getBoundingClientRect(); if (!r.width || r.top < 0 || r.bottom > innerHeight) return false;
+      const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return t && !e.contains(t) && (t.closest('[data-deco]') || t.closest('[data-ny-deco]'));
+    }).map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 20)));
+    ok(covered.length === 0, `${tag}: decoration covers ${covered.join(', ')}`);
     await c.close();
   }
 
