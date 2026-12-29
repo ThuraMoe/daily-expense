@@ -436,7 +436,7 @@ const Dashboard = () => {
   /* ── Sections ── */
 
   const heading = (
-    <div className="flex flex-col gap-0.5">
+    <div data-fo-glow className="flex flex-col gap-0.5">
       <div className="flex min-w-0 items-center gap-6">
         <h2 className="flex-none text-[28px] font-bold tracking-[-0.5px] text-title md:text-[32px]">
           {isRange ? periodName : month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month, "name") : formatMonth(month)} spending

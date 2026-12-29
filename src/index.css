@@ -506,15 +506,12 @@ html[data-motion="on"] .xm-bulb {
   z-index: 1;
 }
 /* Titles and notes on the painting: no box, a soft glow in the page colour behind the letters.
-   (Inherited, so it is taken off again inside cards, buttons, fields and popups.) */
-[data-theme="forest"] :is(main[data-shell], [data-xm-login]) {
+   Only page titles and notes outside cards get it (never text on a card, a button or a popup). */
+[data-theme="forest"] :is(main[data-shell], [data-xm-login]) :is(h1, h2, [data-photo-chip], [data-fo-glow]):not(section *, article *, .bg-card *, [role="dialog"] *, [role="alertdialog"] *) {
   text-shadow:
     0 0 3px var(--fo-halo),
     0 0 10px var(--fo-halo),
     0 0 18px var(--fo-halo);
-}
-[data-theme="forest"] :is(main[data-shell], [data-xm-login]) :is(.bg-card, .bg-money, .bg-income-card, .bg-white, button, input, textarea, select, [role="dialog"], [role="alertdialog"]) {
-  text-shadow: none;
 }
 /* Cards: solid, a soft white-to-pale-green fill with a thin green rim and a soft shadow
    (dark: deep green with a faint rim). */
