@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 
-import { auth } from "@/firebaseConfig";
+import { getAppAuth } from "@/firebaseConfig";
+import { startDemo } from "@/demo/mode";
 import appIcon from "@/assets/app-icon.svg";
 import { FreeFlakes, GoldBorder, LoginGround, PanelScene, SantaHat, SnowCap } from "@/components/theme/Christmas";
 import { ForestScene } from "@/components/theme/Forest";
@@ -26,8 +27,9 @@ function friendlyError(err: unknown): string | null {
 /**
  * Login
  *
- * Sign-in page: a stack of sample money cards, the headline and a
- * "Continue with Google" button (Firebase popup). Redirect to / after
+ * Sign-in page: a stack of sample money cards, the headline, a
+ * "Continue with Google" button (Firebase popup) and "Try the demo" (the app with
+ * sample data, no sign-in; see src/demo/mode.ts). Redirect to / after
  * sign-in is handled by PublicRoute in WebRoute.tsx.
  *
  * @returns {JSX.Element} The login page.
@@ -47,7 +49,7 @@ const Login = () => {
     setIsLoading(true);
     setError(null);
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await signInWithPopup(getAppAuth(), new GoogleAuthProvider());
     } catch (err: unknown) {
       console.error("Sign-in failed:", err);
       setError(friendlyError(err));
@@ -124,6 +126,19 @@ const Login = () => {
             </svg>
           </span>
           {isLoading ? "Signing in…" : "Continue with Google"}
+        </button>
+
+        {/* Try the app without signing in: sample data in this tab only (src/demo). */}
+        <button
+          type="button"
+          onClick={() => {
+            if (!startDemo()) setError("This browser blocks the storage the demo needs.");
+          }}
+          data-frost
+          className="-mt-2.5 flex h-[52px] flex-col items-center justify-center rounded-[20px] border-[1.5px] border-border text-[16px] font-semibold text-foreground"
+        >
+          Try the demo
+          <span className="text-xs font-medium text-muted-foreground">No sign-in · sample data · nothing is saved</span>
         </button>
       </div>
     </div>

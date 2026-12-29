@@ -9,7 +9,7 @@ import {
   ref,
   startAt,
   update,
-} from "firebase/database";
+} from "@/data/db";
 import type { User } from "firebase/auth";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowUp, CalendarDays, CircleMinus, CirclePlus, Columns3, Pencil, Search, Sparkles } from "lucide-react";

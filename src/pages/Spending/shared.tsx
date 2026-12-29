@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { endAt, getDatabase, onValue, orderByKey, query, ref, startAt } from "firebase/database";
+import { endAt, getDatabase, onValue, orderByKey, query, ref, startAt } from "@/data/db";
 import type { User } from "firebase/auth";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";

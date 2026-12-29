@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getDatabase, push, ref, remove, set, update } from "firebase/database";
+import { getDatabase, push, ref, remove, set, update } from "@/data/db";
 import type { User } from "firebase/auth";
 import { ArrowUp, CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 

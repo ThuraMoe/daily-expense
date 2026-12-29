@@ -144,3 +144,4 @@ run all of them.
 | `tip.cjs` | Hover tips (PC) |
 | `titles.cjs` | Home "Top titles" row, the category page (By title / All, months, currency) and the title page; set `BASE` to use another test server port |
 | `toast.cjs` | "Don't count" with the Undo message |
+| `demo.cjs` | Demo mode: Try the demo and the `/demo` link, sample data on every page, adding an expense, every built theme, Leave demo and Sign in; safety: no Firebase call at all in the demo (the fake Firebase notes every call in `window.__fbCalls`), the signed-in person's saved choices untouched, no writing outside the demo account, the real database refusing if the demo switch is set |

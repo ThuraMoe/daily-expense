@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { appStorage } from "@/demo/mode";
 
 /** The theme actually shown. */
 type Theme = "light" | "dark";
@@ -31,7 +32,7 @@ const STORAGE_KEY = "theme";
  */
 function readPreference(): ThemePreference {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = appStorage.getItem(STORAGE_KEY);
     if (stored === "dark" || stored === "light" || stored === "auto") return stored;
   } catch {
     // localStorage can be unavailable; fall back to Auto.
@@ -82,7 +83,7 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const setPreference = (next: ThemePreference) => {
     setPreferenceState(next);
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      appStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Ignore: the choice still applies for this visit.
     }

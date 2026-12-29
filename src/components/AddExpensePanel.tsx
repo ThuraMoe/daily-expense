@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getDatabase, onValue, push, ref, remove, set, update } from "firebase/database";
+import { getDatabase, onValue, push, ref, remove, set, update } from "@/data/db";
 import type { User } from "firebase/auth";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";

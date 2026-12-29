@@ -8,7 +8,7 @@ import {
   ref,
   startAt,
   endAt,
-} from "firebase/database";
+} from "@/data/db";
 import type { User } from "firebase/auth";
 import { Plus, X } from "lucide-react";
 

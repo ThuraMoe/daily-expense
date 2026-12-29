@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { endAt, get, getDatabase, orderByKey, query, ref, startAt } from "firebase/database";
+import { endAt, get, getDatabase, orderByKey, query, ref, startAt } from "@/data/db";
 import type { User } from "firebase/auth";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 

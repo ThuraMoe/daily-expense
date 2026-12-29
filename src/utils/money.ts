@@ -3,6 +3,7 @@
  * Records saved before 2026-12-25 hold a symbol instead ("$", "៛", "Ks");
  * `currencyCode` turns those into codes, so old and new records add up together.
  */
+import { appStorage } from "@/demo/mode";
 
 /** Currencies that were built in before the user could choose (old records use their symbols). */
 export const LEGACY_CURRENCIES = ["USD", "KHR", "MMK"];
@@ -329,7 +330,7 @@ const LAST_CURRENCY_KEY = "lastCurrency";
  */
 export function getLastCurrency(): string {
   try {
-    const saved = localStorage.getItem(LAST_CURRENCY_KEY);
+    const saved = appStorage.getItem(LAST_CURRENCY_KEY);
     if (saved && active.includes(currencyCode(saved))) return currencyCode(saved);
   } catch {
     // localStorage can be unavailable (private mode).
@@ -346,7 +347,7 @@ export function getLastCurrency(): string {
  */
 export function saveLastCurrency(currency: string): void {
   try {
-    localStorage.setItem(LAST_CURRENCY_KEY, currencyCode(currency));
+    appStorage.setItem(LAST_CURRENCY_KEY, currencyCode(currency));
   } catch {
     // Ignore: remembering the currency is a convenience only.
   }

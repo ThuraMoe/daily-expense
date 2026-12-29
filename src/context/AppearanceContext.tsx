@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { get, getDatabase, ref, set } from "firebase/database";
+import { get, getDatabase, ref, set } from "@/data/db";
 
 import { app } from "@/firebaseConfig";
+import { appStorage } from "@/demo/mode";
 import { useAuth } from "@/context/AuthContext";
 import { todayKey } from "@/utils/period";
 import {
@@ -38,7 +39,7 @@ const AppearanceContext = createContext<AppearanceContextValue | null>(null);
  */
 function readSaved(): Appearance {
   try {
-    const raw = localStorage.getItem(APPEARANCE_KEY);
+    const raw = appStorage.getItem(APPEARANCE_KEY);
     return parseAppearance(raw ? JSON.parse(raw) : null);
   } catch {
     return parseAppearance(null);
@@ -94,7 +95,7 @@ export const AppearanceProvider = ({ children }: { children: React.ReactNode }) 
         const saved = parseAppearance(snap.val());
         setState(saved);
         try {
-          localStorage.setItem(APPEARANCE_KEY, JSON.stringify(saved));
+          appStorage.setItem(APPEARANCE_KEY, JSON.stringify(saved));
         } catch {
           // Ignore: the choice still applies for this visit.
         }
@@ -125,7 +126,7 @@ export const AppearanceProvider = ({ children }: { children: React.ReactNode }) 
     html.dataset.theme = active;
     html.dataset.color = appearance.color;
     try {
-      localStorage.setItem(ACTIVE_THEME_KEY, JSON.stringify(span));
+      appStorage.setItem(ACTIVE_THEME_KEY, JSON.stringify(span));
     } catch {
       // Ignore: only the start-up script reads it.
     }
@@ -140,7 +141,7 @@ export const AppearanceProvider = ({ children }: { children: React.ReactNode }) 
       const next = parseAppearance({ ...appearance, ...change });
       setState(next);
       try {
-        localStorage.setItem(APPEARANCE_KEY, JSON.stringify(next));
+        appStorage.setItem(APPEARANCE_KEY, JSON.stringify(next));
       } catch {
         // Ignore: the choice still applies for this visit.
       }

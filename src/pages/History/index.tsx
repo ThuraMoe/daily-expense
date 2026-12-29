@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { endAt, getDatabase, onValue, orderByKey, query, ref, remove, startAt, update } from "firebase/database";
+import { appStorage } from "@/demo/mode";
+import { endAt, getDatabase, onValue, orderByKey, query, ref, remove, startAt, update } from "@/data/db";
 import type { User } from "firebase/auth";
 import { useSearchParams } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
@@ -247,7 +248,7 @@ const History = () => {
   // Phone: has the user swiped a row yet? Until then, show the hint and peek the first row.
   const [swipeKnown, setSwipeKnown] = useState(() => {
     try {
-      return localStorage.getItem(SWIPE_HINT_KEY) === "1";
+      return appStorage.getItem(SWIPE_HINT_KEY) === "1";
     } catch {
       return false;
     }
@@ -257,7 +258,7 @@ const History = () => {
     if (swipeKnown) return;
     setSwipeKnown(true);
     try {
-      localStorage.setItem(SWIPE_HINT_KEY, "1");
+      appStorage.setItem(SWIPE_HINT_KEY, "1");
     } catch {
       // Only a hint: fine if it cannot be remembered.
     }
