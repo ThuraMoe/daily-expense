@@ -1,13 +1,15 @@
 import { useId } from "react";
 
+import artPcDark1x from "@/theme/newyear/art-pc-dark-1x.webp";
+import artPcDark2x from "@/theme/newyear/art-pc-dark-2x.webp";
+import artPcDarkJpg from "@/theme/newyear/art-pc-dark.jpg";
+import artPcLight1x from "@/theme/newyear/art-pc-light-1x.webp";
+import artPcLight2x from "@/theme/newyear/art-pc-light-2x.webp";
+import artPcLightJpg from "@/theme/newyear/art-pc-light.jpg";
 import artPhoneDarkJpg from "@/theme/newyear/art-phone-dark.jpg";
 import artPhoneDarkWebp from "@/theme/newyear/art-phone-dark.webp";
 import artPhoneLightJpg from "@/theme/newyear/art-phone-light.jpg";
 import artPhoneLightWebp from "@/theme/newyear/art-phone-light.webp";
-import artWideDarkJpg from "@/theme/newyear/art-wide-dark.jpg";
-import artWideDarkWebp from "@/theme/newyear/art-wide-dark.webp";
-import artWideLightJpg from "@/theme/newyear/art-wide-light.jpg";
-import artWideLightWebp from "@/theme/newyear/art-wide-light.webp";
 
 import { useNewYear } from "@/context/AppearanceContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -187,18 +189,19 @@ export const NySpark = ({
   );
 };
 
-/** The owner's painted New Year backgrounds (blossom branch, dawn sky, mountains, fireworks),
- *  given for this app on 2026-12-29. Served as they were drawn (no upscaling): webp, with a jpg
- *  for old browsers. Phone: the 16:9 painting (1344 px wide, over 3 px per CSS px on a phone).
- *  PC: the wide painting (1493 px wide). */
+/** The owner's painted New Year backgrounds (blossom branch, dawn sky, mountains, fireworks,
+ *  fallen petals), given for this app on 2026-12-29 in large sizes (PC 2986 x 1280, phone
+ *  2688 x 1512). Never upscaled: PC gets the full 2986 px on 2x screens and a 1493 px copy on 1x
+ *  screens; phones get a 1344 px copy (over 3 image px per CSS px). webp, with a jpg for old
+ *  browsers. `y` is the part of the painting kept in the band (object-position). */
 const ART = {
   phone: {
-    light: { webp: artPhoneLightWebp, jpg: artPhoneLightJpg },
-    dark: { webp: artPhoneDarkWebp, jpg: artPhoneDarkJpg },
+    light: { webp: artPhoneLightWebp, jpg: artPhoneLightJpg, y: "0%" },
+    dark: { webp: artPhoneDarkWebp, jpg: artPhoneDarkJpg, y: "0%" },
   },
-  wide: {
-    light: { webp: artWideLightWebp, jpg: artWideLightJpg },
-    dark: { webp: artWideDarkWebp, jpg: artWideDarkJpg },
+  pc: {
+    light: { webp: `${artPcLight1x} 1x, ${artPcLight2x} 2x`, jpg: artPcLightJpg, y: "55%" },
+    dark: { webp: `${artPcDark1x} 1x, ${artPcDark2x} 2x`, jpg: artPcDarkJpg, y: "20%" },
   },
 };
 
@@ -206,9 +209,10 @@ const ART = {
  * NewYearScene
  *
  * The painted New Year sky at the top of every page: the owner's background art, pinned to the
- * top left (so the blossom branch always shows), covering the width and fading softly into the
- * page at the bottom. It scrolls away with the page. Home gets a taller band (the greeting sits
- * on it, see NyHero); other pages and the login card a shorter one. Put it first in `<main>` (or
+ * left (so the blossom branch always shows), covering the width and fading softly into the page
+ * at the bottom (the fallen petals fade out there). It scrolls away with the page. Phone Home
+ * shows the whole painting (16:9); PC Home a 340px band; other pages and the login card a
+ * shorter one. The greeting sits on it (NyHero). Put it first in `<main>` (or
  * a page's own frame); it sits behind the page.
  *
  * @param {"home" | "page" | "login"} variant - Home gets the taller band.
@@ -219,10 +223,17 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
   const dark = useTheme().theme === "dark";
   const isDesktop = useIsDesktop();
   if (!on) return null;
-  const height =
-    variant === "login" ? 300 : variant === "home" ? (isDesktop ? 330 : 250) : isDesktop ? 230 : 170;
-  const art = ART[isDesktop && variant !== "login" ? "wide" : "phone"][dark ? "dark" : "light"];
-  const fade = "linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%)";
+  const wide = isDesktop && variant !== "login";
+  const art = ART[wide ? "pc" : "phone"][dark ? "dark" : "light"];
+  // Phone Home shows the whole painting across the width (16:9); the rest use a fixed height.
+  const size =
+    variant === "home"
+      ? isDesktop
+        ? { height: 340 }
+        : { aspectRatio: "2688 / 1512" }
+      : { height: variant === "login" ? 300 : isDesktop ? 230 : 170 };
+  // Soft fade into the page; it ends before the fallen petals at the very bottom reach the cards.
+  const fade = "linear-gradient(to bottom, #000 0%, #000 52%, transparent 90%)";
   return (
     <div
       key={routeKey}
@@ -230,7 +241,7 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
       data-deco
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden md:rounded-t-[40px]"
-      style={{ height, WebkitMaskImage: fade, maskImage: fade }}
+      style={{ ...size, WebkitMaskImage: fade, maskImage: fade }}
     >
       <picture>
         <source type="image/webp" srcSet={art.webp} />
@@ -240,7 +251,7 @@ export const NewYearScene = ({ variant, routeKey }: { variant: "home" | "page" |
           decoding="async"
           draggable={false}
           className="h-full w-full object-cover"
-          style={{ objectPosition: "0% 0%" }}
+          style={{ objectPosition: `0% ${art.y}` }}
         />
       </picture>
     </div>

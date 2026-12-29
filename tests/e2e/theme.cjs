@@ -349,7 +349,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     const year = await p.evaluate(() => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); });
     ok(new RegExp('Happy\\s*New Year\\s*' + year).test(await p.locator('main').innerText()) || await p.locator(`[aria-label="Happy New Year ${year}"]`).count() > 0, `${tag}: greeting for ${year}`);
     const art = await p.locator('main [data-ny-behind] img').evaluate((e) => ({ src: e.currentSrc, w: e.naturalWidth }));
-    ok(art.w >= 1300 && new RegExp(`art-${w < 768 ? 'phone' : 'wide'}-${scheme}`).test(art.src), `${tag}: painted sky ${art.src.split('/').pop()} ${art.w}px`);
+    ok(art.w >= 1300 && new RegExp(`art-${w < 768 ? 'phone' : 'pc'}-${scheme}`).test(art.src), `${tag}: painted sky ${art.src.split('/').pop()} ${art.w}px`);
     ok(await p.locator('main [data-ny-hero]').count() === 1, `${tag}: greeting on the sky`);
     const cardTop = await p.locator('.bg-money').first().evaluate((e) => e.getBoundingClientRect().top);
     ok(cardTop < h * 0.5, `${tag}: money card starts in the top half (${Math.round(cardTop)}px)`);
