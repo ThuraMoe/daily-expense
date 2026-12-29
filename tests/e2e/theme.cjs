@@ -292,7 +292,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
       const bad = [];
       for (const layer of document.querySelectorAll('[data-fir]')) {
         const card = layer.parentElement;
-        const sprays = [...layer.children].map((d) => d.querySelector('g').getBoundingClientRect());
+        const sprays = [...layer.querySelectorAll('.fo-rest')].map((d) => d.querySelector('g').getBoundingClientRect());
         const tw = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); let n;
         while ((n = tw.nextNode())) {
           if (!n.textContent.trim() || n.parentElement.closest('[data-deco]')) continue;
