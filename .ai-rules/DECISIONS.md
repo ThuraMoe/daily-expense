@@ -310,3 +310,13 @@ Before refactoring or "improving" any of the patterns below, the AI must read th
 **What the demo changes on screen:** a Demo bar at the top of every page ("Sample data. Nothing you do here is saved." and Sign in); Me shows "Demo · Sample data · nothing is saved", no Add to home screen, and "Sign in with Google" and "Leave demo" in place of Sign out.
 
 **Outside the code (owner checks in the Firebase console):** see `.ai-rules/firebase-rules.md`. The database rules are not in this repo, so they cannot be checked here.
+
+## Auto light / dark by the clock (owner decision, 2026-12-30)
+
+**Decision:** The Me page keeps three choices, Light / Dark / Auto. Auto now goes by the clock, not the phone's setting: light from 6 AM to 6 PM on the phone's own time, dark from 6 PM to 6 AM. The owner chose fixed hours over real sunrise and sunset (no location permission needed; in Phnom Penh sunrise and sunset stay within about half an hour of 6 all year) and did not want a separate "follow the phone" choice.
+
+- `clockTheme` and the hours (`DAY_START_HOUR`, `DAY_END_HOUR`) are in `src/context/ThemeContext.tsx`; the start-up script in `index.html` uses the same hours so the first screen is right.
+- While the app is open it switches at 6 AM / 6 PM, and checks again when the app comes back to the front.
+- The top bar sun/moon button still picks a fixed Light or Dark; tapping Auto on the Me page goes back to the clock.
+- The choice stays in this browser only (not Firebase), as before; the demo keeps its own copy in the tab.
+- Status bar fix: both `theme-color` tags now get the color of the app's own light / dark look, so the phone's top bar matches the app even when the phone's setting differs.

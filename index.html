@@ -35,8 +35,11 @@
               return demo ? sessionStorage.getItem("demo:" + k) : localStorage.getItem(k);
             },
           };
+          // Auto (no choice saved) goes by the clock: light 6 AM to 6 PM, dark otherwise
+          // (same hours as clockTheme in src/context/ThemeContext.tsx).
           var mode = store.getItem("theme");
-          var dark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var hour = new Date().getHours();
+          var dark = mode === "dark" || (mode !== "light" && (hour < 6 || hour >= 18));
           if (dark) html.classList.add("dark");
           html.style.colorScheme = dark ? "dark" : "light";
           var saved = JSON.parse(store.getItem("appearance") || "null") || {};
@@ -46,12 +49,10 @@
           var theme = span && span.from <= today && today <= span.to ? span.theme : saved.theme === "christmas" || saved.theme === "forest" || saved.theme === "newyear" ? saved.theme : "color";
           html.setAttribute("data-theme", theme);
           html.setAttribute("data-color", saved.color === "violet" || saved.color === "plum" ? saved.color : "blue");
-          var bars = { christmas: ["#f6efe2", "#24100f"], forest: ["#f3f4e8", "#0e2c25"], newyear: ["#f6ebf6", "#151029"] }[theme];
-          if (bars) {
-            var metas = document.querySelectorAll('meta[name="theme-color"]');
-            for (var i = 0; i < metas.length; i++)
-              metas[i].content = (metas[i].getAttribute("media") || "").indexOf("dark") >= 0 ? bars[1] : bars[0];
-          }
+          // Status bar: the app's own light / dark, not the phone's (statusBarColor in appearance.ts).
+          var bars = { christmas: ["#f6efe2", "#24100f"], forest: ["#f3f4e8", "#0e2c25"], newyear: ["#f6ebf6", "#151029"] }[theme] || ["#f3f3f5", "#12121a"];
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) metas[i].content = dark ? bars[1] : bars[0];
         } catch (e) {
           html.setAttribute("data-theme", "color");
         }

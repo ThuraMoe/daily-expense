@@ -31,7 +31,7 @@ const watchFirstPaint = () => {
 };
 const html = (p, k) => p.evaluate((k) => document.documentElement.dataset[k], k);
 const saved = (p) => p.evaluate(() => ({ fb: window.__DB.expenses.users.test.preferences.appearance, ls: JSON.parse(localStorage.getItem('appearance') || 'null') }));
-// Status bar colors as "light-media-color,dark-media-color".
+// Status bar colors as "light-media-color,dark-media-color" (both carry the app's own look).
 const meta = (p) => p.evaluate(() => {
   const all = [...document.querySelectorAll('meta[name="theme-color"]')];
   const pick = (d) => all.find((m) => (m.media || '').includes(d))?.content;
@@ -44,6 +44,8 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
   const open = async (path, { init = [], scheme = 'light', w = 390, h = 844, now = NOW, motion = 'no-preference' } = {}) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 768, isMobile: w < 768, colorScheme: scheme, reducedMotion: motion });
     const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
+    // Auto goes by the clock (light at the fixed 10 AM), so dark tests pick Dark on the Me page.
+    await p.addInitScript((t) => { if (!localStorage.getItem('theme')) localStorage.setItem('theme', t); }, scheme);
     for (const s of init) await (Array.isArray(s) ? p.addInitScript(s[0], s[1]) : p.addInitScript(s));
     await p.clock.setFixedTime(new Date(now));
     await p.goto(BASE + path); await p.waitForTimeout(1500);
@@ -101,7 +103,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     ok(await css(p, 'button:has-text("Add expense")', 'backgroundColor') === blue, `${scheme} Blue: Add expense button ${blue}`);
     ok(await p.locator('[data-deco], [data-xm-behind]').count() === 0, `${scheme} Blue: no decoration`);
     ok(await p.locator('[data-period-button]').first().evaluate((e) => getComputedStyle(e).boxShadow) === 'none', `${scheme} Blue: month button not changed`);
-    ok(await meta(p) === '#f3f3f5,#12121a', `${scheme} Blue: status bar color ${await meta(p)}`);
+    ok(await meta(p) === (scheme === 'dark' ? '#12121a,#12121a' : '#f3f3f5,#f3f3f5'), `${scheme} Blue: status bar color ${await meta(p)}`);
     await c.close();
   }
 
@@ -144,7 +146,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     const s = await saved(p);
     ok(s.fb && s.fb.theme === 'christmas' && s.fb.color === 'blue' && s.fb.seasonal === false && s.fb.animations === true, `saved to Firebase preferences/appearance ${JSON.stringify(s.fb)}`);
     ok(s.ls && s.ls.theme === 'christmas', 'saved in the browser');
-    ok(await meta(p) === '#f6efe2,#24100f', `Christmas status bar colors ${await meta(p)}`);
+    ok(await meta(p) === '#f6efe2,#f6efe2', `Christmas status bar colors ${await meta(p)}`);
     ok(await css(p, 'h1', 'color') === 'rgb(58, 15, 23)', 'Christmas title color');
     await p.reload(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => window.__themeAtBody) === 'christmas', `reload: Christmas before the app loads (${await p.evaluate(() => window.__themeAtBody)})`);
@@ -253,7 +255,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     ok(await tile('Forest').getAttribute('aria-checked') === 'true', 'Forest tile checked');
     const s = await saved(p);
     ok(s.fb && s.fb.theme === 'forest' && s.ls && s.ls.theme === 'forest', `Forest saved ${JSON.stringify(s.fb)}`);
-    ok(await meta(p) === '#f3f4e8,#0e2c25', `Forest status bar colors ${await meta(p)}`);
+    ok(await meta(p) === '#f3f4e8,#f3f4e8', `Forest status bar colors ${await meta(p)}`);
     await p.reload(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => window.__themeAtBody) === 'forest', `reload: Forest before the app loads (${await p.evaluate(() => window.__themeAtBody)})`);
     await c.close();
@@ -327,7 +329,7 @@ const css = (p, sel, prop) => p.locator(sel).filter({ visible: true }).first().e
     ok(await html(p, 'theme') === 'newyear', 'picked New Year: shown');
     const s = await saved(p);
     ok(s.fb && s.fb.theme === 'newyear' && s.ls && s.ls.theme === 'newyear', `New Year saved ${JSON.stringify(s.fb)}`);
-    ok(await meta(p) === '#f6ebf6,#151029', `New Year status bar colors ${await meta(p)}`);
+    ok(await meta(p) === '#f6ebf6,#f6ebf6', `New Year status bar colors ${await meta(p)}`);
     await p.reload(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => window.__themeAtBody) === 'newyear', `reload: New Year before the app loads (${await p.evaluate(() => window.__themeAtBody)})`);
     await c.close();

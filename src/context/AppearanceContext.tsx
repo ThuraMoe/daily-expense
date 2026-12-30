@@ -4,6 +4,7 @@ import { get, getDatabase, ref, set } from "@/data/db";
 import { app } from "@/firebaseConfig";
 import { appStorage } from "@/demo/mode";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { todayKey } from "@/utils/period";
 import {
   ACTIVE_THEME_KEY,
@@ -84,6 +85,7 @@ export const AppearanceProvider = ({ children }: { children: React.ReactNode }) 
   const [appearance, setState] = useState<Appearance>(readSaved);
   const [today, setToday] = useState(todayKey);
   const reduced = useReducedMotion();
+  const dark = useTheme().theme === "dark";
 
   // Signed in: the choices saved in Firebase win over this browser's copy.
   useEffect(() => {
@@ -130,11 +132,12 @@ export const AppearanceProvider = ({ children }: { children: React.ReactNode }) 
     } catch {
       // Ignore: only the start-up script reads it.
     }
-    // One tag for the light look and one for the dark (index.html), as before.
+    // The status bar follows the app's own light / dark (Me page choice), not the phone's
+    // setting, so both tags in index.html get the color of the look shown now.
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
-      m.content = statusBarColor(active, (m.getAttribute("media") ?? "").includes("dark"));
+      m.content = statusBarColor(active, dark);
     });
-  }, [active, appearance.color, span.from, span.to]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active, dark, appearance.color, span.from, span.to]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setAppearance = useCallback(
     (change: Partial<Appearance>) => {

@@ -141,6 +141,7 @@ run all of them.
 | `swipe.cjs` | Swipe months and ranges on Home and History |
 | `tab.cjs` | Add expense: Tab order and currency switch place |
 | `theme.cjs` | Themes & Color: seasonal dates and overlaps, picking Christmas, saving (browser and Firebase), reload without a flash, Seasonal and Animations switches, reduced motion, "Coming soon" themes and colors, Color · Blue unchanged; Forest: picking it, no flash on reload, photo, glass cards, moss money card, glossy Add expense, clear strip behind the menu bar, fir branches never over text or buttons, History swipe actions hidden until a swipe |
+| `autotheme.cjs` | Auto light / dark by the clock: light 6 AM to 6 PM and dark otherwise on a light or dark phone, no flash at start-up, Light and Dark stay fixed, live switch at 6 PM and 6 AM, Auto on the Me page, the demo keeps its own choice, status bar matches the app |
 | `tip.cjs` | Hover tips (PC) |
 | `titles.cjs` | Home "Top titles" row, the category page (By title / All, months, currency) and the title page; set `BASE` to use another test server port |
 | `toast.cjs` | "Don't count" with the Undo message |

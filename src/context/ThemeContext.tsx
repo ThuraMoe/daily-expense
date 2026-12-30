@@ -4,11 +4,11 @@ import { appStorage } from "@/demo/mode";
 /** The theme actually shown. */
 type Theme = "light" | "dark";
 
-/** What the user picked: a fixed theme, or follow the device. */
+/** What the user picked: a fixed theme, or Auto (by the clock: light by day, dark at night). */
 export type ThemePreference = "light" | "dark" | "auto";
 
 interface ThemeContextValue {
-  /** The theme currently shown (Auto resolved to light or dark). */
+  /** The theme currently shown (Auto resolved to light or dark by the clock). */
   theme: Theme;
   /** The user's choice: light, dark, or auto. */
   preference: ThemePreference;
@@ -40,39 +40,81 @@ function readPreference(): ThemePreference {
   return "auto";
 }
 
+/** Auto shows light from this hour (6 AM, the phone's own time) … */
+export const DAY_START_HOUR = 6;
+/** … until this hour (6 PM), and dark from then until 6 AM. index.html uses the same hours. */
+export const DAY_END_HOUR = 18;
+
 /**
- * deviceTheme
+ * clockTheme
  *
- * Returns the device's light/dark setting.
+ * The Auto theme for a moment: light from 6 AM to 6 PM on the phone's own clock,
+ * dark otherwise. In Phnom Penh sunrise and sunset stay within about half an hour of
+ * 6 all year, so fixed hours are close to real day and night without asking for the
+ * phone's location.
  *
- * @returns {Theme} "dark" when the device prefers dark, otherwise "light".
+ * @param {Date} now - The moment.
+ * @returns {Theme} "light" by day, "dark" at night.
  */
-function deviceTheme(): Theme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+export function clockTheme(now: Date): Theme {
+  const h = now.getHours();
+  return h >= DAY_START_HOUR && h < DAY_END_HOUR ? "light" : "dark";
+}
+
+/**
+ * msToNextSwitch
+ *
+ * Milliseconds from a moment to the next 6 AM or 6 PM, when Auto changes.
+ *
+ * @param {Date} now - The moment.
+ * @returns {number} Milliseconds (at least 1).
+ */
+function msToNextSwitch(now: Date): number {
+  const next = new Date(now);
+  const h = now.getHours();
+  if (h < DAY_START_HOUR) next.setHours(DAY_START_HOUR, 0, 0, 0);
+  else if (h < DAY_END_HOUR) next.setHours(DAY_END_HOUR, 0, 0, 0);
+  else {
+    next.setDate(next.getDate() + 1);
+    next.setHours(DAY_START_HOUR, 0, 0, 0);
+  }
+  return Math.max(1, next.getTime() - now.getTime());
 }
 
 /**
  * ThemeProvider
  *
  * Provides the light / dark / auto theme to the app. Applies the "dark" class to
- * <html>, saves the choice in localStorage, and follows the device setting
- * (including live changes) when the choice is Auto.
+ * <html> and saves the choice in this browser. Auto goes by the clock (see clockTheme):
+ * it changes at 6 AM and 6 PM while the app is open, and is checked again whenever the
+ * app comes back to the front (timers can sleep while it is in the background).
  *
  * @param {React.ReactNode} children - The app.
  */
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const [preference, setPreferenceState] = useState<ThemePreference>(readPreference);
-  const [device, setDevice] = useState<Theme>(deviceTheme);
+  const [clock, setClock] = useState<Theme>(() => clockTheme(new Date()));
 
-  // Follow live changes of the device setting.
+  // Auto: switch at the next 6 AM / 6 PM, and check again when the app comes back to the front.
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => setDevice(mq.matches ? "dark" : "light");
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    let timer = 0;
+    const check = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      setClock(clockTheme(now));
+      timer = window.setTimeout(check, msToNextSwitch(now) + 500);
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
   }, []);
 
-  const theme: Theme = preference === "auto" ? device : preference;
+  const theme: Theme = preference === "auto" ? clock : preference;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
