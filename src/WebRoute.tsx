@@ -4,6 +4,7 @@ import {
   Outlet,
   RouterProvider,
   useLocation,
+  useRouteError,
 } from "react-router-dom";
 
 import { Component, lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
@@ -125,6 +126,55 @@ class PageLoadBoundary extends Component<{ children: ReactNode }, { failed: bool
 }
 
 /**
+ * isOldFileError
+ *
+ * Tells whether an error means a page file could not be downloaded (usually an old
+ * version's file after an update). Chrome, Safari and Firefox word it differently.
+ *
+ * @param {unknown} error - The error that stopped the page.
+ * @returns {boolean} True for a file that could not be loaded.
+ */
+function isOldFileError(error: unknown): boolean {
+  const text = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? "");
+  return /dynamically imported module|importing a module script failed|unable to preload|failed to load module script/i.test(text);
+}
+
+/**
+ * RouteErrorPage
+ *
+ * Shown in place of React Router's developer error page when anything on a page fails.
+ * If the cause is a file of an older version, the app first reloads once by itself
+ * (never in a loop, see reloadOnceForUpdate); otherwise it offers a Reload button.
+ *
+ * @returns {JSX.Element} A short message with a Reload button.
+ */
+const RouteErrorPage = () => {
+  const error = useRouteError();
+  const oldFile = isOldFileError(error);
+
+  useEffect(() => {
+    console.error(error);
+    if (oldFile) reloadOnceForUpdate();
+  }, [error, oldFile]);
+
+  return (
+    <div role="alert" className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-page px-6 text-center">
+      <p className="text-lg font-bold text-foreground">{oldFile ? "This page could not open" : "Something went wrong"}</p>
+      <p className="text-[15px] text-muted-foreground">
+        {oldFile ? "A new version may be out. Reload to get it." : "Reload to try again."}
+      </p>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="h-11 rounded-2xl bg-blue px-6 font-semibold text-white"
+      >
+        Reload
+      </button>
+    </div>
+  );
+};
+
+/**
  * preloadPages
  *
  * Loads every page file in the background once the browser is idle, so later
@@ -208,6 +258,7 @@ const RedirectToHistory = () => {
  * Creates the React Router 7 browser router with all app routes.
  * Protected routes are wrapped with ProtectedRoute, public routes with PublicRoute.
  * Layout is handled by AppShell, which now provides the shared sidebar and header.
+ * Any error on a page shows RouteErrorPage, never React Router's developer page.
  *
  * @returns {import("react-router-dom").Router} The configured browser router.
  */
@@ -215,6 +266,7 @@ const buildRouter = () => {
   return createBrowserRouter([
     {
       element: <ProtectedRoute />,
+      errorElement: <RouteErrorPage />,
       children: [
         {
           element: <AppShell />,
@@ -235,6 +287,7 @@ const buildRouter = () => {
     },
     {
       element: <PublicRoute />,
+      errorElement: <RouteErrorPage />,
       children: [
         { path: "/login", element: page(Login) },
         // Try the app without signing in (sample data in this tab only).
